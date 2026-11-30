@@ -13,8 +13,12 @@ ENGINE_VERSION = "1.4.0"
 
 def page_revision(page: dict) -> str:
     """Content identity, independent of output paths and processing timestamps."""
-    return identity(page.get("text", ""), page.get("vision"), page.get("ocr"),
-                    page.get("visuals"), (page.get("render") or {}).get("sha256"))
+    values = [page.get("text", ""), page.get("vision"), page.get("ocr"),
+              page.get("visuals"), (page.get("render") or {}).get("sha256")]
+    if page.get("media"):
+        # Only media segments carry this layer; other pages keep their identity.
+        values.append((page["media"] or {}).get("layer_text", ""))
+    return identity(*values)
 
 
 def identity(*values: Any) -> str:

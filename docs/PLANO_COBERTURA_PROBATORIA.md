@@ -8,6 +8,43 @@
 
 ---
 
+## 0. Situação da implementação (30/11/2026)
+
+Todas as fases foram aplicadas no branch de desenvolvimento, com as decisões da
+seção 8 tomadas pelas recomendações: via externa desligada por padrão e liberada só
+com `authorization_ref`; faster-whisper como extra opcional (`media`); enums em inglês
+no JSON e rótulos em português no Markdown. A versão não foi alterada (publicar a
+v1.2.0 é decisão do mantenedor); o CHANGELOG tem a seção "Não publicado".
+
+| Fase | Situação | Onde |
+|---|---|---|
+| 1 — Instruções | Feita | `references/evidence_coverage_rules.md`, roteador, `request_cycle_rules.md`, `templates/audit_report.md`, núcleo `SKILL.md`, `AI_ENTRYPOINT.md`, `SKILL.md` raiz, `GEMINI.md`, cinco adaptadores, regras de extração, visão e pendências |
+| 2 — Mídia e matriz | Feita | `document_formats.py`, `media_evidence.py`, `ingest_document.py --media-transcripts`, `evidence_coverage.py`, `case_packet.py`, `legal_review.py`, `precision_validation.py`, `request_cycle.py`, `capabilities.py`, schemas `media_transcript`, `evidence_coverage`, `page`, `process_manifest` e `legal_review`; MCP `evidence_coverage` |
+| 3 — Ferramentas locais | Feita | `media_tools.py` (`probe`, `frames`, `transcribe`, `skeleton`), MCP `media_tools`, extra `media`; calibração com material real continua pendente |
+| 4 — Testes | Feita | `tests/test_evidence_coverage.py` (27 testes), erros plantados E21–E26 (26/26 detectados), linha `Cobertura:` no teste do ciclo |
+
+Divergências em relação ao plano, com motivo:
+
+- **Gatilho em análise e peça:** a regra é obrigatória em `audit` e `evidence`, mas
+  condicional (não automática) em `analyze` e `petition`. Carregada sempre, levaria
+  `analyze` a 38.131 caracteres, acima do orçamento de 34.000 conferido em teste. O
+  núcleo `SKILL.md`, lido sempre, traz o resumo do gate e remete à regra.
+- **Camada de leitura:** `reading_record.layer` ganhou `media`, com intervalos em
+  caracteres sobre a transcrição renderizada (mesmo mecanismo de recibos do texto e da
+  visão). A cobertura em milissegundos é conferida na ingestão da transcrição.
+- **Caso sintético 4.5:** implementado como teste de ponta a ponta
+  (`LaborAccidentScenario`), porque `evaluate_quality.py` mede fatos e questões
+  extraídos de texto e não a cobertura de mídia.
+- **Transcrição automática não conferida:** só condiciona as questões cujos fatos citam
+  aquela mídia. Prova não examinada sem vínculo declarado continua condicionando todas
+  as conclusões (impacto desconhecido).
+- **Imagem avulsa e versões vinculadas:** além do plano, imagem enviada como arquivo
+  próprio passou a se resolver pela descrição semântica, e `same_document_version`
+  passou a resolver imagens incorporadas em Office (antes ambas ficavam pendentes para
+  sempre, o mesmo defeito do áudio).
+
+---
+
 ## 1. Conclusão
 
 O prompt sugerido **faz sentido e acerta o diagnóstico**: extrair não é examinar,

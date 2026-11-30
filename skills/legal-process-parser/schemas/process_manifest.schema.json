@@ -40,6 +40,7 @@
     },
     "ocr_requested": {"type": "boolean"},
     "image_descriptions_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "media_transcripts_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
     "vision_mode": {"enum": ["always", "auto", "never"]},
     "vision_provider": {"type": "string"},
     "render_dpi": {"type": "integer", "minimum": 1},
@@ -85,6 +86,17 @@
         "render_coverage_complete": {"type": "boolean"},
         "semantic_visual_coverage_complete": {"type": "boolean"},
         "full_conversion_complete": {"type": "boolean"},
+        "own_conversion_complete": {"type": "boolean"},
+        "media_review_pending": {"type": "boolean"},
+        "embedded_pending": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["name", "sha256", "review"],
+            "properties": {"name": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+                           "review": {"enum": ["visual", "media", "extraction"]}},
+            "additionalProperties": false
+          }
+        },
         "conversion_result": {"type": "string"},
         "coverage_percent": {"type": "number", "minimum": 0, "maximum": 100}
       },
@@ -142,6 +154,16 @@
         "can_issue_final_legal_conclusion": {"type": "boolean"}
       },
       "additionalProperties": true
+    },
+    "evidence_coverage": {
+      "type": "object",
+      "required": ["status", "counts", "path"],
+      "properties": {
+        "status": {"enum": ["complete", "partial", "blocked", "omission"]},
+        "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "path": {"const": "matriz_cobertura_probatoria.md"}
+      },
+      "additionalProperties": false
     },
     "legal_narrative": {
       "type": "object",

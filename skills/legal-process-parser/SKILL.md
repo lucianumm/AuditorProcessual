@@ -49,6 +49,16 @@ Use `references/extraction_rules.md`, `references/visual_description_rules.md`
 e `references/vision_processing_rules.md` somente quando houver conversão ou
 conteúdo visual a processar.
 
+Antes de entregar análise, prova, auditoria ou peça com corpus anexado, aplique
+`references/evidence_coverage_rules.md`: processar não é examinar. Áudio exige
+transcrição integral com tempo e falantes neutros; vídeo, também quadros com
+instante; página, leitura textual e visual. Falha percorre a escada finita
+(capacidade da sessão, ferramenta local, pedido ao usuário; via externa só com
+autorização expressa). Omissão não é estado de entrega: matriz de cobertura e
+linha "Cobertura:" no bloco de reconferência; "integral" só em COMPLETA.
+Com código: `scripts/media_tools.py`, `ingest_document.py --media-transcripts`
+e `scripts/evidence_coverage.py`.
+
 Preserve originais, versões, SHA-256 quando acessível, página PDF, folha e
 `document_id`. Cada página permanece representada no Markdown, inclusive a
 ilegível. Atualize `relatorio_processual.md` e `memoria_processual.md` sem

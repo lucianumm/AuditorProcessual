@@ -519,6 +519,37 @@ diferenças, autorização ou lacuna, compatibilidade e limites específicos.
 Consulte [`procedural_fit_and_piece_rules.md`](../skills/legal-process-parser/references/procedural_fit_and_piece_rules.md)
 e [`norm_integration_rules.md`](../skills/legal-process-parser/references/norm_integration_rules.md).
 
+## Cobertura probatória estrita e mídia (v1.2, em desenvolvimento)
+
+`references/evidence_coverage_rules.md` (obrigatória em `audit` e `evidence`,
+condicional em análise e peça) separa processar de examinar. `evidence_coverage.py`
+gera `matriz_cobertura_probatoria.json/.md` (`schemas/evidence_coverage.schema.json`) a
+cada ingestão, ciclo e validação: uma linha por arquivo, entrada de ZIP/e-mail não
+ingerida e prova citada não recebida (`missing`), com camadas exigidas e concluídas,
+tentativas (`attempt`, gravadas em `evidence_attempts.json`) e impacto. Estados:
+`examinado`, `examinado_com_limitacao`, `pendente_impossibilidade` (exige tentativas
+`host_capability` e `local_tool` com resultado negativo), `pendente_omissao` e
+`nao_recebido`. `legal_review.py` recusa a entrega com omissão; impossibilidade e item
+não recebido viram pendência `EVIDENCE_NOT_EXAMINED` (por questão declarada ou, sem
+vínculo, sobre todas as conclusões), e transcrição automática citada por um fato vira
+`AUTOMATIC_TRANSCRIPT_NOT_CONFERRED` sobre esse documento. `request_cycle.py close`
+não fecha com omissão e escreve a linha `Cobertura:` no bloco.
+
+Mídia: `document_formats.py` aceita `.mp3`, `.ogg`, `.opus`, `.wav`, `.m4a`, `.aac`,
+`.amr`, `.wma`, `.flac`, `.mp4`, `.webm`, `.mov`, `.3gp`, `.mkv` e `.avi` por
+assinatura; entradas de ZIP e anexos de e-mail não extraídos geram alerta com SHA-256 e
+se resolvem pela ingestão individual dos mesmos bytes. `ingest_document.py
+--media-transcripts` valida a transcrição (`schemas/media_transcript.schema.json` e
+`media_evidence.py`: hash, duração coberta sem lacunas, falantes neutros, identidade só
+com base declarada, `authorization_ref` na via externa, quadros com intervalo de até
+10 s no vídeo) e grava a camada `media`, lida em lotes por `case_packet.py` e conferida
+em `reading_coverage`. Imagem avulsa se resolve pela descrição da página 1 em
+`--image-descriptions`. `media_tools.py` (`probe`, `frames`, `transcribe`, `skeleton`)
+usa ffprobe/ffmpeg e faster-whisper com modelo já instalado (`pip install
+".[media]"`), sem download nem envio. `capabilities.py` informa `media_probe`,
+`video_frames` e `local_transcription`; com mídia no corpus, a revisão v4 declara
+`audio_transcription` (e `video_frames` no vídeo) em `execution_context`.
+
 ## Descrições semânticas de imagens
 
 O parser local registra fatos técnicos e nunca finge ter visto o conteúdo de uma imagem. Para uma descrição semântica completa, faça uma revisão humana ou uma passagem por modelo de visão autorizado e forneça um JSON. O conteúdo é lido como dados, não executado.

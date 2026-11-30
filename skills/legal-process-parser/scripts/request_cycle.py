@@ -240,19 +240,19 @@ def compute_scope(output: Path, cycle_id: str, *, max_pages: int = BUDGET["max_p
     new = [d["ref"] for d in cycle["delta_since_last"] if d["kind"] == "upload" and d["ref"] in pages]
     entities = _entities(review, set(facts))
     entity_pages = [pid for pid, page in pages.items()
-                    if entities and any(e in (layer_text(page, "text") + " " + layer_text(page, "vision")) for e in entities)]
+                    if entities and any(e in (layer_text(page, "text") + " " + layer_text(page, "vision") + " " + layer_text(page, "media")) for e in entities)]
     relevant = [r["page_id"] for r in review.get("page_reviews", []) if r.get("relevance") == "relevant"
                 and set(r.get("fact_ids", [])) & set(facts) and r["page_id"] in pages]
     mandatory = list(dict.fromkeys(cited + new))
     plan, omitted, chars = [], [], 0
     for pid in mandatory:
         plan.append({"page_id": pid, "priority": "cited" if pid in cited else "new", "mandatory": True})
-        chars += len(layer_text(pages[pid], "text")) + len(layer_text(pages[pid], "vision"))
+        chars += sum(len(layer_text(pages[pid], layer)) for layer in ("text", "vision", "media"))
     for priority, group in (("entity", entity_pages), ("relevant", relevant)):
         for pid in group:
             if any(p["page_id"] == pid for p in plan) or pid in omitted:
                 continue
-            size = len(layer_text(pages[pid], "text")) + len(layer_text(pages[pid], "vision"))
+            size = sum(len(layer_text(pages[pid], layer)) for layer in ("text", "vision", "media"))
             if len(plan) >= max_pages or chars + size > max_chars:
                 omitted.append(pid)
                 continue
@@ -271,9 +271,9 @@ def compute_scope(output: Path, cycle_id: str, *, max_pages: int = BUDGET["max_p
 def _segments(pages: dict, plan: list[dict], width: int):
     for row in plan:
         page = pages[row["page_id"]]
-        for layer in ("text", "vision"):
+        for layer in ("text", "vision", "media"):
             text = layer_text(page, layer)
-            if layer == "vision" and not text:
+            if layer != "text" and not text:
                 continue
             for start in range(0, max(1, len(text)), width):
                 end = min(len(text), start + width)
@@ -559,6 +559,15 @@ def close_cycle(output: Path, cycle_id: str, *, atoms: list[dict] | None = None,
         # Coverage of requests is checked on the consolidated piece; per chapter only the material conflicts block.
         blocking = [f for f in consistency["findings"] if f["severity"] == "blocking" and (artifact is not None or f["kind"] != "coverage")]
         errors += ["P6: " + f["detail"] for f in blocking]
+    try:
+        from .evidence_coverage import write_matrix
+    except ImportError:
+        from evidence_coverage import write_matrix
+    evidence = write_matrix(output, memory)
+    if evidence["status"] == "omission":
+        omitted = [row["item"] for row in evidence["items"] if row["status"] == "pendente_omissao"]
+        errors.append("Cobertura probatória: omissão em " + ", ".join(omitted)
+                      + "; examinar ou registrar a escada de tentativas (evidence_coverage.py) antes de entregar")
     if errors:
         raise ValueError("Ciclo incompleto: " + " | ".join(dict.fromkeys(errors)))
     target = chapter if chapter is not None else artifact
@@ -573,6 +582,7 @@ def close_cycle(output: Path, cycle_id: str, *, atoms: list[dict] | None = None,
         sweep_review=sweep_review or [], adversarial_findings=adversarial,
         global_consistency=consistency, request_cards=request_cards(review, merged, scope["request_ids"]),
         diff=_paragraph_diff(previous_record, chapter), reopened_chapters=reopened,
+        evidence_coverage={"status": evidence["status"], "counts": evidence["counts"], "line": evidence["reconference_line"]},
         not_executed=list(dict.fromkeys((not_executed or []) + [
             "releitura além do orçamento: " + ", ".join(scope["omitted_by_budget"])] * bool(scope["omitted_by_budget"]) +
             ["passe " + p + " (modo " + cycle["depth"] + ")" for p in DEPTHS["integral"] if p not in passes])))
@@ -620,6 +630,7 @@ def cycle_markdown(cycle: dict) -> str:
               if cycle["adversarial_findings"] else "- Passe adversarial: não executado neste modo"),
              "- Coerência global: " + ({"consistent": "sem divergência observável", "warnings": "alertas: " + "; ".join(warnings[:3]),
                                          "blocked": "bloqueios pendentes"}.get(consistency.get("status"), "não executada neste modo")),
+             "- " + (cycle.get("evidence_coverage") or {}).get("line", "Cobertura: matriz não gerada neste ciclo"),
              "- Reabertos: " + (", ".join(cycle["reopened_chapters"]) or "nenhum") + " · Não executado: " + ("; ".join(cycle["not_executed"]) or "nada declarado"),
              "- Pedidos: " + (" · ".join(f"{c['request_id']} {({'supported': 'sustentado', 'conditioned': 'condicionado', 'decisive_gap': 'lacuna decisiva'})[c['status']]}"
                                          for c in cycle["request_cards"]) or "nenhum no perímetro")]

@@ -65,7 +65,15 @@ def validate_precision(review: dict, memory: dict, output: Path | None = None) -
     mode = context.get("mode")
     if mode not in {"local", "host_chat"}:
         errors.append("execution_context: modo local ou host_chat obrigatório")
-    for key in ("vision", "browsing", "code_execution", "persistence"):
+    media_kinds = {(page.get("media") or {}).get("kind") for doc in memory.get("documents", [])
+                   for page in doc.get("pages", []) if page.get("media")}
+    capability_keys = ["vision", "browsing", "code_execution", "persistence"]
+    if media_kinds:
+        # A corpus with audio/video must state whether transcription was observed in this session.
+        capability_keys.append("audio_transcription")
+    if "video" in media_kinds:
+        capability_keys.append("video_frames")
+    for key in capability_keys:
         record = context.get("capabilities", {}).get(key, {})
         if record.get("status") not in {"available", "unavailable", "not_tested"}:
             errors.append(f"execution_context: capacidade {key} não registrada")

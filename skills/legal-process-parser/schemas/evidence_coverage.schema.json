@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lucianumm/AuditorProcessual/schemas/evidence_coverage.schema.json",
+  "title": "Matriz de cobertura probatória estrita",
+  "description": "Uma linha por arquivo recebido, item embutido não ingerido e prova citada não recebida. 'omission' significa que a entrega não pode ser feita: executar o exame ou registrar a escada de tentativas.",
+  "type": "object",
+  "required": ["schema_version", "corpus_revision", "status", "status_label", "counts", "items", "reconference_line", "rules"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "corpus_revision": {"type": ["string", "null"]},
+    "status": {"enum": ["complete", "partial", "blocked", "omission"]},
+    "status_label": {"type": "string"},
+    "reconference_line": {"type": "string", "pattern": "^Cobertura: "},
+    "counts": {
+      "type": "object",
+      "required": ["examinado", "examinado_com_limitacao", "pendente_impossibilidade", "pendente_omissao", "nao_recebido"],
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item_id", "item", "kind", "origin", "units", "required_layers", "done_layers", "pending_reasons",
+                     "limitations", "status", "attempts", "affected_issue_ids", "decisive", "next_step"],
+        "properties": {
+          "item_id": {"type": "string", "minLength": 1},
+          "item": {"type": "string"},
+          "kind": {"type": "string"},
+          "origin": {"type": "string"},
+          "units": {"type": "string"},
+          "required_layers": {"type": "array", "items": {"type": "string"}},
+          "done_layers": {"type": "array", "items": {"type": "string"}},
+          "pending_reasons": {"type": "array", "items": {"type": "string"}},
+          "limitations": {"type": "array", "items": {"type": "string"}},
+          "status": {"enum": ["examinado", "examinado_com_limitacao", "pendente_impossibilidade", "pendente_omissao", "nao_recebido"]},
+          "attempts": {"type": "array", "items": {
+            "type": "object", "required": ["step", "tool", "result", "observed"],
+            "properties": {"step": {"enum": ["host_capability", "local_tool", "user_request", "external_authorized"]},
+                           "tool": {"type": "string"}, "result": {"enum": ["failed", "unavailable", "succeeded"]},
+                           "observed": {"type": "string"}},
+            "additionalProperties": false}},
+          "affected_issue_ids": {"type": "array", "items": {"type": "string"}},
+          "decisive": {"type": "boolean"},
+          "next_step": {"type": "string"},
+          "resolved_by": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "rules": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

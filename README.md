@@ -62,6 +62,23 @@ Uma solicitação de peça completa também é atendida. O fluxo incremental aco
 
 As instruções detalhadas estão em [elaboração incremental](skills/legal-process-parser/references/incremental_petition_rules.md) e [pesquisa por resposta](skills/legal-process-parser/references/response_research_rules.md). Estados e hashes organizam o trabalho e identificam versões; não certificam interpretação ou mérito jurídico. Se faltar navegação ou a fonte não puder ser acessada, delimitar a conclusão afetada e continuar a leitura e questões independentes, sem fingir consulta.
 
+## Cobertura probatória estrita (em desenvolvimento para a v1.2)
+
+Processar não é examinar. Cada arquivo, página, imagem, áudio e vídeo recebido, cada
+item dentro de ZIP ou e-mail e cada prova citada nos autos mas não enviada entram na
+`matriz_cobertura_probatoria.md`, com as camadas exigidas (texto, visual, transcrição,
+quadros), o que foi feito, as tentativas e o impacto. Áudio só deixa de ser pendente
+com transcrição integral vinculada ao SHA-256 (tempo, falantes neutros, trechos
+inaudíveis; no vídeo, também quadros com instante), por `--media-transcripts`.
+Diante de falha, a escada é finita (capacidade da sessão, ferramenta local, pedido ao
+usuário) e serviço externo só com autorização expressa. Item pendente sem tentativa
+registrada é **omissão**: a validação final recusa a entrega. Impossibilidade
+documentada gera entrega **PARCIAL**, com as conclusões dependentes condicionadas e as
+independentes preservadas. `media_tools.py` mede, converte, extrai quadros e transcreve
+offline com modelo já instalado, sem baixar pesos nem enviar autos. Regras em
+[`evidence_coverage_rules.md`](skills/legal-process-parser/references/evidence_coverage_rules.md);
+plano em [`docs/PLANO_COBERTURA_PROBATORIA.md`](docs/PLANO_COBERTURA_PROBATORIA.md).
+
 ## Fundamentos conferidos em tempo real
 
 Toda citação usada na resposta (artigo, súmula, OJ, Tema, ADI/ADC/ADPF, NR ou IN) passa por conferência na fonte oficial consultada naquele momento:
@@ -129,7 +146,7 @@ Fora do trabalhista, cada ramo tem guia bilateral próprio (polo ativo, defesa t
 
 | Plataforma | Pacote / instruções |
 |---|---|
-| Antigravity / MCP (Claude Code, Cursor, IDEs) | `auditor-processual-antigravity.zip`, [`.mcp.json`](.mcp.json) (`mcp_server.py` com 28 ferramentas, inclusive o ciclo de reanálise e o workspace da peça) e [adaptador Antigravity](adapters/antigravity/README.md) |
+| Antigravity / MCP (Claude Code, Cursor, IDEs) | `auditor-processual-antigravity.zip`, [`.mcp.json`](.mcp.json) (`mcp_server.py` com 30 ferramentas, inclusive o ciclo de reanálise, o workspace da peça, a matriz de cobertura probatória e o exame local de mídia) e [adaptador Antigravity](adapters/antigravity/README.md) |
 | ChatGPT | [ZIP da skill](https://github.com/lucianumm/AuditorProcessual/releases/download/v1.0.0/legal-process-parser-chatgpt.zip), `.skill` equivalente e [guia de upload](CHATGPT_UPLOAD.md) |
 | Claude | `auditor-processual-claude.zip` e [adaptador Claude](adapters/claude/README.md) |
 | Manus | Importação do repositório, `.skill` ou ZIP; [adaptador Manus](adapters/manus/README.md) |

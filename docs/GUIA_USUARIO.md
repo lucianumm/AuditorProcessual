@@ -34,6 +34,11 @@ Para escolher: "responda em modo focado" ou "faça a reanálise integral".
 
 ## 3. Como ler o bloco "Reconferência deste pedido"
 
+A linha `Cobertura:` resume a matriz de cobertura probatória: quantos itens foram
+examinados, com limitação, pendentes por impossibilidade e não recebidos, e quantas
+omissões houve (deve ser sempre 0). O estado diz se a auditoria é COMPLETA, PARCIAL
+ou BLOQUEADA.
+
 Toda resposta substantiva termina com um bloco curto:
 
 - **Perímetro:** questões, fatos, capítulos e pedidos que a resposta tocou.
@@ -80,8 +85,26 @@ inexistentes geram alerta, não bloqueio.
 | `localizado_no_texto_oficial` | dispositivo localizado no texto oficial capturado (não certifica vigência na data dos fatos) |
 | `fresh` / `expired` / `never_verified` | validade da conferência do catálogo; vencida ou nunca conferida exige nova consulta |
 | `sustentado` / `condicionado` / `lacuna decisiva` | estado do pedido na Ficha de Pedido |
+| `examinado` / `examinado_com_limitacao` | item da matriz de cobertura lido, visto ou ouvido na camada exigida (com limitação: transcrição automática não conferida, trecho ilegível) |
+| `pendente_impossibilidade` | exame tentado e impossível nesta execução, com as tentativas registradas; conclusões dependentes ficam condicionadas |
+| `pendente_omissao` | exame exigido e não feito, sem tentativa registrada; a entrega é recusada até executar |
+| `nao_recebido` | prova citada nos autos que não foi enviada |
+| COMPLETA / PARCIAL / BLOQUEADA | estado da auditoria; "integral" só em COMPLETA |
 
-## 6. Limites (FAQ)
+## 6. Áudios, vídeos e imagens
+
+Envie as gravações como arquivos próprios (WhatsApp `.opus`/`.ogg`, gravações
+`.m4a`/`.amr`, vídeos `.mp4`/`.mov`/`.3gp`) ou dentro de um ZIP. A IA não pode
+encerrar a auditoria apenas dizendo que o áudio existe: precisa ouvi-lo
+(transcrição integral com tempo e falantes "Falante 1/2") ou mostrar, na matriz de
+cobertura, o que tentou e por que não conseguiu. Se a sua plataforma não aceita
+áudio, você pode enviar a transcrição que já tiver, ou o vídeo em outro formato.
+Transcrição automática aparece como "não conferida": trechos decisivos (ordem,
+ameaça, confissão, dinâmica do acidente) precisam ser ouvidos antes de sustentar
+uma conclusão. Nenhum áudio é enviado a serviço de terceiros sem a sua autorização
+expressa.
+
+## 7. Limites (FAQ)
 
 - **Protocola a peça?** Não.
 - **Garante que a tese vence?** Não. Os controles conferem dados, fontes e

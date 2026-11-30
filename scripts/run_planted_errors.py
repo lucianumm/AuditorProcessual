@@ -1,4 +1,4 @@
-"""Mede a detecção dos erros plantados de `evaluation/planted_errors.json` pelos controles da v1.1.
+"""Mede a detecção dos erros plantados de `evaluation/planted_errors.json` pelos controles da v1.1 e do gate de cobertura (v1.2).
 
     python scripts/run_planted_errors.py [--out evaluation/planted_errors_result.json]
 
@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills" / "legal-process-parser"))
 from scripts.catalog_status import freshness  # noqa: E402
+from scripts.evidence_coverage import build_matrix  # noqa: E402
 from scripts.global_consistency import check_consistency  # noqa: E402
 from scripts.injection import detect_injection  # noqa: E402
 from scripts.prose_review import prose_errors  # noqa: E402
@@ -56,6 +57,9 @@ def detected(case: dict) -> bool:
         chapters = [{"id": "A", "issue_ids": ["I1"], "request_ids": ["R1"], "paragraphs": [paragraph("Horas extras.")]},
                     {"id": "B", "issue_ids": ["I2"], "request_ids": ["R2"], "paragraphs": [paragraph("Intervalo.", ("R2",))]}]
         return any(f["kind"] == "bis_in_idem" for f in check_consistency(chapters, review)["findings"])
+    if control == "evidence_coverage":
+        memory = {"corpus_revision": "planted", "documents": case["documents"], "document_relations": []}
+        return build_matrix(memory, {"attempts": case.get("attempts", []), "missing": []})["status"] == case["expect"]
     raise ValueError("controle desconhecido: " + control)
 
 

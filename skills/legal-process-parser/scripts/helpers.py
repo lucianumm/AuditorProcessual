@@ -131,6 +131,7 @@ class Page:
     court_system: str | None = None
     electronic_document_id: str | None = None
     signatory: str | None = None
+    media: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
@@ -144,6 +145,8 @@ class Page:
         data["vision"] = self.vision or {}
         data["ocr"] = self.ocr or {}
         data["consolidation"] = self.consolidation or {}
+        if not self.media:
+            data.pop("media", None)
         return data
 
 

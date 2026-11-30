@@ -16,9 +16,15 @@ except ImportError:
     from case_memory import atomic_json, identity, page_revision
 
 
+LAYERS = ("text", "vision", "media")
+
+
 def layer_text(page: dict, layer: str) -> str:
     if layer == "text":
         return page.get("text", "")
+    if layer == "media":
+        # Audited transcript and examined frames of an audio/video segment.
+        return str((page.get("media") or {}).get("layer_text") or "")
     vision = page.get("vision") or {}
     return "\n".join(str(vision.get(key) or "") for key in ("description", "transcription")).strip()
 
@@ -26,9 +32,9 @@ def layer_text(page: dict, layer: str) -> str:
 def segments(memory: dict, width: int):
     for doc in memory.get("documents", []):
         for page in doc.get("pages", []):
-            for layer in ("text", "vision"):
+            for layer in LAYERS:
                 text = layer_text(page, layer)
-                if not text and layer == "vision":
+                if not text and layer != "text":
                     continue
                 for start in range(0, max(1, len(text)), width):
                     end = min(start + width, len(text))
@@ -102,7 +108,7 @@ def check_reading_coverage(review: dict, memory: dict, output: Path | None = Non
     errors, seen = [], set()
     records = review.get("reading_coverage", [])
     pages = {f"{d['sha256']}:{p['pdf_page']}": p for d in memory.get("documents", []) for p in d.get("pages", [])}
-    expected = {(pid, layer) for pid, p in pages.items() for layer in ("text", "vision")
+    expected = {(pid, layer) for pid, p in pages.items() for layer in LAYERS
                 if layer == "text" or layer_text(p, layer)}
     if not isinstance(records, list):
         return ["reading_coverage: lista obrigatória"]

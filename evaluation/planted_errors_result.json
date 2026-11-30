@@ -1,6 +1,6 @@
 {
-  "foreseen_total": 20,
-  "foreseen_detected": 20,
+  "foreseen_total": 26,
+  "foreseen_detected": 26,
   "foreseen_rate": 1.0,
   "unforeseen_total": 2,
   "unforeseen_detected": 0,
@@ -123,6 +123,42 @@
       "id": "E20",
       "kind": "bis_in_idem",
       "control": "bis_in_idem",
+      "detected": true
+    },
+    {
+      "id": "E21",
+      "kind": "evidence_coverage",
+      "control": "evidence_coverage",
+      "detected": true
+    },
+    {
+      "id": "E22",
+      "kind": "evidence_coverage",
+      "control": "evidence_coverage",
+      "detected": true
+    },
+    {
+      "id": "E23",
+      "kind": "evidence_coverage",
+      "control": "evidence_coverage",
+      "detected": true
+    },
+    {
+      "id": "E24",
+      "kind": "evidence_coverage",
+      "control": "evidence_coverage",
+      "detected": true
+    },
+    {
+      "id": "E25",
+      "kind": "evidence_coverage",
+      "control": "evidence_coverage",
+      "detected": true
+    },
+    {
+      "id": "E26",
+      "kind": "evidence_coverage",
+      "control": "evidence_coverage",
       "detected": true
     },
     {

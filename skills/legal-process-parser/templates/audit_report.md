@@ -4,6 +4,14 @@
 **Área:** {{area}}
 **Fase:** {{phase}}
 **Páginas representadas no corpus:** {{pages_processed}}/{{pages_total}}
+**Estado da auditoria:** {{evidence_coverage_status}} <!-- COMPLETA, PARCIAL ou BLOQUEADA; "integral" só em COMPLETA -->
+
+# MATRIZ DE COBERTURA PROBATÓRIA
+
+{{evidence_coverage_matrix}}
+<!-- Uma linha por arquivo, item embutido e prova citada não recebida: tipo, páginas/duração,
+camadas exigidas (texto, visual, transcrição, quadros), camadas concluídas, ferramenta,
+tentativas e falhas, estado, questões afetadas e impacto. Omissão não é estado de entrega. -->
 
 # FATOS E REGISTROS POR PÁGINA
 
@@ -16,3 +24,6 @@
 # COBERTURA DA FONTE
 
 {{coverage_block}}
+
+{{reconference_coverage_line}}
+<!-- Cobertura: N itens · X examinados · Y com limitação · Z pendentes (impossibilidade) · W não recebidos · 0 omissões · Estado: … -->
