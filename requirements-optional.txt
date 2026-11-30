@@ -8,3 +8,6 @@ pypdf>=5.0
 # pdf2image>=1.17
 # pytesseract>=0.3.13
 # Pillow>=10
+# Transcrição local de áudio/vídeo (offline; requer ffmpeg/ffprobe do sistema e modelo
+# já instalado: media_tools.py usa local_files_only e nunca baixa pesos nem envia autos)
+# faster-whisper>=1.0

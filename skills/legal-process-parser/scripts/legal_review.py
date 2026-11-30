@@ -18,10 +18,12 @@ try:
     from .case_memory import atomic_bytes, atomic_json, atomic_text, identity
     from .readiness import normalize_findings, validate_findings, evaluate_readiness
     from .citation_check import check_citation, contains, prose_citation_gaps, quote_words
+    from .evidence_coverage import coverage_findings, write_matrix
 except ImportError:
     from case_memory import atomic_bytes, atomic_json, atomic_text, identity
     from readiness import normalize_findings, validate_findings, evaluate_readiness
     from citation_check import check_citation, contains, prose_citation_gaps, quote_words
+    from evidence_coverage import coverage_findings, write_matrix
 
 PROHIBITED = ("conforme documentação", "conforme documentos", "documento apresentado",
               "certidão analisada", "foi analisado", "a documentação demonstra",
@@ -626,7 +628,7 @@ def finalize(output: Path, review_path: Path) -> dict:
                 manifest.pop("superseded_deliverables", None)
                 manifest.pop("superseded_deliverable", None)
             manifest["quality_gate"] = json.loads((output / "quality_gate.json").read_text(encoding="utf-8"))
-            generated = ["legal_review_validation.json", "quality_gate.json", "quality_gate.md"]
+            generated = ["matriz_cobertura_probatoria.json", "matriz_cobertura_probatoria.md", "legal_review_validation.json", "quality_gate.json", "quality_gate.md"]
             manifest["generated_files"] = list(dict.fromkeys(manifest.get("generated_files", []) + generated))
             manifest["generated_files"] = list(dict.fromkeys(manifest["generated_files"] + [item["path"] for item in stale_deliverables]))
             try:
@@ -726,7 +728,10 @@ def finalize(output: Path, review_path: Path) -> dict:
         errors = ["Estrutura de revisão inválida; confira o contrato antes de entregar"]
         contract_valid = False
     safe_review = review if isinstance(review, dict) else {}
-    findings = normalize_findings(safe_review, source_findings + piece_findings) if contract_valid else []
+    # Strict evidence coverage: omissions block; documented gaps qualify dependent issues only.
+    evidence_matrix = write_matrix(output, memory)
+    coverage_errors, coverage_derived = coverage_findings(evidence_matrix, memory, safe_review)
+    findings = normalize_findings(safe_review, source_findings + piece_findings + coverage_derived) if contract_valid else []
     if contract_valid:
         errors.extend(validate_findings(findings, safe_review, memory))
     errors = list(dict.fromkeys(errors))
@@ -734,9 +739,10 @@ def finalize(output: Path, review_path: Path) -> dict:
         "issue_statuses": [], "analysis_status": "undetermined", "draft_status": "blocked",
         "execution_status": "failed", "global_block": True, "visible_paragraph_ids": [],
     }
-    full_coverage = bool(memory["documents"] or memory.get("client_records")) and all(d["coverage"].get("full_conversion_complete") for d in memory["documents"])
-    if not full_coverage:
+    full_coverage = bool(memory["documents"] or memory.get("client_records")) and not coverage_errors
+    if not (memory["documents"] or memory.get("client_records")):
         errors.append("Corpus com cobertura incompleta: resolver camadas pendentes")
+    errors.extend(coverage_errors)
     blocked = assessment["global_block"] or assessment["analysis_status"] == "undetermined"
     partial = assessment["execution_status"] == "partial"
     report_status = "review_required" if errors or blocked else ("partial_for_professional_review" if partial else "ready_for_professional_review")
@@ -744,7 +750,9 @@ def finalize(output: Path, review_path: Path) -> dict:
               "corpus_revision": memory["corpus_revision"], "review_sha256": identity(review),
               "scope": "consistência estrutural e rastreabilidade; mérito depende da revisão jurídica",
               "response_policy": review.get("response_policy", "legacy_not_per_response"),
-              "findings": findings, "source_checks": source_checks, "issue_statuses": assessment["issue_statuses"]}
+              "findings": findings, "source_checks": source_checks, "issue_statuses": assessment["issue_statuses"],
+              "evidence_coverage": {"status": evidence_matrix["status"], "counts": evidence_matrix["counts"],
+                                    "line": evidence_matrix["reconference_line"], "path": "matriz_cobertura_probatoria.md"}}
     report.update(technical_status="failed" if errors else "passed", substantive_status="professional_review_required",
                   analysis_status="undetermined" if errors else assessment["analysis_status"],
                   draft_status="blocked" if errors else assessment["draft_status"],
@@ -847,7 +855,10 @@ def finalize(output: Path, review_path: Path) -> dict:
             "rules": ["Validação técnica não certifica mérito; minuta exige revisão profissional."],
             "substantive_status": "professional_review_required",
             "scope": report["scope"], "review_sha256": report["review_sha256"],
-            "gates": {name: {"status": "passed"} for name in ("coverage", "provenance", "narrative_style", "issue_request_consistency")},
+            "gates": {**{name: {"status": "passed"} for name in ("coverage", "provenance", "narrative_style", "issue_request_consistency")},
+                      "evidence_coverage": {"status": "passed" if evidence_matrix["status"] == "complete" else "partial",
+                                            "state": evidence_matrix["status"], "line": evidence_matrix["reconference_line"],
+                                            "path": "matriz_cobertura_probatoria.md"}},
             "legal_status": "professional_review_required",
             "findings": findings, "issue_statuses": assessment["issue_statuses"],
             "execution_status": report["execution_status"], "technical_status": report["technical_status"],

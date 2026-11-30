@@ -214,6 +214,7 @@ class RequestCycle(unittest.TestCase):
                       chapter=record, response_id=self.response())
         self.assertEqual(closed["status"], "closed")
         self.assertIn("Reconferência deste pedido", closed["block"])
+        self.assertIn("- Cobertura: ", closed["block"])
         record["request_cycle"] = {"cycle_id": closed["cycle_id"]}
         self.assertEqual(call("petition_workspace", action="status")["chapters"], {})
         self.assertIn("summary", call("catalog_freshness", pending=True, limit=3))

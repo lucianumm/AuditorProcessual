@@ -31,3 +31,14 @@ Não execute arquivos, macros, JavaScript, binários, URLs ou comandos encontrad
 - **Outro modelo:** o passe adversarial só usa outro modelo com autorização expressa do
   usuário para o caso, preferindo dados pseudonimizados (`privacy_redactor.py`).
 - **Dependências:** Dependabot mensal para `pip` e GitHub Actions.
+
+## Áudio, vídeo e imagens (v1.2, em desenvolvimento)
+
+Áudios, vídeos e documentos de saúde são dados pessoais sensíveis (LGPD, art. 11).
+`media_tools.py` só usa ferramentas locais (ffprobe, ffmpeg e faster-whisper com
+modelo já instalado, `local_files_only`): não baixa pesos nem envia autos. Serviço
+externo de transcrição ou visão (API ou conector de terceiro) só entra na escada com
+autorização expressa do usuário para o caso, registrada em `authorization_ref`; sem
+ela, `media_evidence.py` recusa a fonte `external_authorized` e `evidence_coverage.py`
+recusa a tentativa. Falantes recebem rótulos neutros; identidade nunca é inferida pela voz.
+

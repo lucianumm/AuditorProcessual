@@ -38,15 +38,19 @@ executa P0 e P3.
    pedido sem causa de pedir, causa de pedir sem pedido, valor da causa; um
    termo único por parte.
 8. **P7 Relatório** — o que mudou e por quê, estado de cada pedido, o que não
-   foi verificado, capítulos reabertos; linha no "Histórico de ciclos" de
+   foi verificado, capítulos reabertos; linha de cobertura probatória
+   (`evidence_coverage_rules.md`); linha no "Histórico de ciclos" de
    `relatorio_processual.md`.
 
+Cobertura probatória: todo arquivo, página, imagem, áudio e vídeo recebido
+entra na matriz; omissão (item pendente sem tentativa registrada) impede a
+entrega, e o ciclo local não fecha. "Não executado" nunca substitui o exame.
 Lacuna num passe delimita só a conclusão dependente. Sem execução local, a
 releitura é **declarada pelo modelo (não atestada)**; com Python,
 `scripts/request_cycle.py` registra recibos e grava o ciclo. Nunca declarar
 passe, página ou consulta que não ocorreu.
 
-Bloco obrigatório ao fim de toda resposta substantiva (5 a 9 linhas):
+Bloco obrigatório ao fim de toda resposta substantiva (5 a 10 linhas):
 
 ```markdown
 ### Reconferência deste pedido (ciclo C-0007 · modo integral)
@@ -56,5 +60,6 @@ Bloco obrigatório ao fim de toda resposta substantiva (5 a 9 linhas):
 - Citações reconferidas: 6 (5 com captura, 1 pelo navegador, não atestada) · 0 alteradas
 - Adversarial (mesmo modelo): 4 objeções · 4 resolvidas · 0 críticas pendentes
 - Coerência: salário igual nos 3 capítulos · 1 período ajustado · Reabertos: intervalo
+- Cobertura: 9 itens · 6 examinados · 2 com limitação · 1 pendentes (impossibilidade) · 0 não recebidos · 0 omissões · Estado: AUDITORIA PARCIAL
 - Não executado: comparação com PJe-Calc · Estado: P2 sustentado · P3 condicionado
 ```

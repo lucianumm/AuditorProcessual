@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "media_kind": "video",
+  "duration_ms": 9000,
+  "language": "pt-BR",
+  "source": "asr_local",
+  "tool_reference": "faster-whisper (modelo instalado localmente, sem envio a terceiros)",
+  "conference": {"status": "none"},
+  "speakers": [
+    {"label": "Falante 1"},
+    {"label": "Falante 2", "identity": "Nome dito na própria gravação", "identity_basis": "self_identified_in_recording"}
+  ],
+  "segments": [
+    {"start_ms": 0, "end_ms": 3500, "type": "speech", "speaker_label": "Falante 1", "text": "Fala transcrita literalmente.", "confidence": "medium"},
+    {"start_ms": 3500, "end_ms": 5000, "type": "inaudible", "text": "ruído de máquina"},
+    {"start_ms": 5000, "end_ms": 9000, "type": "speech", "speaker_label": "Falante 2", "text": "Resposta transcrita literalmente.", "confidence": "high"}
+  ],
+  "frame_sampling": {"method": "mudança de cena + intervalo fixo (media_tools.py frames)", "interval_ms": 3000},
+  "frames": [
+    {"t_ms": 0, "description": "Objetos e ações visíveis, sem inferir identidade, intenção ou culpa."},
+    {"t_ms": 3000, "description": "Descrição objetiva do quadro."},
+    {"t_ms": 6000, "description": "Descrição objetiva do quadro.", "visible_text": "Texto legível no quadro"}
+  ],
+  "limitations": []
+}

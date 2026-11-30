@@ -40,3 +40,15 @@ Ciclo a cada pedido: seguir `references/request_cycle_rules.md` (P0–P7) e fech
 toda resposta substantiva com o bloco "Reconferência deste pedido". No Claude
 Code, rodar o passe adversarial em subagente com contexto limpo e usar
 `scripts/request_cycle.py`; no chat, a releitura é declarada, não atestada.
+
+Cobertura probatória (`references/evidence_coverage_rules.md`): inventariar todos
+os arquivos, páginas, imagens, áudios e vídeos; processar não é examinar.
+Documento exige leitura textual e visual por página; áudio, transcrição integral
+com tempo e falantes neutros (nunca identificar pela voz); vídeo, também quadros
+com instante. Diante de falha, escada finita: capacidade da sessão, ferramenta
+local, pedido ao usuário; serviço externo só com autorização expressa (dados
+sensíveis). Omissão não é estado de entrega: entregar a matriz de cobertura e a
+linha "Cobertura:" no bloco de reconferência; "integral" só no estado COMPLETA.
+No Claude Code com execução local, usar `scripts/media_tools.py` (ffmpeg e
+transcrição offline já instalada) e `scripts/evidence_coverage.py`; o MCP expõe
+`media_tools` e `evidence_coverage`.

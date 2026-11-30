@@ -60,6 +60,7 @@ def _raw_page_text(document: dict, page: dict) -> str:
         page.get("piece") or "",
         page.get("text") or "",
         "\n".join(p for p in vision_parts if p),
+        str((page.get("media") or {}).get("layer_text") or ""),
         json.dumps(page.get("visuals") or [], ensure_ascii=False),
     ]
     return "\n".join(str(item) for item in content if item)
@@ -68,6 +69,7 @@ def _raw_page_text(document: dict, page: dict) -> str:
 def _search_text(document: dict, page: dict) -> str:
     content = [document.get("name", ""), document.get("process_id") or "", page.get("piece") or "",
                page.get("text") or "", json.dumps(page.get("vision") or {}, ensure_ascii=False),
+               str((page.get("media") or {}).get("layer_text") or ""),
                json.dumps(page.get("visuals") or [], ensure_ascii=False)]
     return "\n".join(str(item) for item in content).casefold()
 

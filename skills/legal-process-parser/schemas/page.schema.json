@@ -33,7 +33,22 @@
       "enum": ["pje", "eproc", "esaj", "projudi", "sei", null]
     },
     "electronic_document_id": {"type": ["string", "null"]},
-    "signatory": {"type": ["string", "null"]}
+    "signatory": {"type": ["string", "null"]},
+    "media": {
+      "type": "object",
+      "required": ["required", "kind", "transcript_checked", "layer_text", "limitations"],
+      "properties": {
+        "required": {"type": "boolean"},
+        "kind": {"enum": ["audio", "video"]},
+        "transcript_checked": {"type": "boolean"},
+        "frames_checked": {"type": "boolean"},
+        "source": {"enum": ["asr_local", "host_transcription", "human_transcript", "external_authorized"]},
+        "conference": {"enum": ["none", "partial", "full"]},
+        "layer_text": {"type": "string"},
+        "limitations": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    }
   },
   "$defs": {
     "visual_element": {

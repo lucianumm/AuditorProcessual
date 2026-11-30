@@ -24,7 +24,9 @@ TEXT_FORMATS = {".txt", ".md", ".csv", ".tsv", ".json", ".jsonl", ".xml", ".html
 OFFICE_FORMATS = {".docx", ".xlsx"}
 ODF_FORMATS = {".odt", ".ods"}
 IMAGE_FORMATS = {".png", ".jpg", ".jpeg", ".webp", ".tiff", ".tif", ".bmp"}
-MEDIA_FORMATS = {".mp3", ".ogg", ".opus", ".wav", ".mp4", ".webm"}
+AUDIO_FORMATS = {".mp3", ".ogg", ".opus", ".wav", ".m4a", ".aac", ".amr", ".wma", ".flac"}
+VIDEO_FORMATS = {".mp4", ".webm", ".mov", ".3gp", ".mkv", ".avi"}
+MEDIA_FORMATS = AUDIO_FORMATS | VIDEO_FORMATS
 SAFE_ZIP_INNER_FORMATS = {
     ".txt", ".md", ".csv", ".tsv", ".json", ".xml", ".html", ".htm",
     ".docx", ".xlsx", ".odt", ".ods", ".rtf", ".eml",
@@ -84,11 +86,29 @@ def _validate_media_magic(suffix: str, head: bytes) -> bool:
         return len(head) >= 4 and head[:4] == b"OggS"
     if suffix == ".wav":
         return len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WAVE"
-    if suffix == ".mp4":
+    if suffix in {".mp4", ".m4a", ".3gp"}:
         return len(head) >= 12 and head[4:8] == b"ftyp"
-    if suffix == ".webm":
+    if suffix == ".mov":
+        # QuickTime may open with ftyp or with a legacy top-level atom.
+        return len(head) >= 12 and head[4:8] in {b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip", b"pnot"}
+    if suffix in {".webm", ".mkv"}:
         return len(head) >= 4 and head[:4] == b"\x1a\x45\xdf\xa3"
+    if suffix == ".aac":
+        return (len(head) >= 2 and head[0] == 0xFF and (head[1] & 0xF6) == 0xF0) or head[:4] == b"ADIF"
+    if suffix == ".amr":
+        return head[:5] == b"#!AMR"
+    if suffix == ".wma":
+        return head[:8] == b"\x30\x26\xb2\x75\x8e\x66\xcf\x11"
+    if suffix == ".flac":
+        return head[:4] == b"fLaC"
+    if suffix == ".avi":
+        return len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"AVI "
     return False
+
+
+def media_kind(path: Path) -> str:
+    """Return 'audio' or 'video' by declared container; the content is never decoded here."""
+    return "video" if path.suffix.lower() in VIDEO_FORMATS else "audio"
 
 
 def inspect_format(path: Path) -> str:
@@ -715,6 +735,17 @@ def extract_eml(path: Path) -> tuple[list[str], list[str]]:
             warnings.append(
                 "VISUAL_REVIEW_REQUIRED: e-mail contém anexo(s) binário(s)/visuais inventariados por hash, sem inspeção semântica automática."
             )
+        for att in attachments:
+            if att["mime_type"].startswith(("audio/", "video/")):
+                warnings.append(
+                    f"AUDIO_TRANSCRIPTION_REQUIRED: anexo '{att['filename']}' do e-mail (SHA-256: {att['sha256']}) "
+                    "requer extração, ingestão individual e transcrição auditável."
+                )
+            elif not att["mime_type"].startswith("text/"):
+                warnings.append(
+                    f"EMBEDDED_REVIEW_REQUIRED: anexo '{att['filename']}' do e-mail (SHA-256: {att['sha256']}) "
+                    "requer extração e ingestão individual."
+                )
     return ["\n".join(lines)], list(dict.fromkeys(warnings))
 
 
@@ -762,11 +793,19 @@ def extract_bundle(path: Path) -> tuple[list[str], list[str]]:
                         warnings.append(f"Entrada ZIP '{info.filename}' não extraída como texto: {exc}")
                 elif suffix in IMAGE_FORMATS or suffix == ".pdf":
                     warnings.append(
-                        f"VISUAL_REVIEW_REQUIRED: entrada '{info.filename}' no pacote ZIP requer extração/visão individual."
+                        f"VISUAL_REVIEW_REQUIRED: entrada '{info.filename}' no pacote ZIP (SHA-256: {entry_sha}) "
+                        "requer extração e ingestão individual com visão."
                     )
                 elif suffix in MEDIA_FORMATS:
                     warnings.append(
-                        f"AUDIO_TRANSCRIPTION_REQUIRED: mídia '{info.filename}' no pacote ZIP requer transcrição humana/auditável."
+                        f"AUDIO_TRANSCRIPTION_REQUIRED: mídia '{info.filename}' no pacote ZIP (SHA-256: {entry_sha}) "
+                        "requer extração, ingestão individual e transcrição auditável."
+                    )
+                else:
+                    # Nothing leaves the inventory silently: unknown entries stay pending.
+                    warnings.append(
+                        f"EMBEDDED_REVIEW_REQUIRED: entrada '{info.filename}' no pacote ZIP (SHA-256: {entry_sha}) "
+                        "não foi extraída; preservar, converter e ingerir individualmente."
                     )
         segments.append("\n".join(summary_lines))
         segments.extend(extracted_segments)
@@ -933,15 +972,20 @@ def extract_media_manifest(path: Path) -> tuple[list[str], list[str]]:
         ]
         return [segment], warnings
     if kind == "audio_video":
+        label = "vídeo" if media_kind(path) == "video" else "áudio"
+        required = ("transcrição integral da trilha de áudio e exame de quadros" if label == "vídeo"
+                    else "transcrição integral com marcação de tempo")
         segment = (
-            f"[Evidência de áudio/vídeo: {path.name}]\n"
+            f"[Evidência de {label}: {path.name}]\n"
             f"Formato: {suffix.upper()}\n"
             f"Tamanho: {size_bytes} bytes\n"
             f"SHA-256: {digest}\n"
-            "Arquivo audiovisual preservado integralmente; transcrição auditável e conferência humana obrigatórias."
+            f"Arquivo preservado integralmente; exame exigido: {required}. "
+            "Identificar a mídia não equivale a examiná-la."
         )
         warnings = [
-            f"AUDIO_TRANSCRIPTION_REQUIRED: arquivo de mídia ({path.name}) preservado no original; requer transcrição e conferência humana."
+            f"AUDIO_TRANSCRIPTION_REQUIRED: arquivo de {label} ({path.name}) preservado no original; "
+            f"requer {required} (registrar com --media-transcripts)."
         ]
         return [segment], warnings
     raise ValueError(f"Arquivo {path.name} não é mídia autônoma suportada")

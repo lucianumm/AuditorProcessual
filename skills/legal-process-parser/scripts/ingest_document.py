@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import time
@@ -102,17 +103,26 @@ except ImportError:  # direct execution: python scripts/ingest_document.py
     )
 
 try:
+    from .media_evidence import load_media_transcript, media_state
+    from .document_formats import media_kind
+except ImportError:
+    from media_evidence import load_media_transcript, media_state
+    from document_formats import media_kind
+
+try:
     from .case_memory import ENGINE_VERSION, engine_fingerprint, identity, update_memory, query_memory, atomic_json
     from .resumable_pdf import extract as extract_resumable, render as render_resumable, dependency_versions
     from .corpus_analysis import passages
     from .legal_review import finalize
     from .recovery import build_recovery_report
+    from .evidence_coverage import write_matrix
 except ImportError:
     from case_memory import ENGINE_VERSION, engine_fingerprint, identity, update_memory, query_memory, atomic_json
     from resumable_pdf import extract as extract_resumable, render as render_resumable, dependency_versions
     from corpus_analysis import passages
     from legal_review import finalize
     from recovery import build_recovery_report
+    from evidence_coverage import write_matrix
 
 
 MODES = (
@@ -161,6 +171,8 @@ BASE_ARTIFACTS = (
     "indice_juridico.md",
     "passages.jsonl",
     "recovery_findings.json",
+    "matriz_cobertura_probatoria.json",
+    "matriz_cobertura_probatoria.md",
 )
 
 ANALYSIS_ARTIFACTS = (
@@ -261,6 +273,23 @@ def resolve_vision_configuration(
     return vision_provider, candidate
 
 
+EMBEDDED_RE = re.compile(r"^(VISUAL_REVIEW_REQUIRED|AUDIO_TRANSCRIPTION_REQUIRED|EMBEDDED_REVIEW_REQUIRED): "
+                         r"(?:entrada|mídia|anexo) '(?P<name>[^']+)'.*?\(SHA-256: (?P<sha>[a-f0-9]{64})\)")
+EMBEDDED_REVIEW = {"VISUAL_REVIEW_REQUIRED": "visual", "AUDIO_TRANSCRIPTION_REQUIRED": "media",
+                   "EMBEDDED_REVIEW_REQUIRED": "extraction"}
+
+
+def embedded_pending(warnings: list[str]) -> list[dict[str, str]]:
+    """Items inside ZIP/e-mail resolved only by ingesting the same bytes individually."""
+    items = []
+    for warning in warnings:
+        match = EMBEDDED_RE.match(warning)
+        if match:
+            items.append({"name": match.group("name"), "sha256": match.group("sha"),
+                          "review": EMBEDDED_REVIEW[match.group(1)]})
+    return items
+
+
 def _load_json(path: Path) -> dict[str, Any] | None:
     try:
         return json.loads(path.read_text(encoding="utf-8-sig"))
@@ -325,6 +354,7 @@ def run_ingest(
     vision_review: Path | None = None,
     output_encoding: str = "utf-8",
     legal_review: Path | None = None,
+    media_transcripts: Path | None = None,
 ) -> dict[str, Any]:
     started_at = time.perf_counter()
     task = resolve_task(mode, task)
@@ -337,6 +367,12 @@ def run_ingest(
     except ImportError:
         from document_formats import inspect_format
     source_format = inspect_format(source)
+    if media_transcripts is not None:
+        media_transcripts = media_transcripts.resolve()
+        if source_format != "audio_video":
+            raise ValueError("--media-transcripts só se aplica a arquivo de áudio ou vídeo")
+        if not media_transcripts.is_file():
+            raise FileNotFoundError(f"Transcrição de mídia não encontrada: {media_transcripts}")
     if output_encoding not in {"utf-8", "utf-8-sig"}:
         raise ValueError("A codificação de saída deve ser utf-8 ou utf-8-sig")
     if vision_mode == "never":
@@ -354,10 +390,11 @@ def run_ingest(
         atomic_json(legal_review, payload)
     image_descriptions = vision_sidecar
     image_descriptions_digest = sha256_file(image_descriptions) if image_descriptions and image_descriptions.is_file() else None
+    media_transcripts_digest = sha256_file(media_transcripts) if media_transcripts else None
     fingerprint = engine_fingerprint()
     config = identity(fingerprint, dependency_versions(), use_ocr, ocr_language, ocr_dpi, vision_mode,
                       vision_policy, active_vision_provider, render_dpi, image_descriptions_digest,
-                      sha256_file(legal_review) if legal_review else None)
+                      sha256_file(legal_review) if legal_review else None, media_transcripts_digest)
     cache = output / ".cache" / digest / fingerprint
     existing = _load_json(output / "manifest.json")
     previous_validation = _load_json(output / "legal_review_validation.json")
@@ -373,6 +410,7 @@ def run_ingest(
         and all((output / name).is_file() and sha256_file(output / name) == value for name, value in existing.get("artifact_hashes", {}).items())
         and existing.get("ocr_requested", False) == use_ocr
         and existing.get("image_descriptions_sha256") == image_descriptions_digest
+        and existing.get("media_transcripts_sha256") == media_transcripts_digest
         and existing.get("vision_mode", "always") == vision_mode
         and existing.get("vision_policy", "best_effort") == vision_policy
         and existing.get("vision_provider", "none") == active_vision_provider
@@ -400,7 +438,8 @@ def run_ingest(
         "rendered_pages/",
         "images/",
     ))
-    protected = [source, *([vision_sidecar] if vision_sidecar else []), *([original_legal_review] if original_legal_review else [])]
+    protected = [source, *([vision_sidecar] if vision_sidecar else []), *([original_legal_review] if original_legal_review else []),
+                 *([media_transcripts] if media_transcripts else [])]
     _remove_stale_generated(output, all_artifacts - set(required), existing, protected)
 
     preserved_original = copy_original(source, output)
@@ -468,10 +507,36 @@ def run_ingest(
     for page in pages:
         page.source_sha256 = digest
         page.document_id = identity(digest, page.pdf_page)[:24]
+    if source_format == "audio_video":
+        kind = media_kind(source)
+        state = load_media_transcript(media_transcripts, digest, kind) if media_transcripts else media_state(kind)
+        for page in pages:
+            page.media = state
+            if not state["transcript_checked"]:
+                page.status = "PARTIAL"
+        if state["transcript_checked"]:
+            extraction_warnings = [w for w in extraction_warnings if not w.startswith("AUDIO_TRANSCRIPTION_REQUIRED:")]
+            extraction_warnings.append(f"Mídia examinada por transcrição registrada ({state['source']}); "
+                                       + ("; ".join(state["limitations"]) or "sem limitação declarada"))
+    standalone_image_reviewed = source_format == "image" and bool(pages) and all(
+        (page.vision or {}).get("semantic_checked") for page in pages)
+    if source_format == "image":
+        for page in pages:
+            page.vision = {**(page.vision or {}), "required": True}
+            if not standalone_image_reviewed:
+                page.status = "PARTIAL"
+        if standalone_image_reviewed:
+            extraction_warnings = [w for w in extraction_warnings if not w.startswith("VISUAL_REVIEW_REQUIRED:")]
     classification = classify_process(pages)
     process_id = str(classification.get("numero_processo")) if pages else f"sha256:{digest[:16]}"
     pieces = identify_pieces(pages)
     coverage = compute_coverage(pages, len(texts))
+    coverage["own_conversion_complete"] = coverage["full_conversion_complete"]
+    coverage["vision_policy"] = vision_policy if vision_mode != "never" else "off"
+    coverage["embedded_pending"] = embedded_pending(extraction_warnings)
+    coverage["media_review_pending"] = False
+    if any(warning.startswith("EMBEDDED_REVIEW_REQUIRED:") for warning in extraction_warnings):
+        coverage.update(full_conversion_complete=False, conversion_result="CONVERSAO PARCIAL")
     if any(warning.startswith("VISUAL_REVIEW_REQUIRED:") for warning in extraction_warnings):
         coverage.update(full_conversion_complete=False, conversion_result="CONVERSAO PARCIAL",
                         office_visual_review_pending=True)
@@ -559,6 +624,7 @@ def run_ingest(
         },
         "ocr_requested": use_ocr,
         "image_descriptions_sha256": image_descriptions_digest,
+        "media_transcripts_sha256": media_transcripts_digest,
         "vision_mode": vision_mode,
         "render_dpi": render_dpi,
         "source": {
@@ -627,6 +693,12 @@ def run_ingest(
     image_index = build_image_index(pages)
     problematic_pages = build_problematic_pages_report(pages)
     structured_markdown = build_structured_markdown(pages, classification)
+    media_layers = [page.media for page in pages if page.media and page.media.get("transcript_checked")]
+    if media_layers:
+        # The transcript is content of the records, examined like any page layer.
+        structured_markdown += "\n\n## Transcrição registrada da mídia\n\n" + "\n\n".join(
+            "```text\n" + layer["layer_text"] + "\n```\n\n" + "\n".join(f"- Limitação: {item}" for item in layer["limitations"])
+            for layer in media_layers) + "\n"
 
     write_json(output / "manifest.json", manifest, encoding=output_encoding)
     if "andamento_processual.json" in required:
@@ -682,6 +754,21 @@ def run_ingest(
     if "relatorio_auditoria.md" in required:
         (output / "relatorio_auditoria.md").write_text(build_audit_report(pages, classification, pieces, coverage, mode), encoding=output_encoding)
     memory = update_memory(output)
+    evidence_matrix = write_matrix(output, memory)
+    quality_gate["gates"]["evidence_coverage"] = {
+        "status": "passed" if evidence_matrix["status"] == "complete" else (
+            "partial" if evidence_matrix["status"] == "partial" else "review_required"),
+        "state": evidence_matrix["status"], "line": evidence_matrix["reconference_line"],
+        "path": "matriz_cobertura_probatoria.md"}
+    quality_gate["blocking_gates"] = [name for name, gate in quality_gate["gates"].items() if gate["status"] != "passed"]
+    quality_gate["status"] = "passed" if not quality_gate["blocking_gates"] else "review_required"
+    quality_gate["rules"] = list(dict.fromkeys([*quality_gate.get("rules", []),
+        "Omissão não é estado de entrega: todo item pendente exige exame ou impossibilidade registrada."]))
+    write_json(output / "quality_gate.json", quality_gate, encoding=output_encoding)
+    (output / "quality_gate.md").write_text(build_quality_gate_markdown(quality_gate), encoding=output_encoding)
+    manifest["quality_gate"].update(status=quality_gate["status"], blocking_gates=quality_gate["blocking_gates"])
+    manifest["evidence_coverage"] = {"status": evidence_matrix["status"], "counts": evidence_matrix["counts"],
+                                     "path": "matriz_cobertura_probatoria.md"}
     report = build_cumulative_report(output) + "\n## Memória e pesquisa cumulativa\n\nConsulte [memoria_processual.md](memoria_processual.md) para todas as fontes preservadas e [indice_juridico.md](indice_juridico.md) para páginas, fatos, normas, teses e pedidos vinculados.\n"
     (output / "relatorio_processual.md").write_text(report, encoding=output_encoding)
     if previous_validation:
@@ -744,6 +831,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--encoding", choices=("utf-8", "utf-8-sig"), default="utf-8", dest="output_encoding", help="Codificação dos arquivos de saída")
     parser.add_argument("--query", help="Termos exatos para o modo QUERY")
     parser.add_argument("--legal-review", type=Path, help="Síntese jurídica estruturada produzida pela IA, conforme schemas/legal_review.schema.json")
+    parser.add_argument("--media-transcripts", type=Path, help="Transcrição auditável da mídia (schemas/media_transcript.schema.json), vinculada ao SHA-256")
     parser.add_argument("--force", action="store_true", help="Reprocessa mesmo com o mesmo SHA-256")
     return parser
 
@@ -777,6 +865,7 @@ def main(argv: list[str] | None = None) -> int:
             vision_review=args.vision_review,
             output_encoding=args.output_encoding,
             legal_review=args.legal_review,
+            media_transcripts=args.media_transcripts,
         )
         print(json.dumps({"status": result["status"], "manifest": result["manifest"]}, ensure_ascii=False, indent=2))
         return int(bool(result["manifest"].get("legal_review", {}).get("errors")))

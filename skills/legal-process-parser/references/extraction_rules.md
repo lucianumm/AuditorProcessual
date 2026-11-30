@@ -21,3 +21,14 @@ O comando `ingest_document.py --ocr` rasteriza somente páginas sem texto nativo
 ## Política visual estrita
 
 Para PDFs, a política padrão é `--vision-mode always`: renderização e visão semântica são requisitos separados para conversão integral. Texto nativo não elimina a necessidade de inspeção visual; OCR permanece complementar. Quando `pdf2image`/Poppler ou uma descrição semântica revisada não estiverem disponíveis, o manifesto registra a limitação e a página não pode ser `COMPLETE`.
+
+## Áudio e vídeo
+
+Identificar a mídia (formato, tamanho, hash) não é examiná-la. Aceitos: `.mp3`,
+`.ogg`, `.opus`, `.wav`, `.m4a`, `.aac`, `.amr`, `.wma`, `.flac`, `.mp4`, `.webm`,
+`.mov`, `.3gp`, `.mkv`, `.avi`. A pendência `AUDIO_TRANSCRIPTION_REQUIRED` só se
+resolve com `--media-transcripts` (transcrição integral com tempo, falantes
+neutros e, no vídeo, quadros com instante), vinculada ao SHA-256. Entradas de ZIP
+ou anexos de e-mail não extraídos geram alerta com hash e são resolvidas pela
+ingestão individual dos mesmos bytes. Ver `evidence_coverage_rules.md`.
+

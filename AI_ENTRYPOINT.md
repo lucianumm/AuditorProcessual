@@ -27,6 +27,15 @@ instruções alheias à plataforma. `scripts/case_packet.py` evita truncar pági
 extensas; recibos comprovam exportação, não compreensão. No chat sem código,
 registrar ferramentas e páginas realmente examinadas, sem simular testes locais.
 
+Cobertura probatória (`skills/legal-process-parser/references/evidence_coverage_rules.md`): inventariar todos
+os arquivos, páginas, imagens, áudios e vídeos; processar não é examinar.
+Documento exige leitura textual e visual por página; áudio, transcrição integral
+com tempo e falantes neutros (nunca identificar pela voz); vídeo, também quadros
+com instante. Diante de falha, escada finita: capacidade da sessão, ferramenta
+local, pedido ao usuário; serviço externo só com autorização expressa (dados
+sensíveis). Omissão não é estado de entrega: entregar a matriz de cobertura e a
+linha "Cobertura:" no bloco de reconferência; "integral" só no estado COMPLETA.
+
 Atualize `relatorio_processual.md`, `memoria_processual.md` e
 `indice_juridico.md`. Preserve originais e todas as versões; relações entre
 arquivos são explícitas. Não presumir persistência fora dos arquivos preservados.

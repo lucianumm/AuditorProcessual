@@ -163,7 +163,7 @@ def _call_dynamic_function(
     return result
 
 
-# --- Handlers das 16 ferramentas determinísticas ---
+# --- Handlers das ferramentas determinísticas ---
 
 def _tool_ingest_process(args: dict[str, Any]) -> dict[str, Any]:
     mod = _load_script_module("ingest_document")
@@ -173,6 +173,10 @@ def _tool_ingest_process(args: dict[str, Any]) -> dict[str, Any]:
     force = bool(args.get("force", False))
     use_ocr = bool(args.get("use_ocr", False))
     vision_mode = str(args.get("vision_mode") or "never")
+    media_transcripts = _safe_path(args["media_transcripts_path"], must_exist=True) if args.get("media_transcripts_path") else None
+    image_descriptions = _safe_path(args["image_descriptions_path"], must_exist=True) if args.get("image_descriptions_path") else None
+    if image_descriptions is not None and vision_mode == "never":
+        vision_mode = "always"
     return mod.run_ingest(
         source,
         output,
@@ -180,7 +184,57 @@ def _tool_ingest_process(args: dict[str, Any]) -> dict[str, Any]:
         force=force,
         use_ocr=use_ocr,
         vision_mode=vision_mode,
+        image_descriptions=image_descriptions,
+        media_transcripts=media_transcripts,
     )
+
+
+def _tool_media_tools(args: dict[str, Any]) -> dict[str, Any]:
+    mod = _load_script_module("media_tools")
+    media = _safe_path(args.get("media_path"), must_exist=True)
+    action = str(args.get("action") or "probe")
+    try:
+        if action == "probe":
+            return mod.probe(media)
+        if action == "skeleton":
+            return mod.skeleton(media)
+        if action == "frames":
+            out = _safe_path(args.get("out_dir"))
+            return mod.frames(media, out, int(args.get("interval_ms", 3000)), float(args.get("scene_threshold", 0.3)))
+        if action == "transcribe":
+            if not args.get("model"):
+                raise ValueError("model obrigatório (modelo faster-whisper já instalado)")
+            return mod.transcribe(media, str(args["model"]), language=str(args.get("language") or "pt"))
+    except RuntimeError as error:
+        # The observed failure is evidence for the attempt ladder, not a reason to stop silently.
+        return {"error": str(error), "attempt_step": "local_tool",
+                "attempt_result": "unavailable" if "indispon" in str(error) or "não instalado" in str(error) else "failed"}
+    raise ValueError("action deve ser probe, skeleton, frames ou transcribe")
+
+
+def _tool_evidence_coverage(args: dict[str, Any]) -> dict[str, Any]:
+    mod = _load_script_module("evidence_coverage")
+    output = _safe_path(args.get("output_dir"), must_exist=True, expect_dir=True)
+    action = str(args.get("action") or "matrix")
+    recorded = None
+    if action == "attempt":
+        recorded = mod.record_attempt(output, item_id=str(args.get("item_id") or ""), step=str(args.get("step") or ""),
+                                      tool=str(args.get("tool") or ""), result=str(args.get("result") or ""),
+                                      observed=str(args.get("observed") or ""),
+                                      affected_issue_ids=list(args.get("affected_issue_ids") or []),
+                                      decisive=bool(args.get("decisive", False)),
+                                      authorization_ref=args.get("authorization_ref"))
+    elif action == "missing":
+        recorded = mod.register_missing(output, label=str(args.get("label") or ""), cited_at=str(args.get("cited_at") or ""),
+                                        description=str(args.get("description") or ""),
+                                        affected_issue_ids=list(args.get("affected_issue_ids") or []),
+                                        decisive=bool(args.get("decisive", False)))
+    elif action != "matrix":
+        raise ValueError("action deve ser matrix, attempt ou missing")
+    matrix = mod.write_matrix(output)
+    return {"recorded": recorded, "status": matrix["status"], "status_label": matrix["status_label"],
+            "reconference_line": matrix["reconference_line"], "items": matrix["items"],
+            "path": "matriz_cobertura_probatoria.md"}
 
 
 def _tool_read_case_batch(args: dict[str, Any]) -> dict[str, Any]:
@@ -561,10 +615,39 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
                 "force": {"type": "boolean", "default": False},
                 "use_ocr": {"type": "boolean", "default": False},
                 "vision_mode": {"type": "string", "enum": ["always", "auto", "never"], "default": "never"},
+                "image_descriptions_path": {"type": "string", "description": "Sidecar de visão (páginas/imagens) vinculado ao SHA-256 da fonte"},
+                "media_transcripts_path": {"type": "string", "description": "Transcrição auditável de áudio/vídeo (schemas/media_transcript.schema.json)"},
             },
             "required": ["source_path", "output_dir"],
         },
         "handler": _tool_ingest_process,
+    },
+    {
+        "name": "evidence_coverage",
+        "description": "Gate de cobertura probatória estrita: matriz por item (examinado, com limitação, impossibilidade, não recebido, omissão), registro de tentativa observada da escada (capacidade da sessão, ferramenta local, pedido ao usuário, via externa autorizada) e de prova citada não recebida. Omissão bloqueia a entrega.",
+        "inputSchema": {"type": "object", "properties": {
+            "output_dir": {"type": "string", "description": "Diretório do caso"},
+            "action": {"type": "string", "enum": ["matrix", "attempt", "missing"], "default": "matrix"},
+            "item_id": {"type": "string", "description": "SHA-256 do arquivo/entrada ou ID missing-…"},
+            "step": {"type": "string", "enum": ["host_capability", "local_tool", "user_request", "external_authorized"]},
+            "tool": {"type": "string"}, "result": {"type": "string", "enum": ["failed", "unavailable", "succeeded"]},
+            "observed": {"type": "string", "description": "Resultado efetivamente observado, não a intenção"},
+            "affected_issue_ids": {"type": "array", "items": {"type": "string"}},
+            "decisive": {"type": "boolean", "default": False},
+            "authorization_ref": {"type": "string"},
+            "label": {"type": "string"}, "cited_at": {"type": "string"}, "description": {"type": "string"}},
+            "required": ["output_dir"]},
+        "handler": _tool_evidence_coverage,
+    },
+    {
+        "name": "media_tools",
+        "description": "Exame local de áudio/vídeo sem envio a terceiros: probe (duração, trilhas), frames (intervalo fixo + mudança de cena, com instante e hash), transcribe (faster-whisper com modelo já instalado, nunca baixa) e skeleton (transcrição vazia vinculada ao SHA-256). Falha observada vira tentativa da escada.",
+        "inputSchema": {"type": "object", "properties": {
+            "media_path": {"type": "string"}, "action": {"type": "string", "enum": ["probe", "frames", "transcribe", "skeleton"], "default": "probe"},
+            "out_dir": {"type": "string"}, "interval_ms": {"type": "integer", "default": 3000, "minimum": 1, "maximum": 10000},
+            "scene_threshold": {"type": "number", "default": 0.3}, "model": {"type": "string"}, "language": {"type": "string", "default": "pt"}},
+            "required": ["media_path"]},
+        "handler": _tool_media_tools,
     },
     {
         "name": "read_case_batch",

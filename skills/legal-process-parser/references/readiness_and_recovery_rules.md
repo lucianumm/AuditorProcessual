@@ -35,6 +35,14 @@ fonte jurídica ausente, consulte repositório oficial pertinente; registre
 tentativa e limitação se indisponível. Não repita a mesma tentativa sobre a
 mesma entrada sem informação nova.
 
+Para mídia ou página sem exame, siga a escada finita de
+`evidence_coverage_rules.md`: capacidade nativa da sessão, ferramenta local
+(conversão, lotes, recorte, OCR, transcrição offline) e pedido ao usuário. Via
+externa (API, conector de terceiro) só com autorização expressa registrada:
+áudio e documento de saúde são dados sensíveis. Registre cada degrau em
+`evidence_attempts.json`; pendência sem tentativa registrada é omissão e não
+pode ser entregue como limitação.
+
 Cada ação realizada deve informar pendência, ferramenta, entradas, resultado
 observado e nova evidência. Se depender da visão ou pesquisa da IA hospedeira,
 execute essa análise quando disponível; o script não deve marcar a ação como

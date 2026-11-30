@@ -356,6 +356,9 @@ class MCPServerAndAdapterTests(unittest.TestCase):
             "petition_workspace",
             "response_research",
             "catalog_freshness",
+            # v1.2: strict evidence coverage gate and local media examination.
+            "evidence_coverage",
+            "media_tools",
         }
         self.assertEqual(tool_names, expected_tools)
 

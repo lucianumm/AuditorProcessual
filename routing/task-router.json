@@ -85,11 +85,13 @@
     "evidence": {
       "description": "Provas, fontes contrárias e lacunas.",
       "references": [
-        "skills/legal-process-parser/references/precision_review_rules.md"
+        "skills/legal-process-parser/references/precision_review_rules.md",
+        "skills/legal-process-parser/references/evidence_coverage_rules.md"
       ],
       "artifacts": [
         "mapa_provas.md",
-        "indice_juridico.md"
+        "indice_juridico.md",
+        "matriz_cobertura_probatoria.md"
       ],
       "automatic_triggers": [
         "official_research",
@@ -103,7 +105,8 @@
       "references": [
         "skills/legal-process-parser/references/precision_review_rules.md",
         "skills/legal-process-parser/references/procedural_analysis_rules.md",
-        "skills/legal-process-parser/references/extraction_rules.md"
+        "skills/legal-process-parser/references/extraction_rules.md",
+        "skills/legal-process-parser/references/evidence_coverage_rules.md"
       ],
       "automatic_triggers": [
         "official_research",
@@ -112,7 +115,8 @@
         "request_cycle"
       ],
       "artifacts": [
-        "all_requested_artifacts"
+        "all_requested_artifacts",
+        "matriz_cobertura_probatoria.md"
       ]
     }
   },
@@ -190,6 +194,20 @@
         "skills/legal-process-parser/references/vision_processing_rules.md"
       ],
       "when": "Há conteúdo visual, digitalização, OCR duvidoso ou revisão de imagem necessária."
+    },
+    {
+      "trigger": "evidence_coverage",
+      "references": [
+        "skills/legal-process-parser/references/evidence_coverage_rules.md"
+      ],
+      "when": "Obrigatório em audit e evidence. Em análise ou peça, sempre que o corpus tiver áudio, vídeo, imagem, digitalização, anexo embutido, prova citada não recebida ou página sem exame visual: inventário, exame por camada, escada finita e matriz; omissão não é estado de entrega (resumo no núcleo SKILL.md)."
+    },
+    {
+      "trigger": "media_transcript_contract",
+      "references": [
+        "skills/legal-process-parser/schemas/media_transcript.schema.json"
+      ],
+      "when": "Registrar transcrição de áudio/vídeo para --media-transcripts; não carregar só por existir mídia."
     },
     {
       "trigger": "update",
