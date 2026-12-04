@@ -15,7 +15,7 @@ from scripts.case_memory import atomic_json, page_revision
 from scripts.case_packet import check_reading_coverage, reading_packet, layer_text
 from scripts.contracts import validate_contract
 from scripts.ingest_document import run_ingest
-from scripts.legal_review import finalize, validate_review
+from scripts.legal_review import finalize, request_support_errors, validate_review
 from scripts.precision_validation import validate_precision
 from scripts.research_memory import register_source_record, research_revision
 from scripts.review_skeleton import skeleton
@@ -113,6 +113,47 @@ class PrecisionV4(unittest.TestCase):
         self.review["requests"] = [{"id":"R1","issue_ids":["OTHER"],"fact_ids":["F1"],"origin":"proposed","text":"Pedido sintético","compatibility":"Sem base na questão"}]
         self.review["theses"][0]["request_ids"] = ["R1"]
         self.assertTrue(any("pedido da tese" in error for error in validate_review(self.review,self.memory)))
+
+    def test_request_support_can_use_relevant_facts_from_multiple_issues(self):
+        issues = [
+            {"id": "jornada", "fact_ids": ["ponto", "catraca", "comum", "pagamento"],
+             "requirements": [{"fact_ids": ["pagamento"]}]},
+            {"id": "contrato", "fact_ids": ["admissao", "comum", "contexto"],
+             "requirements": [{"fact_ids": ["admissao", "comum"]}]},
+        ]
+        requests = [
+            {"id": "R1", "issue_ids": ["jornada", "contrato"], "fact_ids": ["ponto", "catraca", "admissao", "comum"]},
+            {"id": "R2", "issue_ids": ["jornada"], "fact_ids": ["pagamento"]},
+        ]
+        review = {"schema_version": "4.0", "theses": [
+            {"issue_id": "jornada", "request_ids": ["R1"], "fact_ids": ["ponto", "catraca", "comum"]},
+            {"issue_id": "jornada", "request_ids": ["R2"], "fact_ids": ["pagamento"]},
+        ]}
+        known = {fact_id for issue in issues for fact_id in issue["fact_ids"]}
+        self.assertEqual(request_support_errors(review, issues, requests, known), [])
+
+        requests[0]["fact_ids"].extend(["pagamento", "contexto"])
+        self.assertEqual(request_support_errors(review, issues, requests, known), [
+            "R1: fatos/provas sem vínculo com os fundamentos do pedido: contexto, pagamento",
+        ])
+
+    def test_single_request_support_combines_thesis_and_requirement_facts(self):
+        issues = [{"id": "I1", "fact_ids": ["F1", "F2", "F3"], "requirements": [{"fact_ids": ["F2"]}]}]
+        requests = [{"id": "R1", "issue_ids": ["I1"], "fact_ids": ["F1", "F2"]}]
+        review = {"schema_version": "4.0", "theses": [{"issue_id": "I1", "request_ids": ["R1"], "fact_ids": ["F1"]}]}
+        self.assertEqual(request_support_errors(review, issues, requests, {"F1", "F2", "F3"}), [])
+
+        requests[0]["fact_ids"].append("F3")
+        self.assertEqual(request_support_errors(review, issues, requests, {"F1", "F2", "F3"}), [
+            "R1: fatos/provas sem vínculo com os fundamentos do pedido: F3",
+        ])
+
+    def test_legacy_request_support_uses_the_declared_issue_facts(self):
+        issues = [{"id": "I1", "fact_ids": ["F1", "F2"], "requirements": [{"fact_ids": ["F1"]}]}]
+        requests = [{"id": "R1", "issue_ids": ["I1"], "fact_ids": ["F2"]}]
+        for version in ("1.0", "2.0"):
+            with self.subTest(version=version):
+                self.assertEqual(request_support_errors({"schema_version": version}, issues, requests, {"F1", "F2"}), [])
 
     def test_future_norm_cannot_apply_without_transition(self):
         self.review["normative_map"][0]["effective_from"] = "2030-01-01"

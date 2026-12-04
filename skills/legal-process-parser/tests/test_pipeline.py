@@ -161,6 +161,75 @@ class LegalProcessParserTests(unittest.TestCase):
         self.assertTrue(matrix["rows"][0]["requests"])
         self.assertIn("MATRIZ FATO", build_fact_evidence_norm_request_markdown(matrix))
 
+    def test_traceability_matrix_groups_numbered_claim_mentions(self) -> None:
+        pages, _ = build_pages([
+            "Petição Inicial. Reclamação trabalhista.\n"
+            "1. Horas extras\nA autora afirma que trabalhou até 19h e pede o pagamento desse tempo.\n"
+            "2. FGTS de março\nA autora alega falta de depósito do FGTS e pede o recolhimento.\n"
+            "3. Indenização por dano moral\nPede indenização pelo episódio narrado. Reitera a indenização.\n",
+            "Contestação.\nHoras extras\nA requerente impugna a jornada e o pedido de horas extras.\n"
+            "FGTS\nA empresa sustenta que o FGTS está regular.",
+            "Extrato de FGTS da empregadora. Competência 03/2025 sem crédito.",
+        ])
+        matrix = build_fact_evidence_norm_request_matrix(pages, {}, {}, {}, "analyze")
+
+        initial, defense, extract = matrix["rows"]
+        self.assertEqual([request["term"] for request in initial["requests"]], ["Horas extras", "FGTS", "Indenização"])
+        self.assertTrue(all(request["source"]["pdf_page"] == 1 for request in initial["requests"]))
+        self.assertEqual(defense["requests"], [])
+        self.assertEqual(extract["requests"], [])
+
+    def test_traceability_matrix_preserves_separate_claims_and_defense_requests(self) -> None:
+        pages, _ = build_pages([
+            "Petição Inicial.\n1. Indenização por dano moral\nPede indenização pelo episódio narrado.\n"
+            "2. Indenização por dano material\nPede indenização pelas despesas do acidente.",
+            "Contestação. Requer a compensação do FGTS depositado.",
+        ])
+        matrix = build_fact_evidence_norm_request_matrix(pages, {}, {}, {}, "analyze")
+
+        self.assertEqual([request["term"] for request in matrix["rows"][0]["requests"]], ["Indenização", "Indenização"])
+        self.assertEqual([request["term"] for request in matrix["rows"][1]["requests"]], ["Requer", "FGTS"])
+
+    def test_traceability_matrix_keeps_independent_unnumbered_clauses(self) -> None:
+        pages, _ = build_pages([
+            "Petição Inicial. Pede indenização por dano moral e reitera a indenização; "
+            "pede indenização por dano material e o recolhimento do FGTS.",
+        ])
+        matrix = build_fact_evidence_norm_request_matrix(pages, {}, {}, {}, "analyze")
+
+        self.assertEqual([request["term"] for request in matrix["rows"][0]["requests"]], ["indenização", "indenização", "FGTS"])
+
+    def test_traceability_matrix_uses_request_list_heading_for_fgts_items(self) -> None:
+        for item in ("FGTS de março de 2025", "Recolhimento do FGTS de março de 2025"):
+            with self.subTest(item=item):
+                pages, _ = build_pages([
+                    f"Petição Inicial.\nDOS PEDIDOS:\n1. {item};\n2. Indenização por dano moral.",
+                    "Extrato.\n1. FGTS de março de 2025.",
+                ])
+                matrix = build_fact_evidence_norm_request_matrix(pages, {}, {}, {}, "analyze")
+
+                self.assertEqual([request["term"] for request in matrix["rows"][0]["requests"]], ["FGTS", "Indenização"])
+                self.assertEqual(matrix["rows"][1]["requests"], [])
+
+    def test_traceability_matrix_recognizes_numbered_fgts_relief(self) -> None:
+        pages, _ = build_pages([
+            "Petição Inicial.\n3. Condenação ao recolhimento de FGTS\nConforme extrato em anexo.",
+            "Documentos.\n1. Extrato sobre o recolhimento de FGTS.",
+        ])
+        matrix = build_fact_evidence_norm_request_matrix(pages, {}, {}, {}, "analyze")
+
+        self.assertEqual([request["term"] for request in matrix["rows"][0]["requests"]], ["Condenação", "FGTS"])
+        self.assertEqual(matrix["rows"][1]["requests"], [])
+
+    def test_traceability_matrix_omits_narrative_repetition_of_prose_request(self) -> None:
+        pages, _ = build_pages([
+            "Petição Inicial. Pede indenização por dano moral. A indenização é devida pelo episódio. "
+            "Pede indenização por dano material. A petição menciona horas extras.",
+        ])
+        matrix = build_fact_evidence_norm_request_matrix(pages, {}, {}, {}, "analyze")
+
+        self.assertEqual([request["term"] for request in matrix["rows"][0]["requests"]], ["indenização", "indenização", "horas extras"])
+
     def test_17e_quality_gate_abstains_when_classification_is_ambiguous(self) -> None:
         pages, _ = build_pages(["Contrato entre consumidor e banco. Cobrança e relação de emprego mencionadas."])
         classification = classify_process(pages)
