@@ -59,6 +59,12 @@ linha "Cobertura:" no bloco de reconferência; "integral" só em COMPLETA.
 Com código: `scripts/media_tools.py`, `ingest_document.py --media-transcripts`
 e `scripts/evidence_coverage.py`.
 
+Com muitos arquivos, pasta, pacote ou anexos, siga `references/bulk_intake_rules.md`:
+recibo numerado e conferência da contagem antes da análise, modo de acesso por arquivo
+(integral, só busca, não aberto) e ondas. Com código, `scripts/ingest_batch.py` (cada
+arquivo aceito, duplicado ou recusado com motivo em `recebimento.md`) e
+`case_packet.py --progress` até não restar página sem leitura.
+
 Preserve originais, versões, SHA-256 quando acessível, página PDF, folha e
 `document_id`. Cada página permanece representada no Markdown, inclusive a
 ilegível. Atualize `relatorio_processual.md` e `memoria_processual.md` sem

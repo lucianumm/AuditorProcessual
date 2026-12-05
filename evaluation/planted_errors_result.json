@@ -1,6 +1,6 @@
 {
-  "foreseen_total": 26,
-  "foreseen_detected": 26,
+  "foreseen_total": 29,
+  "foreseen_detected": 29,
   "foreseen_rate": 1.0,
   "unforeseen_total": 2,
   "unforeseen_detected": 0,
@@ -158,6 +158,24 @@
     {
       "id": "E26",
       "kind": "evidence_coverage",
+      "control": "evidence_coverage",
+      "detected": true
+    },
+    {
+      "id": "E27",
+      "kind": "bulk_intake",
+      "control": "intake_reconciliation",
+      "detected": true
+    },
+    {
+      "id": "E28",
+      "kind": "bulk_intake",
+      "control": "corpus_report",
+      "detected": true
+    },
+    {
+      "id": "E29",
+      "kind": "bulk_intake",
       "control": "evidence_coverage",
       "detected": true
     },

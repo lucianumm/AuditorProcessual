@@ -93,13 +93,26 @@ def update_memory(output: Path) -> dict:
         folder = path.parent.relative_to(output).as_posix()
         pages_path = path.parent / "pages.jsonl"
         pages = [json.loads(line) for line in pages_path.read_text(encoding="utf-8-sig").splitlines() if line.strip()] if pages_path.exists() else []
-        entry = documents.setdefault(digest, {"sha256": digest, "versions": []})
-        entry.update({"name": manifest["source"]["name"], "folder": folder,
+        entry = documents.setdefault(digest, {"sha256": digest, "versions": [],
+                                              # The first name received stays; later names become aliases.
+                                              "name": manifest["source"]["name"],
+                                              "label": manifest["source"].get("label") or manifest["source"]["name"]})
+        entry.update({"folder": folder,
                       "page_unit": manifest["source"].get("page_unit", "pdf_page"),
                       "process_id": manifest.get("process_id"), "classification": manifest.get("classification", {}),
                       "coverage": manifest.get("coverage", {}), "pages": pages})
         entry["versions"].append({"folder": folder, "task": manifest.get("task"), "processed_at": manifest.get("processed_at")})
+    try:
+        from .intake_ledger import labels_by_sha, load_ledger
+    except ImportError:
+        from intake_ledger import labels_by_sha, load_ledger
+    try:
+        received = labels_by_sha(load_ledger(output))
+    except (OSError, ValueError):
+        received = {}
     for document in documents.values():
+        aliases = received.get(document["sha256"], [])
+        document["aliases"] = [label for label in aliases if label != document["label"]]
         for page in document["pages"]:
             page["content_revision"] = page_revision(page)
     revision = identity([(sha, [(p["pdf_page"], p["content_revision"]) for p in documents[sha]["pages"]]) for sha in sorted(documents)])

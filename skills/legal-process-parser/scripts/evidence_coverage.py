@@ -40,7 +40,9 @@ STATUS_LABELS = {
 KIND_BY_SUFFIX = {
     ".pdf": "pdf", ".png": "imagem", ".jpg": "imagem", ".jpeg": "imagem", ".webp": "imagem", ".tif": "imagem",
     ".tiff": "imagem", ".bmp": "imagem", ".docx": "office", ".xlsx": "office", ".odt": "office", ".ods": "office",
-    ".rtf": "office", ".eml": "e-mail", ".zip": "pacote", ".p7s": "assinatura",
+    ".rtf": "office", ".eml": "e-mail", ".zip": "pacote", ".p7s": "assinatura", ".gif": "imagem", ".heic": "imagem",
+    ".heif": "imagem", ".pptx": "office", ".doc": "office", ".xls": "office", ".ppt": "office", ".msg": "e-mail",
+    ".rar": "pacote", ".7z": "pacote",
 }
 
 
@@ -62,12 +64,38 @@ def _memory(output: Path) -> dict[str, Any]:
     return json.loads((output / "case_memory.json").read_text(encoding="utf-8-sig"))
 
 
-def known_item_ids(memory: dict[str, Any], attempts: dict[str, Any]) -> set[str]:
+def known_item_ids(memory: dict[str, Any], attempts: dict[str, Any], ledger: dict[str, Any] | None = None) -> set[str]:
     ids = {doc["sha256"] for doc in memory.get("documents", [])}
     for doc in memory.get("documents", []):
         ids.update(item["sha256"] for item in (doc.get("coverage") or {}).get("embedded_pending", []))
     ids.update(item["id"] for item in attempts.get("missing", []))
+    ids.update(entry["sha256"] for entry in (ledger or {}).get("entries", []) if entry.get("status") == "recusado")
     return ids
+
+
+def _ledger(output: Path) -> dict[str, Any]:
+    try:
+        from .intake_ledger import load_ledger
+    except ImportError:
+        from intake_ledger import load_ledger
+    return load_ledger(output)
+
+
+def resolve_item(output: Path, *, item_id: str, by: str, reason: str) -> dict[str, Any]:
+    """Link a pending item (refused, embedded) to the ingested document that examined its content."""
+    attempts = load_attempts(output)
+    memory = _memory(output)
+    if item_id not in known_item_ids(memory, attempts, _ledger(output)):
+        raise ValueError("item_id desconhecido")
+    if by not in {doc["sha256"] for doc in memory.get("documents", [])}:
+        raise ValueError("by deve ser o SHA-256 de um documento ingerido (por exemplo, a versão convertida)")
+    if not reason.strip():
+        raise ValueError("reason obrigatório: por que o documento ingerido equivale ao item pendente")
+    record = {"item_id": item_id, "by": by, "reason": reason.strip(), "recorded_at": _now()}
+    attempts.setdefault("resolutions", [])
+    attempts["resolutions"] = [r for r in attempts["resolutions"] if r.get("item_id") != item_id] + [record]
+    atomic_json(output / ATTEMPTS_FILE, attempts)
+    return record
 
 
 def record_attempt(output: Path, *, item_id: str, step: str, tool: str, result: str, observed: str,
@@ -75,7 +103,7 @@ def record_attempt(output: Path, *, item_id: str, step: str, tool: str, result: 
                    authorization_ref: str | None = None) -> dict[str, Any]:
     """Append one attempt of the ladder; the result must be observed, not intended."""
     attempts = load_attempts(output)
-    if item_id not in known_item_ids(_memory(output), attempts):
+    if item_id not in known_item_ids(_memory(output), attempts, _ledger(output)):
         raise ValueError("item_id desconhecido: use o SHA-256 do arquivo/entrada ou o ID de item não recebido")
     if step not in STEPS:
         raise ValueError(f"step deve ser um de {list(STEPS)}")
@@ -162,13 +190,17 @@ def _document_row(document: dict[str, Any]) -> dict[str, Any]:
     with_limit = [p["pdf_page"] for p in pages if p.get("status") == "COMPLETE_WITH_LIMITATION"]
     if with_limit:
         limitations.append(f"Páginas examinadas com limitação: {_ranges(with_limit)}")
+    if coverage.get("conversion_pending"):
+        required.append("conversão")
+        pending.append("conteúdo não lido: converter (LibreOffice) ou extrair o pacote e vincular como same_document_version")
     if coverage.get("office_visual_review_pending"):
         required.append("incorporados")
         pending.append("recursos visuais incorporados sem exame (converter a PDF e vincular como same_document_version)")
     pending_total = coverage.get("pages_total", len(pages)) - coverage.get("pages_processed", len(pages))
     if pending_total > 0:
         pending.append(f"{pending_total} página(s) não processadas")
-    return {"item_id": document["sha256"], "item": document.get("name", document["sha256"][:12]), "kind": kind,
+    return {"item_id": document["sha256"], "item": document.get("label") or document.get("name", document["sha256"][:12]),
+            "aliases": list(document.get("aliases", [])), "kind": kind,
             "origin": "arquivo recebido", "units": units, "required_layers": required,
             "done_layers": list(dict.fromkeys(done)), "pending_reasons": pending,
             "limitations": list(dict.fromkeys(limitations))}
@@ -198,7 +230,7 @@ def _ladder_state(item_id: str, attempts: list[dict[str, Any]]) -> tuple[str, li
     return "pendente_omissao", mine
 
 
-def build_matrix(memory: dict[str, Any], attempts: dict[str, Any]) -> dict[str, Any]:
+def build_matrix(memory: dict[str, Any], attempts: dict[str, Any], ledger: dict[str, Any] | None = None) -> dict[str, Any]:
     documents = memory.get("documents", [])
     rows = {doc["sha256"]: _document_row(doc) for doc in documents}
     relations = memory.get("document_relations", [])
@@ -214,18 +246,54 @@ def build_matrix(memory: dict[str, Any], attempts: dict[str, Any]) -> dict[str, 
                 rows[left]["status"] = rows[right]["status"]
                 rows[left]["limitations"].append(f"Examinado pela versão vinculada {rows[right]['item']}.")
                 rows[left]["resolved_by"] = right
+            elif (left == relation["older"] and left in rows and right in rows
+                  and rows[left]["status"] is None and rows[right]["status"] is None):
+                note = f"versão vinculada {rows[right]['item']} ainda pendente; este item se resolve quando ela for examinada"
+                if note not in rows[left]["pending_reasons"]:
+                    rows[left]["pending_reasons"].insert(0, note)
+    try:
+        from .intake_ledger import is_system_file
+    except ImportError:
+        from intake_ledger import is_system_file
+    refused_inside = {(e.get("parent_sha256"), e["label"].rsplit("/", 1)[-1]) for e in (ledger or {}).get("entries", [])
+                      if e.get("status") == "recusado" and e.get("parent_sha256")}
     embedded_rows = []
     for doc in documents:
         for entry in (doc.get("coverage") or {}).get("embedded_pending", []):
             if entry["sha256"] in rows:
                 continue  # Ingested individually: its own row carries the examination.
+            if is_system_file(entry["name"]) or (doc["sha256"], entry["name"].rsplit("/", 1)[-1]) in refused_inside:
+                continue  # OS residue, or a refusal already listed with its reason.
             embedded_rows.append({"item_id": entry["sha256"], "item": f"{entry['name']} (dentro de {doc.get('name')})",
                                   "kind": {"media": "mídia", "visual": "imagem/PDF"}.get(entry["review"], "embutido"),
                                   "origin": f"embutido em {doc.get('name')}", "units": "—",
                                   "required_layers": ["extração individual", {"media": "transcrição", "visual": "visual"}.get(entry["review"], "texto")],
                                   "done_layers": [], "limitations": [], "status": None,
                                   "pending_reasons": ["entrada não extraída e ingerida individualmente (mesmo SHA-256)"]})
-    all_rows = list(rows.values()) + embedded_rows
+    refused_rows = []
+    try:
+        from .intake_ledger import refused_items
+    except ImportError:
+        from intake_ledger import refused_items
+    for entry in refused_items(ledger or {}, set(rows)):
+        refused_rows.append({"item_id": entry["sha256"], "item": entry["label"], "kind": "recusado na ingestão",
+                             "origin": "arquivo recebido e recusado" + (f" ({entry['category']})" if entry.get("category") else ""),
+                             "units": f"{entry['size_bytes']} bytes", "required_layers": ["ingestão", "exame"],
+                             "done_layers": [], "limitations": [], "status": None,
+                             "pending_reasons": [entry.get("reason") or "recusado sem motivo registrado",
+                                                 "original preservado; converter, pedir outra cópia ou examinar pela sessão"]})
+    all_rows = list(rows.values()) + embedded_rows + refused_rows
+    for resolution in attempts.get("resolutions", []):
+        target = next((r for r in all_rows if r["item_id"] == resolution["item_id"] and r["status"] is None), None)
+        source = rows.get(resolution["by"])
+        if target is not None and source is not None and source["status"] in EXAMINED:
+            target["status"] = source["status"]
+            target["limitations"].append(f"Examinado por {source['item']}: {resolution['reason']}")
+            target["resolved_by"] = resolution["by"]
+    names = [row["item"] for row in all_rows]
+    for row in all_rows:
+        if names.count(row["item"]) > 1:
+            row["item"] = f"{row['item']} [{row['item_id'][:12]}]"
     for row in all_rows:
         if row["status"] is None:
             row["status"], mine = _ladder_state(row["item_id"], attempt_list)
@@ -243,6 +311,8 @@ def build_matrix(memory: dict[str, Any], attempts: dict[str, Any]) -> dict[str, 
                          "done_layers": [], "pending_reasons": [item["description"]], "limitations": [],
                          "status": "nao_recebido", "attempts": [], "affected_issue_ids": item.get("affected_issue_ids", []),
                          "decisive": bool(item.get("decisive")), "next_step": "Solicitar o arquivo ao usuário; conclusões dependentes ficam condicionadas."})
+    for row in all_rows:
+        row.setdefault("aliases", [])
     counts = {state: sum(row["status"] == state for row in all_rows) for state in STATE_LABELS}
     if counts["pendente_omissao"]:
         status = "omission"
@@ -302,7 +372,7 @@ def matrix_markdown(matrix: dict[str, Any]) -> str:
 
 def write_matrix(output: Path, memory: dict[str, Any] | None = None) -> dict[str, Any]:
     memory = memory if memory is not None else _memory(output)
-    matrix = build_matrix(memory, load_attempts(output))
+    matrix = build_matrix(memory, load_attempts(output), _ledger(output))
     atomic_json(output / "matriz_cobertura_probatoria.json", matrix)
     atomic_text(output / "matriz_cobertura_probatoria.md", matrix_markdown(matrix))
     return matrix
@@ -373,12 +443,18 @@ def main() -> int:
     missing.add_argument("--description", required=True)
     missing.add_argument("--issue", action="append", default=[])
     missing.add_argument("--decisive", action="store_true")
+    resolve = sub.add_parser("resolve", help="Liga item pendente (recusado/embutido) ao documento ingerido que o examinou")
+    resolve.add_argument("--item", required=True)
+    resolve.add_argument("--by", required=True, help="SHA-256 do documento ingerido (ex.: versão convertida a PDF)")
+    resolve.add_argument("--reason", required=True)
     args = parser.parse_args()
     try:
         if args.command == "attempt":
             print(json.dumps(record_attempt(args.output, item_id=args.item, step=args.step, tool=args.tool, result=args.result,
                                             observed=args.observed, affected_issue_ids=args.issue, decisive=args.decisive,
                                             authorization_ref=args.authorization_ref), ensure_ascii=False, indent=2))
+        elif args.command == "resolve":
+            print(json.dumps(resolve_item(args.output, item_id=args.item, by=args.by, reason=args.reason), ensure_ascii=False, indent=2))
         elif args.command == "missing":
             print(json.dumps(register_missing(args.output, label=args.label, cited_at=args.cited_at, description=args.description,
                                               affected_issue_ids=args.issue, decisive=args.decisive), ensure_ascii=False, indent=2))

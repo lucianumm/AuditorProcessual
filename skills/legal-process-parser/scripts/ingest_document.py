@@ -116,6 +116,8 @@ try:
     from .legal_review import finalize
     from .recovery import build_recovery_report
     from .evidence_coverage import write_matrix
+    from .intake_ledger import categorize, labels_by_sha, load_ledger, preserve_refused, record as record_intake
+    from .corpus_reports import write_corpus_reports
 except ImportError:
     from case_memory import ENGINE_VERSION, engine_fingerprint, identity, update_memory, query_memory, atomic_json
     from resumable_pdf import extract as extract_resumable, render as render_resumable, dependency_versions
@@ -123,6 +125,8 @@ except ImportError:
     from legal_review import finalize
     from recovery import build_recovery_report
     from evidence_coverage import write_matrix
+    from intake_ledger import categorize, labels_by_sha, load_ledger, preserve_refused, record as record_intake
+    from corpus_reports import write_corpus_reports
 
 
 MODES = (
@@ -335,7 +339,73 @@ def query_index(index_path: Path, query: str) -> list[dict[str, Any]]:
     return results
 
 
-def run_ingest(
+def _refresh_aliases(output: Path) -> None:
+    """Attach every received name to its document without rebuilding the whole memory."""
+    path = output / "case_memory.json"
+    if not path.is_file():
+        return
+    memory = json.loads(path.read_text(encoding="utf-8-sig"))
+    received = labels_by_sha(load_ledger(output))
+    changed = False
+    for document in memory.get("documents", []):
+        aliases = [label for label in received.get(document["sha256"], []) if label != document.get("label", document["name"])]
+        if aliases != document.get("aliases", []):
+            document["aliases"] = aliases
+            changed = True
+    if changed:
+        atomic_json(path, memory)
+
+
+def run_ingest(source: Path, output: Path, *args: Any, source_label: str | None = None,
+               parent_sha256: str | None = None, **kwargs: Any) -> dict[str, Any]:
+    """Ingest one file and record the attempt; a refused file is preserved and stays visible.
+
+    `source_label` keeps the relative path inside the delivered folder or package, so two
+    files with the same name stay distinguishable. A refusal is recorded in recebimento.json,
+    the bytes are kept in original/ and the coverage matrix lists the item as pending; the
+    error is then raised as before.
+    """
+    source_path = Path(source)
+    output_path = Path(output).resolve()
+    if not source_path.is_file():
+        return _run_ingest(source, output, *args, **kwargs)
+    digest = sha256_file(source_path)
+    label = source_label or source_path.name
+    known = set()
+    memory_path = output_path / "case_memory.json"
+    if memory_path.is_file():
+        try:
+            known = {d["sha256"] for d in json.loads(memory_path.read_text(encoding="utf-8-sig")).get("documents", [])}
+        except (OSError, ValueError, KeyError, TypeError):
+            known = set()
+    try:
+        known |= {e["sha256"] for e in load_ledger(output_path).get("entries", []) if e.get("status") in {"aceito", "duplicado"}}
+    except (OSError, ValueError):
+        pass
+    try:
+        result = _run_ingest(source, output, *args, source_label=label, **kwargs)
+    except Exception as error:
+        record_intake(output_path, source_path, status="recusado", label=label, reason=f"{type(error).__name__}: {error}",
+                      category=categorize(error), parent=parent_sha256, digest=digest)
+        preserve_refused(output_path, source_path, digest)
+        try:
+            if not kwargs.get("defer_corpus"):
+                if not memory_path.is_file():
+                    update_memory(output_path)
+                write_matrix(output_path)
+        except Exception:  # the refusal is already recorded; never mask the original error
+            pass
+        raise
+    status = "duplicado" if digest in known and result.get("status") != "reused" else "aceito"
+    record_intake(output_path, source_path, status=status, label=label, parent=parent_sha256, digest=digest)
+    if not kwargs.get("defer_corpus"):
+        _refresh_aliases(output_path)
+    if status == "duplicado":
+        result.setdefault("intake", {})["duplicate_of"] = digest
+    return result
+
+
+def _run_ingest(
     source: Path,
     output: Path,
     mode: str = "INGEST",
@@ -355,8 +425,12 @@ def run_ingest(
     output_encoding: str = "utf-8",
     legal_review: Path | None = None,
     media_transcripts: Path | None = None,
+    source_label: str | None = None,
+    defer_corpus: bool = False,
 ) -> dict[str, Any]:
     started_at = time.perf_counter()
+    if defer_corpus and legal_review:
+        raise ValueError("Revisão jurídica exige o estado do caso atualizado; não usar com ingestão adiada em lote")
     task = resolve_task(mode, task)
     source = source.resolve()
     output = output.resolve()
@@ -537,9 +611,16 @@ def run_ingest(
     coverage["media_review_pending"] = False
     if any(warning.startswith("EMBEDDED_REVIEW_REQUIRED:") for warning in extraction_warnings):
         coverage.update(full_conversion_complete=False, conversion_result="CONVERSAO PARCIAL")
-    if any(warning.startswith("VISUAL_REVIEW_REQUIRED:") for warning in extraction_warnings):
-        coverage.update(full_conversion_complete=False, conversion_result="CONVERSAO PARCIAL",
-                        office_visual_review_pending=True)
+    if source_format == "conversion_required":
+        coverage.update(full_conversion_complete=False, own_conversion_complete=False,
+                        conversion_result="CONVERSAO PENDENTE", conversion_pending=True)
+    visual_warnings = [w for w in extraction_warnings if w.startswith("VISUAL_REVIEW_REQUIRED:")]
+    if visual_warnings:
+        coverage.update(full_conversion_complete=False, conversion_result="CONVERSAO PARCIAL")
+        # Entries carrying their own hash have their own matrix row; a standalone image is
+        # pending through its visual layer. Only visuals embedded in this file mark it.
+        if source_format != "image" and any(not EMBEDDED_RE.match(w) for w in visual_warnings):
+            coverage["office_visual_review_pending"] = True
     if any(warning.startswith("AUDIO_TRANSCRIPTION_REQUIRED:") for warning in extraction_warnings):
         coverage.update(full_conversion_complete=False, conversion_result="CONVERSAO PARCIAL",
                         media_review_pending=True)
@@ -595,6 +676,8 @@ def run_ingest(
         "p7s": "p7s-cms-inspector",
         "image": "media-manifest",
         "audio_video": "media-manifest",
+        "pptx": "ooxml-safe-text",
+        "conversion_required": "conversion-manifest",
     }
     extraction_backend = (
         ("pypdf/PyPDF2 + OCR" if ocr_pages else "pypdf/PyPDF2")
@@ -636,6 +719,7 @@ def run_ingest(
             "preserved_path": preserved_original.relative_to(output).as_posix(),
             "extraction_backend": extraction_backend,
             "page_unit": "pdf_page" if source_format == "pdf" else "logical_segment",
+            "label": (source_label or source.name).replace("\\", "/"),
         },
         "confidentiality": confidentiality,
         "coverage": coverage,
@@ -753,26 +837,15 @@ def run_ingest(
         (output / "relatorio_conformidade.md").write_text(build_compliance_report(procedural_summary), encoding=output_encoding)
     if "relatorio_auditoria.md" in required:
         (output / "relatorio_auditoria.md").write_text(build_audit_report(pages, classification, pieces, coverage, mode), encoding=output_encoding)
-    memory = update_memory(output)
-    evidence_matrix = write_matrix(output, memory)
-    quality_gate["gates"]["evidence_coverage"] = {
-        "status": "passed" if evidence_matrix["status"] == "complete" else (
-            "partial" if evidence_matrix["status"] == "partial" else "review_required"),
-        "state": evidence_matrix["status"], "line": evidence_matrix["reconference_line"],
-        "path": "matriz_cobertura_probatoria.md"}
-    quality_gate["blocking_gates"] = [name for name, gate in quality_gate["gates"].items() if gate["status"] != "passed"]
-    quality_gate["status"] = "passed" if not quality_gate["blocking_gates"] else "review_required"
-    quality_gate["rules"] = list(dict.fromkeys([*quality_gate.get("rules", []),
-        "Omissão não é estado de entrega: todo item pendente exige exame ou impossibilidade registrada."]))
-    write_json(output / "quality_gate.json", quality_gate, encoding=output_encoding)
-    (output / "quality_gate.md").write_text(build_quality_gate_markdown(quality_gate), encoding=output_encoding)
-    manifest["quality_gate"].update(status=quality_gate["status"], blocking_gates=quality_gate["blocking_gates"])
-    manifest["evidence_coverage"] = {"status": evidence_matrix["status"], "counts": evidence_matrix["counts"],
-                                     "path": "matriz_cobertura_probatoria.md"}
-    report = build_cumulative_report(output) + "\n## Memória e pesquisa cumulativa\n\nConsulte [memoria_processual.md](memoria_processual.md) para todas as fontes preservadas e [indice_juridico.md](indice_juridico.md) para páginas, fatos, normas, teses e pedidos vinculados.\n"
-    (output / "relatorio_processual.md").write_text(report, encoding=output_encoding)
+    if defer_corpus:
+        # Batch mode: the case-wide state is rebuilt once at the end (finalize_corpus).
+        memory = None
+        manifest["corpus_deferred"] = True
+    else:
+        memory = _refresh_corpus(output, manifest, quality_gate, required, task=task, mode=mode,
+                                 output_encoding=output_encoding)
     if previous_validation:
-        if previous_validation.get("corpus_revision") != memory["corpus_revision"]:
+        if memory is None or previous_validation.get("corpus_revision") != memory["corpus_revision"]:
             previous_validation.update(status="stale", errors=["Conteúdo textual/visual ou uploads alterados exigem reavaliação jurídica."])
         elif not legal_review:
             previous_validation.update(status="stale", errors=["Artefatos regenerados: revalidar a revisão preservada antes de usá-la como entrega atual."])
@@ -806,8 +879,70 @@ def run_ingest(
                 manifest["artifact_hashes"][asset.relative_to(output).as_posix()] = sha256_file(asset)
     manifest["execution_metrics"] = {"elapsed_seconds": round(time.perf_counter() - started_at, 3)}
     write_json(output / "manifest.json", manifest, encoding=output_encoding)
-    write_process_bundle(output)
+    if not defer_corpus:
+        write_process_bundle(output)
     return {"status": "processed", "manifest": manifest}
+
+
+def _refresh_corpus(output: Path, manifest: dict[str, Any], quality_gate: dict[str, Any], required: list[str] | tuple[str, ...],
+                    *, task: str, mode: str, output_encoding: str = "utf-8") -> dict[str, Any]:
+    """Case-wide state: memory, case-wide reports, coverage matrix, gate and cumulative report."""
+    memory = update_memory(output)
+    # Analytical reports describe the whole case, not only the file ingested now.
+    corpus_written = write_corpus_reports(output, memory, required, task=task, mode=mode, encoding=output_encoding)
+    if corpus_written:
+        manifest["corpus_reports"] = {"documents": len(memory["documents"]), "files": corpus_written,
+                                      "meaning": "Markdown analítico sobre todos os documentos da memória; JSON por execução descreve o arquivo atual."}
+    evidence_matrix = write_matrix(output, memory)
+    quality_gate["gates"]["evidence_coverage"] = {
+        "status": "passed" if evidence_matrix["status"] == "complete" else (
+            "partial" if evidence_matrix["status"] == "partial" else "review_required"),
+        "state": evidence_matrix["status"], "line": evidence_matrix["reconference_line"],
+        "path": "matriz_cobertura_probatoria.md"}
+    quality_gate["blocking_gates"] = [name for name, gate in quality_gate["gates"].items() if gate["status"] != "passed"]
+    quality_gate["status"] = "passed" if not quality_gate["blocking_gates"] else "review_required"
+    quality_gate["rules"] = list(dict.fromkeys([*quality_gate.get("rules", []),
+        "Omissão não é estado de entrega: todo item pendente exige exame ou impossibilidade registrada."]))
+    write_json(output / "quality_gate.json", quality_gate, encoding=output_encoding)
+    (output / "quality_gate.md").write_text(build_quality_gate_markdown(quality_gate), encoding=output_encoding)
+    manifest["quality_gate"].update(status=quality_gate["status"], blocking_gates=quality_gate["blocking_gates"])
+    manifest["evidence_coverage"] = {"status": evidence_matrix["status"], "counts": evidence_matrix["counts"],
+                                     "path": "matriz_cobertura_probatoria.md"}
+    report = build_cumulative_report(output) + "\n## Memória e pesquisa cumulativa\n\nConsulte [memoria_processual.md](memoria_processual.md) para todas as fontes preservadas e [indice_juridico.md](indice_juridico.md) para páginas, fatos, normas, teses e pedidos vinculados.\n"
+    (output / "relatorio_processual.md").write_text(report, encoding=output_encoding)
+    return memory
+
+
+def finalize_corpus(output: Path, *, encoding: str = "utf-8", bundle: bool = True) -> dict[str, Any]:
+    """Rebuild the case-wide state once after a deferred batch of ingestions."""
+    output = output.resolve()
+    manifest = _load_json(output / "manifest.json")
+    if not manifest:
+        try:
+            from .case_memory import update_memory as rebuild
+        except ImportError:
+            from case_memory import update_memory as rebuild
+        memory = rebuild(output)
+        write_matrix(output, memory)
+        return {"status": "no_accepted_document", "memory": memory}
+    quality_gate = _load_json(output / "quality_gate.json") or {"gates": {}, "rules": []}
+    task = manifest.get("task", "ingest")
+    required = list(TASK_ARTIFACTS.get(task, BASE_ARTIFACTS))
+    memory = _refresh_corpus(output, manifest, quality_gate, required, task=task,
+                             mode=str(manifest.get("mode", "INGEST")), output_encoding=encoding)
+    manifest.pop("corpus_deferred", None)
+    manifest["generated_files"] = list(dict.fromkeys(manifest.get("generated_files", []) + [
+        name for name in ("recebimento.json", "recebimento.md") if (output / name).is_file()]))
+    manifest["artifact_hashes"] = {name: sha256_file(output / name) for name in manifest["generated_files"]
+                                   if name not in {"manifest.json", "processo_completo.zip"} and (output / name).is_file()}
+    for folder in ("images", "rendered_pages", "assets/pages"):
+        for asset in (output / folder).rglob("*"):
+            if asset.is_file():
+                manifest["artifact_hashes"][asset.relative_to(output).as_posix()] = sha256_file(asset)
+    write_json(output / "manifest.json", manifest, encoding=encoding)
+    if bundle:
+        write_process_bundle(output)
+    return {"status": "finalized", "memory": memory, "manifest": manifest}
 
 
 def build_parser() -> argparse.ArgumentParser:

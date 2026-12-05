@@ -287,7 +287,8 @@ class ReleaseIntegrity(unittest.TestCase):
         with zipfile.ZipFile(self.output / "processo_completo.zip") as z:
             z.extractall(unpacked)
             self.assertTrue(any(n.startswith("versions/") for n in z.namelist()))
-            self.assertFalse(any(n.endswith(".zip") for n in z.namelist()))
+            # No bundle inside the bundle; the user's own ZIP uploads under original/ are kept.
+            self.assertFalse(any(n.endswith("processo_completo.zip") for n in z.namelist()))
         self.assertEqual(validate_links(unpacked), [])
 
     def test_initial_voice_plural_and_party(self):

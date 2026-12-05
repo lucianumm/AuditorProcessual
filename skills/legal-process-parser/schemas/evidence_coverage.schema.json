@@ -42,7 +42,8 @@
           "affected_issue_ids": {"type": "array", "items": {"type": "string"}},
           "decisive": {"type": "boolean"},
           "next_step": {"type": "string"},
-          "resolved_by": {"type": "string"}
+          "resolved_by": {"type": "string"},
+          "aliases": {"type": "array", "items": {"type": "string"}}
         },
         "additionalProperties": false
       }

@@ -359,6 +359,9 @@ class MCPServerAndAdapterTests(unittest.TestCase):
             # v1.2: strict evidence coverage gate and local media examination.
             "evidence_coverage",
             "media_tools",
+            # v1.2: bulk intake with nothing silently dropped, and where reading stopped.
+            "ingest_batch",
+            "reading_progress",
         }
         self.assertEqual(tool_names, expected_tools)
 

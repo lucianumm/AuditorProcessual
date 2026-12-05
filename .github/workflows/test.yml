@@ -34,6 +34,11 @@ jobs:
           python -m unittest discover -s tests -v
       - name: Planted-error detection (synthetic regression)
         run: python scripts/run_planted_errors.py
+      - name: Bulk intake stress (nothing dropped, case-wide reports, linear disk)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          python evaluation/stress_many_documents.py .ci-stress/per-file 30 --check
+          python evaluation/stress_many_documents.py .ci-stress/batch 30 --batch --check
       - name: Coverage of engines and validators
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         working-directory: skills/legal-process-parser
