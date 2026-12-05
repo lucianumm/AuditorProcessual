@@ -79,6 +79,21 @@ offline com modelo já instalado, sem baixar pesos nem enviar autos. Regras em
 [`evidence_coverage_rules.md`](skills/legal-process-parser/references/evidence_coverage_rules.md);
 plano em [`docs/PLANO_COBERTURA_PROBATORIA.md`](docs/PLANO_COBERTURA_PROBATORIA.md).
 
+## Envio volumoso sem itens ignorados (em desenvolvimento para a v1.2)
+
+Com muitos arquivos, nada some sem registro. `ingest_batch.py PASTA_OU_PACOTE --output saida`
+ingere cada arquivo e registra em `recebimento.md` se foi aceito, duplicado (com todos os
+nomes recebidos), recusado (motivo e original preservado) ou arquivo de sistema. Pacotes
+ZIP (inclusive ZIP dentro de ZIP), anexos de e-mail e RAR/7z (com bsdtar/7z) são abertos e
+cada item vira documento próprio, com o caminho relativo; `.doc`, `.xls` e `.ppt` são
+convertidos localmente pelo LibreOffice quando disponível; `.pptx`, `.heic` e `.gif` são
+aceitos. PDF com senha vira pendência com pedido ao usuário. Cronologia, relatório de
+auditoria, mapa de provas e demais relatórios cobrem o caso inteiro, não só o último
+arquivo, e `case_packet.py --progress` mostra o que ainda não foi lido. Disco e tempo
+crescem de forma linear. No chat, a IA entrega primeiro o recibo numerado do que viu e
+pergunta se a contagem confere ([`bulk_intake_rules.md`](skills/legal-process-parser/references/bulk_intake_rules.md);
+diagnóstico em [`docs/PLANO_MUITOS_DOCUMENTOS.md`](docs/PLANO_MUITOS_DOCUMENTOS.md)).
+
 ## Fundamentos conferidos em tempo real
 
 Toda citação usada na resposta (artigo, súmula, OJ, Tema, ADI/ADC/ADPF, NR ou IN) passa por conferência na fonte oficial consultada naquele momento:
@@ -146,7 +161,7 @@ Fora do trabalhista, cada ramo tem guia bilateral próprio (polo ativo, defesa t
 
 | Plataforma | Pacote / instruções |
 |---|---|
-| Antigravity / MCP (Claude Code, Cursor, IDEs) | `auditor-processual-antigravity.zip`, [`.mcp.json`](.mcp.json) (`mcp_server.py` com 30 ferramentas, inclusive o ciclo de reanálise, o workspace da peça, a matriz de cobertura probatória e o exame local de mídia) e [adaptador Antigravity](adapters/antigravity/README.md) |
+| Antigravity / MCP (Claude Code, Cursor, IDEs) | `auditor-processual-antigravity.zip`, [`.mcp.json`](.mcp.json) (`mcp_server.py` com 32 ferramentas, inclusive o ciclo de reanálise, o workspace da peça, a matriz de cobertura probatória, o exame local de mídia e a ingestão em lote) e [adaptador Antigravity](adapters/antigravity/README.md) |
 | ChatGPT | [ZIP da skill](https://github.com/lucianumm/AuditorProcessual/releases/download/v1.0.0/legal-process-parser-chatgpt.zip), `.skill` equivalente e [guia de upload](CHATGPT_UPLOAD.md) |
 | Claude | `auditor-processual-claude.zip` e [adaptador Claude](adapters/claude/README.md) |
 | Manus | Importação do repositório, `.skill` ou ZIP; [adaptador Manus](adapters/manus/README.md) |

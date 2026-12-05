@@ -14,7 +14,7 @@ def inspect_capabilities() -> dict:
     modules = {name: importlib.util.find_spec(name) is not None
                for name in ("pypdf", "pdf2image", "pytesseract", "PIL", "docx", "jsonschema", "faster_whisper", "whisper")}
     binaries = {name: shutil.which(name) is not None
-                for name in ("pdftoppm", "pdfinfo", "tesseract", "ffmpeg", "ffprobe", "whisper-cli")}
+                for name in ("pdftoppm", "pdfinfo", "tesseract", "ffmpeg", "ffprobe", "whisper-cli", "soffice", "bsdtar", "7z")}
     return {"python_execution": True, "modules": modules, "binaries": binaries,
             "pdf_text": modules["pypdf"], "render": modules["pdf2image"] and binaries["pdftoppm"] and binaries["pdfinfo"],
             "ocr": modules["pytesseract"] and binaries["tesseract"] and binaries["pdftoppm"],
@@ -22,6 +22,7 @@ def inspect_capabilities() -> dict:
             "media_probe": binaries["ffprobe"], "media_convert": binaries["ffmpeg"],
             "video_frames": binaries["ffmpeg"] and binaries["ffprobe"],
             "local_transcription": binaries["ffmpeg"] and (modules["faster_whisper"] or modules["whisper"] or binaries["whisper-cli"]),
+            "office_conversion": binaries["soffice"], "rar_7z_extraction": binaries["bsdtar"] or binaries["7z"],
             "host_audio": "must_be_observed_in_current_session",
             "host_vision": "must_be_observed_in_current_session", "host_browsing": "must_be_observed_in_current_session",
             "local_http": "not_tested", "official_source_methods": ["official_http_capture", "browser_observation", "source_unavailable"],

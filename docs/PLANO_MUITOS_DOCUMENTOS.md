@@ -7,6 +7,50 @@
 
 ---
 
+## 0. Situação da implementação (05/12/2026)
+
+Todas as fases foram aplicadas no branch de desenvolvimento, sem alterar a versão.
+Resultado do mesmo teste de carga com 150 textos (167 envios):
+
+| Medida | Antes | Agora, um por um | Agora, em lote |
+|---|---|---|---|
+| Envios sem registro no caso | 9 | 0 | 0 |
+| Relatório de auditoria cobre o caso | 1 documento | todos | todos |
+| Disco da saída | 905 MB | 13 MB | 21 MB |
+| Tempo total | 159 s | 72 s | 11 s |
+
+| Achado | Situação | Onde |
+|---|---|---|
+| M1 relatórios por documento | Corrigido | `corpus_reports.py` (Markdown do caso inteiro; cronologia ordenada pelo calendário) |
+| M2 recusa sem rastro | Corrigido | `intake_ledger.py`, `recebimento.md`, linhas pendentes na matriz, `evidence_coverage.py resolve` |
+| M3 PDF com senha | Corrigido | `resumable_pdf.open_pdf_reader`: senha de dono abre; senha de usuário vira recusa registrada |
+| M4 crescimento quadrático | Corrigido | `helpers.archive_current_run` (só arquivos da execução, hard link), pacote linear, `defer_corpus` + `finalize_corpus` |
+| M5 conteúdo de ZIP/e-mail | Corrigido | `ingest_batch.py` (ZIP aninhado, anexos, RAR/7z com bsdtar/7z), inventário de ZIP grande por streaming |
+| M6 contêiner preso | Corrigido | alerta de entrada com hash não marca o contêiner; resíduo de sistema e recusas não duplicam linhas |
+| M7 lote e reconciliação | Corrigido | `ingest_batch.py`, MCP `ingest_batch`, `intake_ledger.unaccounted` |
+| M8 progresso de leitura | Corrigido | `case_packet.py --progress`, MCP `reading_progress` |
+| M9 identidade | Corrigido | `label` (caminho relativo), primeiro nome mantido, `aliases`, desambiguação na matriz |
+| M10 ZIPs fora do pacote | Corrigido | `helpers.write_process_bundle` |
+| M11 chat por busca | Mitigado | `references/bulk_intake_rules.md`, núcleo e adaptadores: recibo numerado, conferência da contagem, modo de acesso por arquivo, ondas |
+
+Divergências em relação ao plano, com motivo:
+
+- **JSON por execução mantidos:** `andamento_processual.json`, `legal_narrative.json` e
+  `matriz_fato_prova_norma_pedido.json` continuam descrevendo o arquivo atual, porque os
+  validadores os conferem contra as páginas da execução. Os Markdown, que a IA e o usuário
+  leem, cobrem o caso inteiro; o manifesto registra isso em `corpus_reports`.
+- **Relatórios do caso só com dois ou mais documentos:** com um documento, os relatórios
+  por execução já descrevem o caso e ficam como antes.
+- **`.msg`:** preservado como pendência de conversão (pedir PDF ou EML); o LibreOffice
+  não converte mensagens do Outlook e nenhuma biblioteca nova foi adicionada.
+- **RAR/7z:** extraídos só quando há bsdtar ou 7z na máquina; sem eles, ficam pendentes.
+- **Arquivos de sistema** (`.DS_Store`, `__MACOSX`, `Thumbs.db`) ficam no recibo como
+  `sistema` e não entram na matriz.
+- **M11 continua dependendo da plataforma:** a regra é instrução; no chat sem código,
+  nada impede um modelo de ignorá-la.
+
+---
+
 ## 1. Conclusão
 
 Os itens somem por sete caminhos diferentes, e não por um só. Três deles sozinhos

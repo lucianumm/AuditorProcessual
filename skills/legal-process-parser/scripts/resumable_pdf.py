@@ -70,6 +70,23 @@ def _copy_atomically(source: Path, target: Path) -> None:
         temporary.unlink(missing_ok=True)
 
 
+PROTECTED_PDF = "PROTECTED_PDF"
+
+
+def open_pdf_reader(reader_cls, path: Path):
+    """Open a PDF; owner-only protection opens with the empty password, a real password is a recorded refusal."""
+    reader = reader_cls(str(path))
+    if getattr(reader, "is_encrypted", False):
+        try:
+            opened = reader.decrypt("")
+        except Exception:  # unsupported cipher or damaged security handler
+            opened = 0
+        if not opened:
+            raise ValueError(f"{PROTECTED_PDF}: PDF protegido por senha; preservado no original, sem leitura. "
+                             "Pedir cópia acessível ou a senha ao usuário.")
+    return reader
+
+
 def extract(path: Path, cache: Path, use_ocr: bool, language: str, dpi: int) -> tuple:
     try:
         from pypdf import PdfReader
@@ -80,7 +97,7 @@ def extract(path: Path, cache: Path, use_ocr: bool, language: str, dpi: int) -> 
             return [], ["PDF sem extrator disponível; instale pypdf."], []
     source_digest = _source_digest(path)
     dependencies = dependency_versions()
-    reader = PdfReader(str(path))
+    reader = open_pdf_reader(PdfReader, path)
     texts, warnings, ocr_pages = [], [], []
     for number, page in enumerate(reader.pages, 1):
         key = identity(source_digest, number, dependencies)

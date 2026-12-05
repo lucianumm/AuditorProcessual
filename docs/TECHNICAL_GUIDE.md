@@ -550,6 +550,33 @@ usa ffprobe/ffmpeg e faster-whisper com modelo já instalado (`pip install
 `video_frames` e `local_transcription`; com mídia no corpus, a revisão v4 declara
 `audio_transcription` (e `video_frames` no vídeo) em `execution_context`.
 
+## Envio volumoso (v1.2, em desenvolvimento)
+
+`ingest_batch.py PASTA_OU_PACOTE --output saida --task audit` (MCP `ingest_batch`) ingere
+cada arquivo com `run_ingest(..., defer_corpus=True, source_label=caminho_relativo)` e
+reconstrói o estado do caso uma vez no fim (`ingest_document.finalize_corpus`). Todo
+envio é registrado por `intake_ledger.py` em `recebimento.json/.md` (`aceito`,
+`duplicado` com apelidos, `recusado` com categoria e motivo, `sistema` para `.DS_Store` e
+`__MACOSX`); o original recusado é preservado e a matriz o lista como pendente até
+`evidence_coverage.py resolve --item SHA --by SHA_CONVERTIDO`. ZIP (até três níveis),
+anexos de e-mail e RAR/7z (bsdtar/7z) são expandidos entrada a entrada, com limite por
+entrada (4 GB), razão de compressão e caminho seguro; `.doc/.xls/.ppt` são convertidos
+pelo LibreOffice local e vinculados como `same_document_version`. Formatos novos:
+`.pptx` (slides e notas), `.heic/.heif/.gif` (imagem com exame visual), `.doc/.xls/.ppt/
+.msg/.rar/.7z` (preservados como `conversion_required`). PDF com senha de dono abre com a
+senha vazia; com senha de usuário vira recusa `protegido_por_senha`.
+
+`corpus_reports.py` reescreve cronologia (tabela única ordenada pelo calendário),
+auditoria, mapa de provas, matriz documental, controvérsias, andamento, pendências,
+checklist, conformidade, minuta, análise e matriz fato-prova-norma-pedido sobre todos os
+documentos da memória, com tabela do corpus e uma seção por documento; os JSON por
+execução continuam descrevendo o arquivo atual. Versões guardam só os arquivos da própria
+execução (o original por hard link), sem memória, índices, matriz, recibo ou pacote; o
+pacote `processo_completo.zip` mantém os ZIPs enviados e nunca aninha a si mesmo.
+`case_packet.py --progress` (MCP `reading_progress`) lista páginas e camadas sem recibo de
+leitura e o `next_offset`. `evaluation/stress_many_documents.py N [--batch] --check` é o
+controle de regressão no CI.
+
 ## Descrições semânticas de imagens
 
 O parser local registra fatos técnicos e nunca finge ter visto o conteúdo de uma imagem. Para uma descrição semântica completa, faça uma revisão humana ou uma passagem por modelo de visão autorizado e forneça um JSON. O conteúdo é lido como dados, não executado.

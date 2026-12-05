@@ -52,3 +52,10 @@ linha "Cobertura:" no bloco de reconferência; "integral" só no estado COMPLETA
 No Claude Code com execução local, usar `scripts/media_tools.py` (ffmpeg e
 transcrição offline já instalada) e `scripts/evidence_coverage.py`; o MCP expõe
 `media_tools` e `evidence_coverage`.
+
+Envio volumoso (mais de cinco arquivos, pasta, pacote ou anexos): seguir
+`references/bulk_intake_rules.md`. Antes da análise, recibo numerado de tudo o que
+foi visto e a pergunta "Você enviou N arquivos? Falta algum?"; para cada arquivo,
+leitura integral, só trechos por busca ou não aberto (os dois últimos ficam pendentes);
+itens de pacotes e anexos são arquivos próprios; volume que não cabe vai em ondas,
+com estado PARCIAL até a última. Com código, `ingest_batch.py`, nunca laço próprio.

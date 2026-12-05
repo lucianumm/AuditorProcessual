@@ -43,6 +43,13 @@ local, pedido ao usuário; serviço externo só com autorização expressa (dado
 sensíveis). Omissão não é estado de entrega: entregar a matriz de cobertura e a
 linha "Cobertura:" no bloco de reconferência; "integral" só no estado COMPLETA.
 
+Envio volumoso (mais de cinco arquivos, pasta, pacote ou anexos): seguir
+`skills/legal-process-parser/references/bulk_intake_rules.md`. Antes da análise, recibo numerado de tudo o que
+foi visto e a pergunta "Você enviou N arquivos? Falta algum?"; para cada arquivo,
+leitura integral, só trechos por busca ou não aberto (os dois últimos ficam pendentes);
+itens de pacotes e anexos são arquivos próprios; volume que não cabe vai em ondas,
+com estado PARCIAL até a última. Com código, `ingest_batch.py`, nunca laço próprio.
+
 Depois da extração, use `legal_basis.json`, `base_legal.md` e, quando houver
 análise/peça, `legal_narrative.json`/`analise_juridica.md` para identificar a
 área jurídica predominante, testar áreas concorrentes e construir uma narrativa

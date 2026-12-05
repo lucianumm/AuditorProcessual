@@ -21,9 +21,16 @@ from typing import Any
 from xml.etree import ElementTree as ET
 
 TEXT_FORMATS = {".txt", ".md", ".csv", ".tsv", ".json", ".jsonl", ".xml", ".html", ".htm", ".log"}
-OFFICE_FORMATS = {".docx", ".xlsx"}
+OFFICE_FORMATS = {".docx", ".xlsx", ".pptx"}
 ODF_FORMATS = {".odt", ".ods"}
-IMAGE_FORMATS = {".png", ".jpg", ".jpeg", ".webp", ".tiff", ".tif", ".bmp"}
+IMAGE_FORMATS = {".png", ".jpg", ".jpeg", ".webp", ".tiff", ".tif", ".bmp", ".gif", ".heic", ".heif"}
+# Accepted and preserved, but readable only after conversion or extraction: never silently refused.
+LEGACY_OLE_FORMATS = {".doc", ".xls", ".ppt", ".msg"}
+OTHER_ARCHIVE_FORMATS = {".rar", ".7z"}
+CONVERSION_FORMATS = LEGACY_OLE_FORMATS | OTHER_ARCHIVE_FORMATS
+OLE_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+HEIF_BRANDS = {b"heic", b"heix", b"hevc", b"hevx", b"heim", b"heis", b"mif1", b"msf1", b"avif"}
+INLINE_ZIP_ENTRY_BYTES = 16 * 1024 * 1024
 AUDIO_FORMATS = {".mp3", ".ogg", ".opus", ".wav", ".m4a", ".aac", ".amr", ".wma", ".flac"}
 VIDEO_FORMATS = {".mp4", ".webm", ".mov", ".3gp", ".mkv", ".avi"}
 MEDIA_FORMATS = AUDIO_FORMATS | VIDEO_FORMATS
@@ -74,6 +81,10 @@ def _validate_image_magic(suffix: str, head: bytes) -> bool:
         return len(head) >= 4 and head[:4] in (b"II*\x00", b"MM\x00*")
     if suffix == ".bmp":
         return len(head) >= 26 and head[:2] == b"BM"
+    if suffix == ".gif":
+        return head[:6] in (b"GIF87a", b"GIF89a")
+    if suffix in {".heic", ".heif"}:
+        return len(head) >= 12 and head[4:8] == b"ftyp" and head[8:12] in HEIF_BRANDS
     return False
 
 
@@ -123,6 +134,14 @@ def inspect_format(path: Path) -> str:
         if not zipfile.is_zipfile(path):
             raise ValueError("Arquivo Office não é um contêiner OOXML válido")
         return suffix[1:]
+    if suffix in CONVERSION_FORMATS:
+        with path.open("rb") as source:
+            head = source.read(16)
+        valid = (head[:8] == OLE_MAGIC if suffix in LEGACY_OLE_FORMATS else
+                 head[:6] == b"Rar!\x1a\x07" if suffix == ".rar" else head[:6] == b"7z\xbc\xaf\x27\x1c")
+        if not valid:
+            raise ValueError(f"Arquivo {suffix} não contém a assinatura esperada do formato")
+        return "conversion_required"
     if suffix in ODF_FORMATS:
         if not zipfile.is_zipfile(path):
             raise ValueError("Arquivo OpenDocument não é um contêiner ODF válido")
@@ -192,9 +211,9 @@ def _xml(archive: zipfile.ZipFile, name: str) -> ET.Element:
     return _xml_bytes(archive.read(name))
 
 
-def _check_archive(archive: zipfile.ZipFile, *, check_macros: bool = True) -> list[str]:
+def _check_archive(archive: zipfile.ZipFile, *, check_macros: bool = True, total_limit: bool = True) -> list[str]:
     entries = archive.infolist()
-    if len(entries) > MAX_ENTRIES or sum(i.file_size for i in entries) > MAX_EXPANDED_BYTES:
+    if len(entries) > MAX_ENTRIES or (total_limit and sum(i.file_size for i in entries) > MAX_EXPANDED_BYTES):
         raise ValueError("Contêiner excede limite seguro de expansão; dividir/converter sem truncar")
     if any(i.flag_bits & 1 for i in entries):
         raise ValueError("Contêiner criptografado: obtenha uma cópia acessível autorizada")
@@ -405,12 +424,59 @@ def extract_opendocument(path: Path) -> tuple[list[str], list[str]]:
         return segments or ["[Planilha vazia]"], list(dict.fromkeys(warnings))
 
 
+A_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+
+
+def _slide_number(name: str) -> int:
+    match = re.search(r"(\d+)\.xml$", name)
+    return int(match.group(1)) if match else 0
+
+
+def extract_pptx(path: Path) -> tuple[list[str], list[str]]:
+    """One logical segment per slide, with its speaker notes; media stays a visual pending item."""
+    warnings = ["Slides são segmentos lógicos; converter a PDF para conferir layout, imagens e gráficos."]
+    with zipfile.ZipFile(path) as archive:
+        names = _check_archive(archive)
+        if "ppt/presentation.xml" not in names:
+            raise ValueError("Arquivo .pptx sem ppt/presentation.xml")
+        media = [n for n in names if n.startswith(("ppt/media/", "ppt/embeddings/", "ppt/charts/"))]
+        if media:
+            warnings.append(f"VISUAL_REVIEW_REQUIRED: {len(media)} recursos visuais incorporados preservados no original; "
+                            "não foram semanticamente examinados. Converter a PDF e vincular a versão.")
+        slides = sorted((n for n in names if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)), key=_slide_number)
+        segments = []
+        for name in slides:
+            number = _slide_number(name)
+            text = "\n".join(t.text or "" for t in _xml(archive, name).iter(A_NS + "t") if (t.text or "").strip())
+            notes_name = f"ppt/notesSlides/notesSlide{number}.xml"
+            notes = ""
+            if notes_name in names:
+                notes = "\n".join(t.text or "" for t in _xml(archive, notes_name).iter(A_NS + "t") if (t.text or "").strip())
+            segments.append(f"[Slide {number}]\n{text or '[Sem texto]'}" + (f"\n[Notas do apresentador]\n{notes}" if notes else ""))
+    return segments or ["[Apresentação sem slides]"], warnings
+
+
+def extract_conversion_manifest(path: Path) -> tuple[list[str], list[str]]:
+    """Preserve a legacy Office, Outlook or RAR/7z file and keep it pending until converted or extracted."""
+    suffix = path.suffix.lower()
+    action = ("extrair o pacote (ingest_batch.py usa bsdtar/7z quando disponíveis) ou reenviar como ZIP/arquivos soltos"
+              if suffix in OTHER_ARCHIVE_FORMATS else
+              "salvar como PDF/EML e reenviar" if suffix == ".msg" else
+              "converter a PDF (ingest_batch.py usa LibreOffice quando disponível) e vincular como same_document_version")
+    segment = (f"[Arquivo preservado para conversão: {path.name}]\nFormato: {suffix.upper().lstrip('.')}\n"
+               f"Tamanho: {path.stat().st_size} bytes\nSHA-256: {_sha256_path(path)}\n"
+               f"Conteúdo ainda não lido: {action}.")
+    return [segment], [f"CONVERSION_REQUIRED: {path.name} preservado no original; conteúdo não lido até {action}."]
+
+
 def extract_office(path: Path) -> tuple[list[str], list[str]]:
     kind = inspect_format(path)
     if kind in {"odt", "ods"}:
         return extract_opendocument(path)
+    if kind == "pptx":
+        return extract_pptx(path)
     if kind not in {"docx", "xlsx"}:
-        raise ValueError(f"Formato {kind} não é um contêiner Office (.docx/.xlsx/.odt/.ods)")
+        raise ValueError(f"Formato {kind} não é um contêiner Office (.docx/.xlsx/.pptx/.odt/.ods)")
     warnings = ["Unidades Office são segmentos lógicos, não páginas físicas; converter a PDF para conferir layout/paginação."]
     with zipfile.ZipFile(path) as archive:
         names = _check_archive(archive)
@@ -731,17 +797,20 @@ def extract_eml(path: Path) -> tuple[list[str], list[str]]:
             lines.append(
                 f"- {att['filename']} | MIME: {att['mime_type']} | Tamanho: {att['size_bytes']} bytes | SHA-256: {att['sha256']}"
             )
-        if any(att["mime_type"].startswith(("image/", "application/pdf", "video/", "audio/")) for att in attachments):
-            warnings.append(
-                "VISUAL_REVIEW_REQUIRED: e-mail contém anexo(s) binário(s)/visuais inventariados por hash, sem inspeção semântica automática."
-            )
+        # Every attachment is listed with its hash and stays pending until the same bytes are
+        # ingested on their own (ingest_batch.py extracts them); none is dropped silently.
         for att in attachments:
             if att["mime_type"].startswith(("audio/", "video/")):
                 warnings.append(
                     f"AUDIO_TRANSCRIPTION_REQUIRED: anexo '{att['filename']}' do e-mail (SHA-256: {att['sha256']}) "
                     "requer extração, ingestão individual e transcrição auditável."
                 )
-            elif not att["mime_type"].startswith("text/"):
+            elif att["mime_type"].startswith(("image/", "application/pdf")):
+                warnings.append(
+                    f"VISUAL_REVIEW_REQUIRED: anexo '{att['filename']}' do e-mail (SHA-256: {att['sha256']}) "
+                    "requer extração e ingestão individual com visão."
+                )
+            else:
                 warnings.append(
                     f"EMBEDDED_REVIEW_REQUIRED: anexo '{att['filename']}' do e-mail (SHA-256: {att['sha256']}) "
                     "requer extração e ingestão individual."
@@ -755,7 +824,7 @@ def extract_bundle(path: Path) -> tuple[list[str], list[str]]:
     warnings: list[str] = ["Pacote .zip inspecionado com extração restrita a formatos seguros e verificação de limites."]
     segments: list[str] = []
     with zipfile.ZipFile(path) as archive:
-        _check_archive(archive, check_macros=False)
+        _check_archive(archive, check_macros=False, total_limit=False)
         file_infos = [info for info in archive.infolist() if not info.is_dir()]
         summary_lines = [
             f"[Pacote ZIP: {path.name} | Entradas: {len(file_infos)}]",
@@ -764,13 +833,28 @@ def extract_bundle(path: Path) -> tuple[list[str], list[str]]:
         with tempfile.TemporaryDirectory() as tmp_dir:
             tmp_root = Path(tmp_dir)
             for index, info in enumerate(file_infos, 1):
-                data = archive.read(info.filename)
-                entry_sha = _sha256_bytes(data)
                 suffix = Path(info.filename).suffix.lower()
+                parts = [part.lower() for part in info.filename.replace("\\", "/").split("/")]
+                if "__macosx" in parts or parts[-1] in {".ds_store", "thumbs.db", "desktop.ini"} or parts[-1].startswith("._"):
+                    summary_lines.append(f"- {info.filename} | {info.file_size} bytes | arquivo de sistema, não é prova")
+                    continue
+                inline = suffix in SAFE_ZIP_INNER_FORMATS and info.file_size <= INLINE_ZIP_ENTRY_BYTES
+                if inline:
+                    data = archive.read(info.filename)
+                    entry_sha = _sha256_bytes(data)
+                    entry_size = len(data)
+                else:
+                    # Large or binary entries are hashed by streaming; never loaded whole into memory.
+                    digest, entry_size = hashlib.sha256(), 0
+                    with archive.open(info) as stream:
+                        while chunk := stream.read(1024 * 1024):
+                            digest.update(chunk)
+                            entry_size += len(chunk)
+                    entry_sha = digest.hexdigest()
                 summary_lines.append(
-                    f"- {info.filename} | {len(data)} bytes | SHA-256: {entry_sha}"
+                    f"- {info.filename} | {entry_size} bytes | SHA-256: {entry_sha}"
                 )
-                if suffix in SAFE_ZIP_INNER_FORMATS:
+                if inline:
                     safe_target = tmp_root / f"entry_{index}{suffix}"
                     safe_target.write_bytes(data)
                     try:
@@ -790,7 +874,9 @@ def extract_bundle(path: Path) -> tuple[list[str], list[str]]:
                             f"[Entrada ZIP: {info.filename} | SHA-256: {entry_sha[:16]}]\n{joined or '[Vazio]'}"
                         )
                     except ValueError as exc:
-                        warnings.append(f"Entrada ZIP '{info.filename}' não extraída como texto: {exc}")
+                        warnings.append(
+                            f"EMBEDDED_REVIEW_REQUIRED: entrada '{info.filename}' no pacote ZIP (SHA-256: {entry_sha}) "
+                            f"não extraída como texto ({exc}); ingerir individualmente.")
                 elif suffix in IMAGE_FORMATS or suffix == ".pdf":
                     warnings.append(
                         f"VISUAL_REVIEW_REQUIRED: entrada '{info.filename}' no pacote ZIP (SHA-256: {entry_sha}) "

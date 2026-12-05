@@ -42,3 +42,12 @@ autorização expressa do usuário para o caso, registrada em `authorization_ref
 ela, `media_evidence.py` recusa a fonte `external_authorized` e `evidence_coverage.py`
 recusa a tentativa. Falantes recebem rótulos neutros; identidade nunca é inferida pela voz.
 
+## Envio volumoso (v1.2, em desenvolvimento)
+
+`ingest_batch.py` expande pacotes entrada a entrada: caminho absoluto ou com `..`, link
+simbólico, entrada protegida por senha, entrada acima de 4 GB e razão de compressão
+anormal (possível bomba) não são extraídos e ficam registrados como recusados. RAR/7z
+extraídos por bsdtar/7z têm links e caminhos externos removidos. A conversão de
+`.doc/.xls/.ppt` usa LibreOffice local, sem interface, com perfil temporário e a
+segurança padrão de macros (não executadas); nada é enviado a terceiros. Arquivos
+recusados são preservados em `original/`, nunca executados.

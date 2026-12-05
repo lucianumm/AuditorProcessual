@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import unicodedata
@@ -191,6 +192,8 @@ def _extract_pdf_with_library(path: Path) -> list[str] | None:
             return None
     try:
         reader = reader_cls(str(path))
+        if getattr(reader, "is_encrypted", False) and not reader.decrypt(""):
+            return None
         return [(page.extract_text() or "") for page in reader.pages]
     except Exception:
         return None
@@ -207,6 +210,7 @@ def extract_pages(path: Path) -> tuple[list[str], list[str]]:
             extract_p7s,
             extract_rtf,
             inspect_format,
+            extract_conversion_manifest,
         )
     except ImportError:
         from document_formats import (  # type: ignore
@@ -217,9 +221,12 @@ def extract_pages(path: Path) -> tuple[list[str], list[str]]:
             extract_p7s,
             extract_rtf,
             inspect_format,
+            extract_conversion_manifest,
         )
     kind = inspect_format(path)
-    if kind in {"docx", "xlsx", "odt", "ods"}:
+    if kind == "conversion_required":
+        return extract_conversion_manifest(path)
+    if kind in {"docx", "xlsx", "pptx", "odt", "ods"}:
         return extract_office(path)
     if kind == "rtf":
         return extract_rtf(path)
@@ -1679,6 +1686,13 @@ def build_compliance_report(summary: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+CORPUS_LEVEL_ARTIFACTS = (
+    "case_memory.json", "memoria_processual.md", "relatorio_processual.md", "indice_juridico.json",
+    "indice_juridico.md", "matriz_cobertura_probatoria.json", "matriz_cobertura_probatoria.md",
+    "processo_completo.zip", "recebimento.json", "recebimento.md",
+)
+
+
 def archive_current_run(output: Path, manifest: dict[str, Any]) -> Path | None:
     """Copy the current run into an immutable version folder before replacement."""
     source = manifest.get("source", {}) if isinstance(manifest, dict) else {}
@@ -1695,11 +1709,13 @@ def archive_current_run(output: Path, manifest: dict[str, Any]) -> Path | None:
         archive_dir = versions / f"{base_name}-{suffix}"
         suffix += 1
     archive_dir.mkdir(parents=True, exist_ok=False)
+    # A version keeps what belongs to its own run. Case-wide files (memory, indexes, the
+    # bundle, the coverage matrix, the intake ledger, case-wide reports) are rebuilt from
+    # the versions, so copying them into every version made disk and time grow quadratically.
+    corpus_level = set(CORPUS_LEVEL_ARTIFACTS) | set((manifest.get("corpus_reports") or {}).get("files", []))
     names = ["manifest.json", "legal_review.json", "legal_review_validation.json", *list(manifest.get("generated_files", []))]
-    if "relatorio_processual.md" not in names:
-        names.append("relatorio_processual.md")
     for raw_name in names:
-        if not isinstance(raw_name, str) or raw_name.endswith("/"):
+        if not isinstance(raw_name, str) or raw_name.endswith("/") or raw_name in corpus_level:
             continue
         source_path = output / raw_name
         if not source_path.is_file():
@@ -1710,11 +1726,27 @@ def archive_current_run(output: Path, manifest: dict[str, Any]) -> Path | None:
         if target_path.suffix == ".md":
             content = target_path.read_text(encoding="utf-8-sig")
             target_path.write_text(content.replace("](versions/", "](../../versions/"), encoding="utf-8")
-    for directory_name in ("original", "images", "rendered_pages", "assets/pages"):
-        source_dir = output / directory_name
-        if source_dir.is_dir():
-            shutil.copytree(source_dir, archive_dir / directory_name, dirs_exist_ok=True)
+    own_assets = [name for name in (manifest.get("artifact_hashes") or {})
+                  if isinstance(name, str) and name.startswith(("images/", "rendered_pages/", "assets/pages/"))]
+    preserved = source.get("preserved_path")
+    if isinstance(preserved, str) and preserved.startswith("original/"):
+        own_assets.append(preserved)
+    for relative in own_assets:
+        source_path = output / relative
+        if not source_path.is_file():
+            continue
+        target_path = archive_dir / relative
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        _link_or_copy(source_path, target_path)
     return archive_dir
+
+
+def _link_or_copy(source: Path, target: Path) -> None:
+    """Immutable bytes are shared by hard link when the filesystem allows it."""
+    try:
+        os.link(source, target)
+    except OSError:
+        shutil.copy2(source, target)
 
 
 def build_cumulative_report(output: Path) -> str:
@@ -1953,11 +1985,17 @@ def build_problematic_pages_report(pages: Sequence[Page]) -> str:
 def write_process_bundle(output: Path, destination: Path | None = None) -> Path:
     destination = destination or (output / "processo_completo.zip")
     destination.parent.mkdir(parents=True, exist_ok=True)
+    stored = {".pdf", ".zip", ".png", ".jpg", ".jpeg", ".webp", ".heic", ".heif", ".gif", ".docx", ".xlsx", ".pptx",
+              ".odt", ".ods", ".mp3", ".ogg", ".opus", ".m4a", ".aac", ".amr", ".mp4", ".mov", ".3gp", ".webm", ".mkv"}
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(output.rglob("*")):
-            if not path.is_file() or path.is_symlink() or path.resolve() == destination.resolve() or path.suffix == ".zip" or any(part in {".cache"} for part in path.relative_to(output).parts):
+            relative = path.relative_to(output)
+            # Never nest a bundle, but keep the user's own ZIP uploads (original/*.zip).
+            if (not path.is_file() or path.is_symlink() or path.resolve() == destination.resolve()
+                    or path.name == "processo_completo.zip" or any(part in {".cache", ".staging"} for part in relative.parts)):
                 continue
-            archive.write(path, path.relative_to(output).as_posix())
+            archive.write(path, relative.as_posix(),
+                          compress_type=zipfile.ZIP_STORED if path.suffix.lower() in stored else zipfile.ZIP_DEFLATED)
     return destination
 
 

@@ -203,6 +203,13 @@
       "when": "Obrigatório em audit e evidence. Em análise ou peça, sempre que o corpus tiver áudio, vídeo, imagem, digitalização, anexo embutido, prova citada não recebida ou página sem exame visual: inventário, exame por camada, escada finita e matriz; omissão não é estado de entrega (resumo no núcleo SKILL.md)."
     },
     {
+      "trigger": "bulk_intake",
+      "references": [
+        "skills/legal-process-parser/references/bulk_intake_rules.md"
+      ],
+      "when": "Mais de cinco arquivos, pasta, pacote ZIP/RAR/7z ou e-mails com anexos: recibo numerado antes da análise, modo de acesso por arquivo (integral, só busca, não aberto), ondas e ingest_batch.py com código."
+    },
+    {
       "trigger": "media_transcript_contract",
       "references": [
         "skills/legal-process-parser/schemas/media_transcript.schema.json"

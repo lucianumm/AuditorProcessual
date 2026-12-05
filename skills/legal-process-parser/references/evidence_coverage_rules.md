@@ -7,7 +7,7 @@ examinar; omissão não é estado de entrega.
    embutido (anexo de e-mail, conteúdo de ZIP, imagem em DOCX/PDF) e cada mídia
    citada nos autos mas não recebida, com tipo, páginas ou duração e hash quando
    acessível. Relevância só se decide depois do exame; item não examinado nunca é
-   "irrelevante".
+   "irrelevante". Envio volumoso: `bulk_intake_rules.md`.
 
 2. **Processar não é examinar.** Extração textual, renderização, conversão,
    indexação, hash, metadados, nome de arquivo ou resumo automático não constituem

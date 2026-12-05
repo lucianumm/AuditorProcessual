@@ -90,8 +90,24 @@ inexistentes geram alerta, não bloqueio.
 | `pendente_omissao` | exame exigido e não feito, sem tentativa registrada; a entrega é recusada até executar |
 | `nao_recebido` | prova citada nos autos que não foi enviada |
 | COMPLETA / PARCIAL / BLOQUEADA | estado da auditoria; "integral" só em COMPLETA |
+| `aceito` / `duplicado` / `recusado` / `sistema` | situação de cada arquivo em `recebimento.md`; recusado continua pendente na matriz, com o motivo |
 
-## 6. Áudios, vídeos e imagens
+## 6. Como enviar muitos documentos
+
+- Diga quantos arquivos está enviando, ou mande uma lista. A IA deve responder primeiro
+  com um recibo numerado do que conseguiu ver e perguntar se a contagem confere; se
+  faltar algo, reenvie só o que faltou.
+- Prefira PDF. Fotos de iPhone (`.heic`), `.doc`, `.xls`, `.msg` e `.rar` são aceitos e
+  preservados, mas podem precisar de conversão para serem lidos; o recibo diz quais.
+- Um ZIP com a pasta do processo é aceito: cada arquivo de dentro vira documento próprio,
+  com o caminho original. PDF com senha precisa da senha ou de uma cópia sem senha.
+- Se a plataforma não comportar tudo de uma vez, a IA vai propor ondas (por exemplo, por
+  peça ou período). O resultado fica PARCIAL até a última onda.
+- Para cada arquivo, a IA deve dizer se leu inteiro, se viu só trechos por busca ou se não
+  abriu. Os dois últimos ficam pendentes, nunca contam como lidos.
+- Com execução local, `ingest_batch.py` faz tudo isso e gera `recebimento.md`.
+
+## 7. Áudios, vídeos e imagens
 
 Envie as gravações como arquivos próprios (WhatsApp `.opus`/`.ogg`, gravações
 `.m4a`/`.amr`, vídeos `.mp4`/`.mov`/`.3gp`) ou dentro de um ZIP. A IA não pode
@@ -104,7 +120,7 @@ ameaça, confissão, dinâmica do acidente) precisam ser ouvidos antes de susten
 uma conclusão. Nenhum áudio é enviado a serviço de terceiros sem a sua autorização
 expressa.
 
-## 7. Limites (FAQ)
+## 8. Limites (FAQ)
 
 - **Protocola a peça?** Não.
 - **Garante que a tese vence?** Não. Os controles conferem dados, fontes e

@@ -189,6 +189,21 @@ def _tool_ingest_process(args: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def _tool_ingest_batch(args: dict[str, Any]) -> dict[str, Any]:
+    mod = _load_script_module("ingest_batch")
+    source = _safe_path(args.get("input_path"), must_exist=True)
+    output = _safe_path(args.get("output_dir"))
+    report = mod.ingest_batch(source, output, task=str(args.get("task") or "ingest"),
+                              max_depth=int(args.get("max_depth", 3)), convert=bool(args.get("convert", True)))
+    return {k: v for k, v in report.items() if k != "results"} | {"results": report["results"][:500]}
+
+
+def _tool_reading_progress(args: dict[str, Any]) -> dict[str, Any]:
+    mod = _load_script_module("case_packet")
+    output = _safe_path(args.get("output_dir"), must_exist=True, expect_dir=True)
+    return mod.reading_progress(output, max_chars=int(args.get("max_chars", 12000)))
+
+
 def _tool_media_tools(args: dict[str, Any]) -> dict[str, Any]:
     mod = _load_script_module("media_tools")
     media = _safe_path(args.get("media_path"), must_exist=True)
@@ -229,8 +244,11 @@ def _tool_evidence_coverage(args: dict[str, Any]) -> dict[str, Any]:
                                         description=str(args.get("description") or ""),
                                         affected_issue_ids=list(args.get("affected_issue_ids") or []),
                                         decisive=bool(args.get("decisive", False)))
+    elif action == "resolve":
+        recorded = mod.resolve_item(output, item_id=str(args.get("item_id") or ""), by=str(args.get("by") or ""),
+                                    reason=str(args.get("reason") or ""))
     elif action != "matrix":
-        raise ValueError("action deve ser matrix, attempt ou missing")
+        raise ValueError("action deve ser matrix, attempt, missing ou resolve")
     matrix = mod.write_matrix(output)
     return {"recorded": recorded, "status": matrix["status"], "status_label": matrix["status_label"],
             "reconference_line": matrix["reconference_line"], "items": matrix["items"],
@@ -627,7 +645,9 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
         "description": "Gate de cobertura probatória estrita: matriz por item (examinado, com limitação, impossibilidade, não recebido, omissão), registro de tentativa observada da escada (capacidade da sessão, ferramenta local, pedido ao usuário, via externa autorizada) e de prova citada não recebida. Omissão bloqueia a entrega.",
         "inputSchema": {"type": "object", "properties": {
             "output_dir": {"type": "string", "description": "Diretório do caso"},
-            "action": {"type": "string", "enum": ["matrix", "attempt", "missing"], "default": "matrix"},
+            "action": {"type": "string", "enum": ["matrix", "attempt", "missing", "resolve"], "default": "matrix"},
+            "by": {"type": "string", "description": "resolve: SHA-256 do documento ingerido que examinou o item"},
+            "reason": {"type": "string"},
             "item_id": {"type": "string", "description": "SHA-256 do arquivo/entrada ou ID missing-…"},
             "step": {"type": "string", "enum": ["host_capability", "local_tool", "user_request", "external_authorized"]},
             "tool": {"type": "string"}, "result": {"type": "string", "enum": ["failed", "unavailable", "succeeded"]},
@@ -648,6 +668,26 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
             "scene_threshold": {"type": "number", "default": 0.3}, "model": {"type": "string"}, "language": {"type": "string", "default": "pt"}},
             "required": ["media_path"]},
         "handler": _tool_media_tools,
+    },
+    {
+        "name": "ingest_batch",
+        "description": "Ingere pasta, ZIP (inclusive ZIP dentro de ZIP) ou e-mail inteiro: cada arquivo registrado em recebimento.md como aceito, duplicado, recusado (com motivo e original preservado) ou arquivo de sistema; anexos e entradas extraídos com limite por entrada; .doc/.xls/.ppt convertidos localmente quando há LibreOffice; relatórios e matriz do caso reconstruídos uma vez no fim. Use para envio volumoso em vez de chamar ingest_process arquivo a arquivo.",
+        "inputSchema": {"type": "object", "properties": {
+            "input_path": {"type": "string", "description": "Pasta, pacote .zip/.rar/.7z, .eml ou arquivo único"},
+            "output_dir": {"type": "string", "description": "Diretório do caso"},
+            "task": {"type": "string", "enum": ["ingest", "analyze", "petition", "deadlines", "evidence", "audit"], "default": "ingest"},
+            "max_depth": {"type": "integer", "default": 3, "minimum": 0, "maximum": 6},
+            "convert": {"type": "boolean", "default": True}},
+            "required": ["input_path", "output_dir"]},
+        "handler": _tool_ingest_batch,
+    },
+    {
+        "name": "reading_progress",
+        "description": "Páginas e camadas de cada documento ainda sem recibo de leitura na revisão atual do corpus, e o next_offset para continuar read_case_batch com o mesmo max_chars. Recibo prova exportação, não compreensão.",
+        "inputSchema": {"type": "object", "properties": {
+            "output_dir": {"type": "string"}, "max_chars": {"type": "integer", "default": 12000, "minimum": 512, "maximum": 64000}},
+            "required": ["output_dir"]},
+        "handler": _tool_reading_progress,
     },
     {
         "name": "read_case_batch",

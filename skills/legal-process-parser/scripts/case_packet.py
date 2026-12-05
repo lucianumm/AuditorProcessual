@@ -174,13 +174,67 @@ def check_reading_coverage(review: dict, memory: dict, output: Path | None = Non
     return list(dict.fromkeys(errors))
 
 
+def reading_progress(output: Path, *, max_chars: int = 12000) -> dict:
+    """What remains unread: pages/layers with no exported receipt for the current corpus.
+
+    Receipts prove export, not understanding; this only says where to continue so a
+    large corpus is not abandoned halfway. `next_offset` is valid for this `max_chars`.
+    """
+    memory = json.loads((output / "case_memory.json").read_text(encoding="utf-8-sig"))
+    covered: dict[tuple[str, str], list[list[int]]] = {}
+    for path in sorted((output / "reading_receipts").glob("*.json")) if (output / "reading_receipts").is_dir() else []:
+        try:
+            receipt = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if receipt.get("corpus_revision") != memory["corpus_revision"]:
+            continue
+        for segment in receipt.get("segments", []):
+            covered.setdefault((segment["page_id"], segment["layer"]), []).append([segment["start"], segment["end"]])
+
+    def complete(key: tuple[str, str], length: int) -> bool:
+        position = 0
+        for start, end in sorted(covered.get(key, [])):
+            if start > position:
+                return False
+            position = max(position, end)
+        return position >= length
+
+    documents, next_offset = [], None
+    for index, segment in enumerate(segments(memory, max_chars // 2)):
+        key = (segment["page_id"], segment["layer"])
+        spans = covered.get(key, [])
+        if next_offset is None and not any(start <= segment["start"] and segment["end"] <= end for start, end in spans):
+            next_offset = index
+    for doc in memory.get("documents", []):
+        unread = []
+        for page in doc.get("pages", []):
+            page_id = f"{doc['sha256']}:{page['pdf_page']}"
+            layers = [layer for layer in LAYERS if layer == "text" or layer_text(page, layer)]
+            missing = [layer for layer in layers if not complete((page_id, layer), len(layer_text(page, layer)))]
+            if missing:
+                unread.append({"pdf_page": page["pdf_page"], "layers": missing})
+        documents.append({"document": doc.get("label") or doc.get("name"), "sha256": doc["sha256"],
+                          "pages": len(doc.get("pages", [])), "pages_unread": len(unread), "unread": unread[:50]})
+    total = sum(d["pages"] for d in documents)
+    unread_total = sum(d["pages_unread"] for d in documents)
+    return {"corpus_revision": memory["corpus_revision"], "documents_total": len(documents), "pages_total": total,
+            "pages_unread": unread_total, "complete": unread_total == 0, "next_offset": next_offset, "max_chars": max_chars,
+            "documents_with_unread": [d for d in documents if d["pages_unread"]],
+            "meaning": "Exportação registrada por recibo, não compreensão. Continue em next_offset com o mesmo max_chars."}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Exporta lote integral limitado por caracteres; avance next_offset até null.")
     parser.add_argument("output", type=Path)
     parser.add_argument("--offset", type=int, default=0)
     parser.add_argument("--max-chars", type=int, default=12000)
+    parser.add_argument("--progress", action="store_true", help="Mostra páginas ainda não exportadas e de onde continuar")
     args = parser.parse_args()
     try:
+        if args.progress:
+            print(json.dumps(reading_progress(args.output, max_chars=args.max_chars), ensure_ascii=False, indent=2))
+            return 0
         print(json.dumps(reading_packet(args.output, offset=args.offset, max_chars=args.max_chars), ensure_ascii=False, indent=2))
         return 0
     except (ValueError, OSError, KeyError) as error:
