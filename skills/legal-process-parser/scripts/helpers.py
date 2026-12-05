@@ -1099,6 +1099,72 @@ def _fact_nature(page: Page) -> str:
     return "declaracao_documental"
 
 
+_REQUEST_TERM_RE = re.compile(
+    r"\b(?:(?:pedido|pedidos|pleite|requer|conden|tutela|benef[ií]cio|aposentador|indeniza|horas extras|rescis[aã]o|provid[eê]ncia)\w*|fgts\b)",
+    re.I,
+)
+_REQUEST_FORMULATION_RE = re.compile(
+    r"\b(?:ped(?:em?|i(?:mos|ndo|u))|requer(?:em|emos|er|endo|eu)?|requeir(?:am?|o)"
+    r"|pleite(?:iam?|io|amos|ar|ando|ou)|(?:postul|solicit)(?:am?|amos|ar|ando|ou))\b"
+    r"|^[ \t]*(?:dos[ \t]+)?pedidos[ \t]*(?::|$)",
+    re.I | re.M,
+)
+_REQUEST_LIST_INTRO_RE = re.compile(r"^[ \t]*(?:dos[ \t]+)?pedidos[ \t]*:?\s*\Z", re.I | re.M)
+_NUMBERED_ITEM_RE = re.compile(r"^[ \t]*[0-9]{1,3}[.)][ \t]+(?=\S)", re.M)
+_FGTS_RELIEF_HEADING_RE = re.compile(
+    r"(?:condena[cç][aã]o[ \t]+(?:ao|à)[ \t]+)?"
+    r"(?:recolhimento|pagamento|dep[oó]sito|regulariza[cç][aã]o)[ \t]+(?:d[eo][ \t]+)?fgts\b",
+    re.I,
+)
+_REQUEST_CLAUSE_BREAK_RE = re.compile(r"(?<=[.!?;])\s+|\n\s*\n")
+
+
+def _request_terms(page: Page) -> Iterator[str]:
+    defense = page.piece == "Contestação"
+    starts = [0, *(match.start() for match in _NUMBERED_ITEM_RE.finditer(page.text) if match.start()), len(page.text)]
+    in_request_list = False
+    for start, end in zip(starts, starts[1:]):
+        item = page.text[start:end]
+        heading, body = "", item
+        numbering = _NUMBERED_ITEM_RE.match(item)
+        if numbering:
+            heading, _, body = item.partition("\n")
+        else:
+            intro = _REQUEST_LIST_INTRO_RE.search(item)
+            if intro:
+                in_request_list = True
+                body = item[:intro.start()]
+
+        heading_relief = numbering and _FGTS_RELIEF_HEADING_RE.match(heading, numbering.end())
+        formulated = in_request_list or heading_relief or _REQUEST_FORMULATION_RE.search(item)
+        item_terms = set()
+        if heading and (formulated or not defense):
+            for match in _REQUEST_TERM_RE.finditer(heading):
+                term = match.group()
+                key = _fold_legal_text(term)
+                if key in item_terms or (key == "fgts" and not formulated):
+                    continue
+                item_terms.add(key)
+                yield term
+
+        clauses = [(clause, bool(_REQUEST_FORMULATION_RE.search(clause)))
+                   for clause in _REQUEST_CLAUSE_BREAK_RE.split(body)]
+        requested_in_prose = {
+            _fold_legal_text(match.group())
+            for clause, is_request in clauses if is_request
+            for match in _REQUEST_TERM_RE.finditer(clause)
+        } if not heading else set()
+        for clause, clause_formulated in clauses:
+            seen = item_terms if heading else set()
+            for match in _REQUEST_TERM_RE.finditer(clause):
+                term = match.group()
+                key = _fold_legal_text(term)
+                if key in seen or (not clause_formulated and (defense or key == "fgts" or key in requested_in_prose)):
+                    continue
+                seen.add(key)
+                yield term
+
+
 def build_fact_evidence_norm_request_matrix(
     pages: Sequence[Page],
     summary: dict[str, Any],
@@ -1122,10 +1188,6 @@ def build_fact_evidence_norm_request_matrix(
     stable_classification = (
         classification.get("classification_confidence") in {"high", "medium"}
         and not bool(classification.get("classification_ambiguous", False))
-    )
-    request_pattern = re.compile(
-        r"\b(pedido|pedidos|pleite|requer|conden|tutela|benef[ií]cio|aposentador|indeniza|horas extras|rescis[aã]o|provid[eê]ncia)\w*",
-        re.I,
     )
     rows: list[dict[str, Any]] = []
     for index, page in enumerate(pages, start=1):
@@ -1152,10 +1214,10 @@ def build_fact_evidence_norm_request_matrix(
                 "source": source,
             })
         requests = []
-        for match in request_pattern.finditer(page.text):
+        for term in _request_terms(page):
             requests.append({
                 "request_id": f"R{page.pdf_page:04d}-{len(requests) + 1:02d}",
-                "term": match.group(0),
+                "term": term,
                 "statement": statement,
                 "status": "candidate_requires_definition",
                 "source": source,

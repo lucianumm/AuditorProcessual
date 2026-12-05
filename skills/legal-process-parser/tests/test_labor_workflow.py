@@ -396,6 +396,24 @@ class LaborContinuity(unittest.TestCase):
             atomic_json(path,review)
             self.assertTrue(any("trecho não encontrado" in e for e in finalize(output,path)["errors"]))
 
+    def test_request_rejects_document_without_specific_support(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            output, review, _ = synthetic_case(
+                root, documents=1,
+                document_text="RECIBO SINTÉTICO. Compra de cadeira para o almoxarifado.",
+            )
+            self.assertIn("F2", review["issues"][0]["fact_ids"])
+            path = root / "review.json"
+            atomic_json(path, review)
+            self.assertEqual(finalize(output, path)["errors"], [])
+
+            review["requests"][0]["fact_ids"] = ["F2"]
+            atomic_json(path, review)
+            result = finalize(output, path)
+            self.assertIn("R1: fatos/provas sem vínculo com os fundamentos do pedido: F2", result["errors"])
+            self.assertEqual(result["draft_status"], "blocked")
+
     def test_retification_reopens_claim_and_preserves_draft(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

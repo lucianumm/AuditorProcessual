@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 import unicodedata
+from collections import Counter
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -254,6 +255,57 @@ def validate_v3_links(review: dict, facts: set[str], norms: set[str], issues: se
             errors.append(f"{issue_id}: questão sem estratégia de teses registrada")
 
 
+def request_support_errors(review: dict, issues: list[dict], requests: list[dict], known_facts: set[str]) -> list[str]:
+    """Check a request's factual references against its recorded grounds."""
+    def ids(row: dict, field: str) -> set[str]:
+        values = row.get(field)
+        return {value for value in values if isinstance(value, str)} if isinstance(values, list) else set()
+
+    issue_facts = {issue["id"]: ids(issue, "fact_ids") for issue in issues if isinstance(issue.get("id"), str)}
+    request_counts = Counter(issue_id for request in requests for issue_id in ids(request, "issue_ids"))
+    requirement_facts: dict[str, set[str]] = {}
+    thesis_facts: dict[tuple[str, str], set[str]] = {}
+    if review.get("schema_version") in {"3.0", "4.0"}:
+        for issue in issues:
+            issue_id = issue.get("id")
+            requirements = issue.get("requirements")
+            if isinstance(issue_id, str) and isinstance(requirements, list):
+                requirement_facts[issue_id] = {
+                    fact_id
+                    for requirement in requirements
+                    if isinstance(requirement, dict)
+                    for fact_id in ids(requirement, "fact_ids")
+                }
+        theses = review.get("theses")
+        if isinstance(theses, list):
+            for thesis in theses:
+                if not isinstance(thesis, dict) or not isinstance(thesis.get("issue_id"), str):
+                    continue
+                for request_id in ids(thesis, "request_ids"):
+                    thesis_facts.setdefault((request_id, thesis["issue_id"]), set()).update(ids(thesis, "fact_ids"))
+
+    errors = []
+    for request in requests:
+        request_id = request.get("id")
+        linked_issues = ids(request, "issue_ids")
+        if not isinstance(request_id, str) or not linked_issues or not linked_issues <= issue_facts.keys():
+            continue
+        supported_facts: set[str] = set()
+        for issue_id in linked_issues:
+            broad_scope = issue_facts[issue_id]
+            requirements = requirement_facts.get(issue_id, set())
+            grounds = thesis_facts.get((request_id, issue_id), set())
+            # The issue's requirements also belong to this request when it does not share the issue.
+            if request_counts[issue_id] == 1:
+                grounds = grounds | requirements
+            grounds = grounds or requirements or broad_scope
+            supported_facts.update(broad_scope & grounds)
+        unsupported = sorted((ids(request, "fact_ids") & known_facts) - supported_facts)
+        if unsupported:
+            errors.append(f"{request_id}: fatos/provas sem vínculo com os fundamentos do pedido: {', '.join(unsupported)}")
+    return errors
+
+
 def validate_review(review: dict, memory: dict) -> list[str]:
     errors: list[str] = []
     if not isinstance(review, dict):
@@ -387,6 +439,7 @@ def validate_review(review: dict, memory: dict) -> list[str]:
         refs(request, "fact_ids", fact_ids)
         if request.get("origin") not in {"existing", "user", "proposed"} or not request.get("text") or not request.get("compatibility"):
             errors.append(f"{request.get('id')}: pedido sem origem, texto ou compatibilidade")
+    errors.extend(request_support_errors(review, issues, requests, fact_ids))
     validate_v3_links(review, fact_ids, norm_ids, issue_ids, request_ids, errors)
     if not facts or not paragraphs:
         errors.append("Fatos e redação substantiva são necessários")
