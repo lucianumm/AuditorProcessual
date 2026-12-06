@@ -17,10 +17,14 @@ import email
 import email.policy
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import tempfile
+import time
+import unicodedata
 import zipfile
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -29,16 +33,57 @@ try:
     from .document_formats import LEGACY_OLE_FORMATS, OTHER_ARCHIVE_FORMATS
     from .ingest_document import finalize_corpus, run_ingest
     from .intake_ledger import is_system_file, record as record_intake, record_entry, summary as ledger_summary, load_ledger
+    from .path_policy import ancestor_reason, sensitive_reason
 except ImportError:
     from case_memory import identity
     from document_formats import LEGACY_OLE_FORMATS, OTHER_ARCHIVE_FORMATS
     from ingest_document import finalize_corpus, run_ingest
     from intake_ledger import is_system_file, record as record_intake, record_entry, summary as ledger_summary, load_ledger
+    from path_policy import ancestor_reason, sensitive_reason
 
 MAX_ENTRY_BYTES = 4 * 1024 ** 3          # one entry; larger ones stay pending, never truncated
-MAX_ARCHIVE_BYTES = 64 * 1024 ** 3       # whole expansion of one package
+MAX_ARCHIVE_BYTES = 64 * 1024 ** 3       # all expansions of one batch together
 MAX_RATIO = 1000                         # expansion ratio above this on a large entry is treated as a ZIP bomb
-MAX_ENTRIES = 20000
+MAX_ENTRIES = 20000                      # members extracted in one batch, all packages together
+MIN_FREE_BYTES = 256 * 1024 ** 2         # never fill the disk while expanding
+
+
+@dataclass
+class BatchBudget:
+    """One budget for the whole batch: nested packages cannot reset it."""
+    max_bytes: int = MAX_ARCHIVE_BYTES
+    max_members: int = MAX_ENTRIES
+    max_entry_bytes: int = MAX_ENTRY_BYTES
+    max_depth: int = 3
+    max_seconds: float | None = None
+    min_free_bytes: int = MIN_FREE_BYTES
+    used_bytes: int = 0
+    used_members: int = 0
+    started: float = field(default_factory=time.monotonic)
+
+    def expired(self) -> bool:
+        return self.max_seconds is not None and time.monotonic() - self.started > self.max_seconds
+
+    def refusal(self, size: int, dest: Path) -> str | None:
+        if self.used_members + 1 > self.max_members:
+            return f"limite de {self.max_members} membros extraídos no lote"
+        if size > self.max_entry_bytes:
+            return "entrada acima do limite seguro por arquivo"
+        if self.used_bytes + size > self.max_bytes:
+            return "lote acima do limite total de bytes expandidos"
+        probe = dest if dest.exists() else next((p for p in dest.parents if p.exists()), dest)
+        if shutil.disk_usage(probe).free - size < self.min_free_bytes:
+            return "espaço livre insuficiente no disco"
+        return None
+
+    def spend(self, size: int) -> None:
+        self.used_bytes += size
+        self.used_members += 1
+
+
+def _entry_key(name: str) -> str:
+    """Names that collide on any common filesystem (Unicode form, case, separators)."""
+    return unicodedata.normalize("NFC", name.replace("\\", "/").strip("/")).casefold()
 CONVERTIBLE = {".doc", ".xls", ".ppt"}
 TOOL_TIMEOUT = 900
 
@@ -59,17 +104,25 @@ def _safe_relative(name: str) -> PurePosixPath | None:
     return path
 
 
-def expand_zip(archive_path: Path, dest: Path, parent_label: str, parent_sha: str, output: Path) -> list[tuple[Path, str]]:
-    """Extract every entry with per-entry limits; refused entries are recorded, never skipped silently."""
+def expand_zip(archive_path: Path, dest: Path, parent_label: str, parent_sha: str, output: Path,
+               budget: BatchBudget | None = None) -> list[tuple[Path, str]]:
+    """Extract every entry to its own destination; refused entries are recorded, never skipped silently.
+
+    Entries whose names collide (repeated, or equal after Unicode normalization or case
+    folding) each go to an exclusive folder named by their position in the package and keep
+    that position in the label: two different contents never share one temporary file.
+    """
+    budget = budget or BatchBudget()
     extracted: list[tuple[Path, str]] = []
-    total = 0
     with zipfile.ZipFile(archive_path) as archive:
         infos = [info for info in archive.infolist() if not info.is_dir()]
-        if len(infos) > MAX_ENTRIES:
-            raise ValueError(f"Pacote com {len(infos)} entradas excede o limite de {MAX_ENTRIES}; dividir o envio")
+        keys: dict[str, int] = {}
         for info in infos:
-            label = f"{parent_label}/{info.filename}"
-            pseudo = identity(parent_sha, info.filename)
+            keys[_entry_key(info.filename)] = keys.get(_entry_key(info.filename), 0) + 1
+        for position, info in enumerate(infos, 1):
+            colliding = keys[_entry_key(info.filename)] > 1
+            label = f"{parent_label}/{info.filename}" + (f" (entrada {position} do pacote; nome repetido)" if colliding else "")
+            pseudo = identity(parent_sha, info.filename, position)
 
             def refuse(reason: str, category: str) -> None:
                 record_entry(output, item_id=pseudo, label=label, size_bytes=info.file_size, reason=reason,
@@ -85,45 +138,69 @@ def expand_zip(archive_path: Path, dest: Path, parent_label: str, parent_sha: st
             if info.flag_bits & 1:
                 refuse("Entrada protegida por senha; pedir cópia acessível.", "protegido_por_senha")
                 continue
-            if info.file_size > MAX_ENTRY_BYTES or total + info.file_size > MAX_ARCHIVE_BYTES:
-                refuse("Entrada acima do limite seguro de expansão; enviar separadamente.", "limite_excedido")
+            over = budget.refusal(info.file_size, dest)
+            if over:
+                refuse(f"Entrada não extraída: {over}; enviar separadamente ou retomar com mais espaço.", "limite_excedido")
                 continue
             if info.file_size > 64 * 1024 ** 2 and info.compress_size and info.file_size / info.compress_size > MAX_RATIO:
                 refuse("Razão de compressão anormal (possível bomba de compressão); entrada não extraída.", "limite_excedido")
                 continue
-            target = dest.joinpath(*relative.parts)
+            base = dest / f"__entrada_{position:05d}" if colliding else dest
+            target = base.joinpath(*relative.parts)
+            if target.exists():
+                refuse("Destino temporário já ocupado; entrada não extraída para não misturar conteúdos.", "arquivo_invalido")
+                continue
             target.parent.mkdir(parents=True, exist_ok=True)
             written = 0
-            with archive.open(info) as stream, target.open("wb") as handle:
+            with archive.open(info) as stream, target.open("xb") as handle:
                 while chunk := stream.read(1024 * 1024):
                     written += len(chunk)
-                    if written > info.file_size or written > MAX_ENTRY_BYTES:
+                    if written > info.file_size or written > budget.max_entry_bytes:
                         break
                     handle.write(chunk)
             if written != info.file_size:
                 target.unlink(missing_ok=True)
                 refuse("Tamanho real difere do declarado no pacote; entrada não extraída.", "arquivo_invalido")
                 continue
-            total += written
+            budget.spend(written)
             extracted.append((target, label))
     return extracted
 
 
-def extract_attachments(eml_path: Path, dest: Path, parent_label: str) -> list[tuple[Path, str]]:
+def extract_attachments(eml_path: Path, dest: Path, parent_label: str, output: Path | None = None,
+                        parent_sha: str | None = None, budget: BatchBudget | None = None) -> list[tuple[Path, str]]:
+    """Every attachment to its own file; repeated names keep their position; the batch budget applies."""
+    budget = budget or BatchBudget()
     message = email.message_from_bytes(eml_path.read_bytes(), policy=email.policy.default)
-    extracted = []
+    parts = []
     for index, part in enumerate(message.walk(), 1):
         if part.is_multipart():
             continue
         filename = part.get_filename()
         if not (part.is_attachment() or filename):
             continue
-        payload = part.get_payload(decode=True) or b""
         name = Path((filename or f"anexo-{index}.bin").replace("\\", "/")).name or f"anexo-{index}.bin"
+        parts.append((index, name, part))
+    keys: dict[str, int] = {}
+    for _, name, _ in parts:
+        keys[_entry_key(name)] = keys.get(_entry_key(name), 0) + 1
+    extracted = []
+    for position, (index, name, part) in enumerate(parts, 1):
+        payload = part.get_payload(decode=True) or b""
+        label = f"{parent_label}/{name}" + (f" (anexo {position}; nome repetido)" if keys[_entry_key(name)] > 1 else "")
+        over = budget.refusal(len(payload), dest)
+        if over:
+            if output is not None:
+                record_entry(output, item_id=identity(parent_sha or parent_label, name, position), label=label,
+                             size_bytes=len(payload), reason=f"Anexo não extraído: {over}.", category="limite_excedido",
+                             parent=parent_sha)
+            continue
         target = dest / f"{index:03d}-{name}"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(payload)
-        extracted.append((target, f"{parent_label}/{name}"))
+        with target.open("xb") as handle:
+            handle.write(payload)
+        budget.spend(len(payload))
+        extracted.append((target, label))
     return extracted
 
 
@@ -171,32 +248,73 @@ def extract_other_archive(source: Path, dest: Path, parent_label: str) -> list[t
 
 
 def _inventory(input_path: Path) -> list[tuple[Path, str]]:
+    """Files to ingest; a sensitive folder is listed once (to be refused) and never entered."""
     if input_path.is_file():
         return [(input_path, input_path.name)]
     items = []
-    for path in sorted(input_path.rglob("*")):
-        label = path.relative_to(input_path).as_posix()
-        if path.is_symlink():
-            items.append((path, label))  # recorded below as refused, never followed
-        elif path.is_file():
-            items.append((path, label))
-    return items
+    for current, dirs, files in os.walk(input_path, followlinks=False):
+        here = Path(current)
+        for name in sorted(dirs):
+            folder = here / name
+            if folder.is_symlink() or sensitive_reason(folder):
+                items.append((folder, folder.relative_to(input_path).as_posix()))
+        dirs[:] = sorted(d for d in dirs if not (here / d).is_symlink() and not sensitive_reason(here / d))
+        for name in sorted(files):
+            path = here / name
+            items.append((path, path.relative_to(input_path).as_posix()))
+    return sorted(items, key=lambda item: item[1])
+
+
+def _already_ingested(output: Path) -> set[tuple[str, str]]:
+    """(SHA-256, label) pairs a previous run of this batch already accepted: resuming never re-ingests them."""
+    try:
+        entries = load_ledger(output)["entries"]
+    except (OSError, ValueError):
+        return set()
+    return {(e["sha256"], e["label"]) for e in entries if e.get("status") in {"aceito", "duplicado"}}
 
 
 def ingest_batch(input_path: Path, output: Path, *, task: str = "ingest", max_depth: int = 3,
-                 convert: bool = True) -> dict[str, Any]:
+                 convert: bool = True, budget: BatchBudget | None = None,
+                 path_guard: Any = None) -> dict[str, Any]:
+    """Ingest a folder or package; `path_guard(path)` may refuse a descendant before it is read."""
+    budget = budget or BatchBudget(max_depth=max_depth)
+    max_depth = budget.max_depth
     input_path, output = input_path.resolve(), output.resolve()
     if not input_path.exists():
         raise FileNotFoundError(f"Entrada não encontrada: {input_path}")
     if input_path.is_dir() and output.is_relative_to(input_path):
         raise ValueError("A pasta de saída não pode ficar dentro da pasta recebida")
+    refused_root = sensitive_reason(input_path) or (ancestor_reason(input_path) if input_path.is_dir() else None)
+    if refused_root:
+        raise ValueError(refused_root)
+    # Without an explicit guard (CLI use), sensitive descendants are still refused before reading.
+    path_guard = path_guard or sensitive_reason
     staging = output / ".staging"
     queue: list[tuple[Path, str, str | None, int]] = [(p, label, None, 0) for p, label in _inventory(input_path)]
     relations: list[dict[str, str]] = []
     results: list[dict[str, Any]] = []
+    done_before = _already_ingested(output)
+    expanded: set[str] = set()
     try:
         while queue:
             path, label, parent, depth = queue.pop(0)
+            if budget.expired():
+                # Not dropped: recorded with its real hash, so a new run resumes exactly here.
+                for pending_path, pending_label, pending_parent, _ in [(path, label, parent, depth), *queue]:
+                    if pending_path.is_file() and not pending_path.is_symlink():
+                        record_intake(output, pending_path, status="recusado", label=pending_label, parent=pending_parent,
+                                      category="limite_excedido",
+                                      reason="Lote interrompido pelo limite de tempo; executar novamente para retomar.")
+                        results.append({"label": pending_label, "status": "pendente", "reason": "limite de tempo"})
+                queue.clear()
+                break
+            refusal = path_guard(path) if path_guard else None
+            if refusal:
+                record_entry(output, item_id=identity("guard", label), label=label, size_bytes=0, reason=refusal,
+                             category="arquivo_invalido", parent=parent)
+                results.append({"label": label, "status": "recusado", "reason": refusal})
+                continue
             if path.is_symlink():
                 record_entry(output, item_id=identity("symlink", label), label=label, size_bytes=0,
                              reason="Link simbólico na pasta recebida; não seguido.", category="arquivo_invalido", parent=parent)
@@ -207,25 +325,39 @@ def ingest_batch(input_path: Path, output: Path, *, task: str = "ingest", max_de
                 results.append({"label": label, "status": "sistema"})
                 continue
             digest = _sha256(path)
-            try:
-                result = run_ingest(path, output, task=task, defer_corpus=True, source_label=label, parent_sha256=parent)
-                results.append({"label": label, "status": result.get("intake", {}).get("duplicate_of") and "duplicado" or "aceito",
-                                "sha256": digest})
-            except Exception as error:  # recorded by run_ingest; the batch goes on
-                results.append({"label": label, "status": "recusado", "reason": f"{type(error).__name__}: {str(error)[:200]}"})
-                if path.suffix.lower() != ".zip":
-                    continue
-            suffix = path.suffix.lower()
-            work = staging / digest[:16]
-            if suffix == ".zip" and depth < max_depth and zipfile.is_zipfile(path):
+            if (digest, label) in done_before:
+                results.append({"label": label, "status": "retomado", "sha256": digest})
+            else:
                 try:
-                    queue.extend((p, lab, digest, depth + 1) for p, lab in expand_zip(path, work, label, digest, output))
+                    result = run_ingest(path, output, task=task, defer_corpus=True, source_label=label, parent_sha256=parent)
+                    results.append({"label": label, "status": result.get("intake", {}).get("duplicate_of") and "duplicado" or "aceito",
+                                    "sha256": digest})
+                except Exception as error:  # recorded by run_ingest; the batch goes on
+                    results.append({"label": label, "status": "recusado", "reason": f"{type(error).__name__}: {str(error)[:200]}"})
+                    if path.suffix.lower() != ".zip":
+                        continue
+            suffix = path.suffix.lower()
+            work = staging / f"{digest[:16]}-{len(expanded):05d}"
+            container = suffix == ".zip" or suffix == ".eml" or suffix in OTHER_ARCHIVE_FORMATS
+            if container and digest in expanded:
+                continue  # the same package twice: its members were already queued once
+            if container and depth >= max_depth:
+                record_entry(output, item_id=identity("depth", digest), label=label + " (conteúdo interno)", size_bytes=path.stat().st_size,
+                             reason=f"Profundidade máxima de pacotes/anexos ({max_depth}) atingida; enviar o conteúdo separadamente.",
+                             category="limite_excedido", parent=parent)
+                continue
+            if container:
+                expanded.add(digest)
+            if suffix == ".zip" and zipfile.is_zipfile(path):
+                try:
+                    queue.extend((p, lab, digest, depth + 1) for p, lab in expand_zip(path, work, label, digest, output, budget))
                 except (ValueError, zipfile.BadZipFile, OSError) as error:
                     record_entry(output, item_id=identity("expand", digest), label=label + " (expansão)", size_bytes=path.stat().st_size,
                                  reason=f"Pacote não expandido: {error}", category="limite_excedido", parent=parent)
             elif suffix == ".eml":
-                queue.extend((p, lab, digest, depth + 1) for p, lab in extract_attachments(path, work, label))
-            elif suffix in OTHER_ARCHIVE_FORMATS and depth < max_depth:
+                queue.extend((p, lab, digest, depth + 1)
+                             for p, lab in extract_attachments(path, work, label, output, digest, budget))
+            elif suffix in OTHER_ARCHIVE_FORMATS:
                 extracted = extract_other_archive(path, work, label)
                 if extracted:
                     queue.extend((p, lab, digest, depth + 1) for p, lab in extracted)
@@ -267,9 +399,13 @@ def main() -> int:
     parser.add_argument("--task", default="ingest", choices=("ingest", "analyze", "petition", "deadlines", "evidence", "audit"))
     parser.add_argument("--max-depth", type=int, default=3, help="Profundidade de pacotes dentro de pacotes")
     parser.add_argument("--no-convert", action="store_true", help="Não converter .doc/.xls/.ppt com LibreOffice")
+    parser.add_argument("--max-seconds", type=float, help="Limite de tempo; o restante fica registrado para retomada")
+    parser.add_argument("--max-gb", type=float, help="Limite total de bytes expandidos no lote (GB)")
     args = parser.parse_args()
+    budget = BatchBudget(max_depth=args.max_depth, max_seconds=args.max_seconds,
+                         max_bytes=int(args.max_gb * 1024 ** 3) if args.max_gb else MAX_ARCHIVE_BYTES)
     try:
-        report = ingest_batch(args.input, args.output, task=args.task, max_depth=args.max_depth, convert=not args.no_convert)
+        report = ingest_batch(args.input, args.output, task=args.task, convert=not args.no_convert, budget=budget)
     except (OSError, ValueError) as error:
         print(json.dumps({"error": str(error)}, ensure_ascii=False))
         return 2

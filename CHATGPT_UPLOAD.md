@@ -27,7 +27,7 @@ Um GPT com Instructions e Knowledge é alternativa quando não houver upload de
 skill, não recurso equivalente. Cole `INSTRUCTIONS.md`, disponibilize o núcleo
 e só as referências da tarefa; não basta anexar um ZIP como conhecimento e
 presumir instalação. Uso por URL depende de navegação real: começar por
-`AI_ENTRYPOINT.md` no repositório. Não há GPT Action, API pública, registro ou
+a entrada universal da raiz do repositório (AI_ENTRYPOINT.md, fora do pacote). Não há GPT Action, API pública, registro ou
 integração de terceiros habilitados automaticamente por este projeto.
 
 ## Operação v4

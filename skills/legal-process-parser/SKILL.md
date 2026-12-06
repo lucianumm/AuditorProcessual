@@ -25,7 +25,8 @@ A análise-base é ponto de partida, não verdade herdada. Modo padrão `integra
 
 ## Escolha o trabalho e os recursos
 
-Quando o acesso for por link, comece por `AI_ENTRYPOINT.md`. Leia este núcleo,
+Quando o acesso for pelo link do repositório, comece pela entrada universal da raiz
+(AI_ENTRYPOINT.md, fora dos pacotes). Leia este núcleo,
 o adaptador da plataforma em uso e somente as referências da tarefa solicitada
 e os condicionais cujo gatilho ocorreu, conforme `routing/task-router.json`.
 Não carregue testes, outros adaptadores ou o repositório inteiro. Um link ou

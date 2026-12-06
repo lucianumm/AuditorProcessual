@@ -11,6 +11,58 @@ import hashlib
 from datetime import datetime, timezone
 
 
+import re
+import shutil
+
+PACKAGE_DIRS = ("scripts/", "references/", "schemas/", "templates/", "routing/", "adapters/", "skills/")
+ENTRY_DOC_RE = re.compile(r"^[A-Z][A-Z_]+\.md$")
+PLATFORM_ENTRIES = {"GEMINI.md", "SKILL.md"}
+
+
+def unresolved_references(root):
+    """Paths named in the package's own entry documents that do not exist after extraction.
+
+    A path resolves from the package root, from the referencing document, or from the core
+    (docs write core paths as references/..., scripts/...). The routing table of the universal
+    entry lists every platform's adapter on purpose, so those rows are not required here.
+    """
+    cores = [p.parent.parent for p in root.rglob("scripts/ingest_document.py")]
+    missing = []
+    docs = [p for p in root.iterdir() if p.is_file() and p.suffix == ".md"]
+    docs += [p for p in root.rglob("adapters/*/*.md")]
+    for doc in docs:
+        text = doc.read_text(encoding="utf-8")
+        tokens = re.findall(r"`([^`\s]+)`", text) + re.findall(r"\]\(([^)\s#]+)\)", text)
+        for token in tokens:
+            token = token.strip().rstrip(".,;:")
+            if "://" in token or any(c in token for c in "<>*{}") or token.startswith(("-", "/")):
+                continue
+            if not (token.startswith(PACKAGE_DIRS) or ENTRY_DOC_RE.match(token)):
+                continue
+            if doc.name == "AI_ENTRYPOINT.md" and (token.startswith("adapters/") or token in PLATFORM_ENTRIES):
+                continue  # routing table: one row per platform, each shipped in its own package
+            candidates = [root / token, doc.parent / token, *[core / token for core in cores]]
+            if not any(c.exists() for c in candidates):
+                missing.append(f"{doc.relative_to(root).as_posix()}: {token}")
+    return sorted(set(missing))
+
+
+def run_mcp_manifest_literally(root, environment):
+    """Start the server exactly as the extracted .mcp.json says and complete an initialize."""
+    manifest = json.loads((root / ".mcp.json").read_text(encoding="utf-8"))
+    for name, server in manifest.get("mcpServers", {}).items():
+        command = shutil.which(server["command"]) or (sys.executable if server["command"] in {"python", "python3"} else None)
+        assert command, ("comando do manifesto indisponível", server["command"])
+        request = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                              "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "verify", "version": "1"}}})
+        env = dict(environment, **server.get("env", {}))
+        result = subprocess.run([command, *server.get("args", [])], cwd=root, env=env, input=request + "\n",
+                                capture_output=True, text=True, encoding="utf-8", timeout=120)
+        assert result.returncode == 0, (name, "manifesto não executa", result.stderr[-500:])
+        reply = json.loads(result.stdout.splitlines()[0])
+        assert reply.get("result", {}).get("serverInfo", {}).get("name") == "auditor-processual", (name, result.stdout[:300])
+
+
 def verify(directory):
     count = 0
     results = []
@@ -79,6 +131,10 @@ def verify(directory):
             for command in commands:
                 result = subprocess.run([sys.executable, *command], cwd=root, env=environment, capture_output=True, text=True, encoding="utf-8")
                 assert result.returncode == 0, (package.name, command, result.stderr, result.stdout)
+            missing_refs = unresolved_references(root)
+            assert not missing_refs, (package.name, "referências internas inexistentes", missing_refs[:20])
+            if (root / ".mcp.json").is_file():
+                run_mcp_manifest_literally(root, environment)
             labor_result = json.loads((root / "labor_case/calculo_trabalhista.json").read_text(encoding="utf-8"))
             assert labor_result["total"] == "140.00", (package.name,"labor arithmetic")
             account_memory = json.loads((root / "intake_case/case_memory.json").read_text(encoding="utf-8"))

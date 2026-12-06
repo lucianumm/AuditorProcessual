@@ -65,7 +65,10 @@ def write_zip(destination: Path, files: list[tuple[Path, str]]) -> None:
                 router["platforms"] = {}
                 add_bytes(archive,json.dumps(router, ensure_ascii=False, indent=2).replace("skills/legal-process-parser/", "").encode("utf-8"),target)
                 continue
-            if target in {"INSTRUCTIONS.md", "CLAUDE_INSTRUCTIONS.md", "SYSTEM_INSTRUCTIONS.md"}:
+            # Packages with the core at the root: every entry document and the MCP manifest must
+            # point to paths that exist after extraction, not to the repository layout.
+            root_entry = normalized_core and "/" not in target and (target.endswith(".md") or target in {".mcp.json", "llms.txt"})
+            if target in {"INSTRUCTIONS.md", "CLAUDE_INSTRUCTIONS.md", "SYSTEM_INSTRUCTIONS.md"} or root_entry:
                 content = source.read_text(encoding="utf-8").replace("skills/legal-process-parser/", "")
                 add_bytes(archive,content.encode("utf-8"),target)
                 continue

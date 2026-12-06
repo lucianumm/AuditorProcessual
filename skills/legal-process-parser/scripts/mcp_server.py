@@ -21,7 +21,10 @@ from typing import Any, BinaryIO, Callable
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = SCRIPTS_DIR.parent
-REPO_ROOT = SKILL_ROOT.parents[1]
+# Repository checkout (skills/legal-process-parser/scripts) or a package with the core at
+# its root (scripts/ next to routing/): use the layout where the router actually is.
+REPO_ROOT = next((candidate for candidate in (SKILL_ROOT.parents[1], SKILL_ROOT)
+                  if (candidate / "routing" / "task-router.json").is_file()), SKILL_ROOT.parents[1])
 
 if str(SKILL_ROOT) not in sys.path:
     sys.path.insert(0, str(SKILL_ROOT))
@@ -31,7 +34,6 @@ if str(SCRIPTS_DIR) not in sys.path:
 SUPPORTED_PROTOCOL_VERSIONS = ("2025-03-26", "2024-11-05")
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 MAX_MESSAGE_BYTES = 32 * 1024 * 1024
-FORBIDDEN_SYSTEM_PREFIXES = ("/etc/", "/proc/", "/sys/", "/dev/", "/boot/", "/root/.ssh")
 
 
 def _detect_server_version() -> str:
@@ -55,15 +57,21 @@ def _dumps(payload: Any) -> str:
     return json.dumps(payload, ensure_ascii=False, default=_json_default)
 
 
-def _safe_path(raw: Any, *, must_exist: bool = False, expect_dir: bool = False) -> Path:
+def _safe_path(raw: Any, *, must_exist: bool = False, expect_dir: bool = False, walk: bool = False) -> Path:
+    """Resolve a path argument and refuse it unless it is inside this session's authorized roots.
+
+    Components are compared after resolving symlinks (path_policy.py); a sensitive folder
+    is refused as itself, not only its files, and `walk` refuses ancestors of the home folder.
+    """
     if not isinstance(raw, str) or not raw.strip():
         raise ValueError("Caminho de arquivo obrigatório e deve ser texto não vazio")
     if "\x00" in raw or "://" in raw:
         raise ValueError("Caminho de arquivo inválido")
     resolved = Path(raw).expanduser().resolve()
-    posix = resolved.as_posix()
-    if any(posix == p.rstrip("/") or posix.startswith(p) for p in FORBIDDEN_SYSTEM_PREFIXES) or "/.ssh/" in posix:
-        raise ValueError("Acesso a diretório sensível do sistema bloqueado")
+    from path_policy import refusal  # scripts/ is on sys.path (see above)
+    reason = refusal(resolved, walk=walk)
+    if reason:
+        raise ValueError(reason)
     if must_exist:
         if expect_dir and not resolved.is_dir():
             raise FileNotFoundError(f"Diretório não encontrado: {resolved}")
@@ -191,10 +199,13 @@ def _tool_ingest_process(args: dict[str, Any]) -> dict[str, Any]:
 
 def _tool_ingest_batch(args: dict[str, Any]) -> dict[str, Any]:
     mod = _load_script_module("ingest_batch")
-    source = _safe_path(args.get("input_path"), must_exist=True)
+    policy = _load_script_module("path_policy")
+    source = _safe_path(args.get("input_path"), must_exist=True, walk=True)
     output = _safe_path(args.get("output_dir"))
+    # Every descendant (folder member, ZIP entry, attachment) is checked again before it is read.
     report = mod.ingest_batch(source, output, task=str(args.get("task") or "ingest"),
-                              max_depth=int(args.get("max_depth", 3)), convert=bool(args.get("convert", True)))
+                              max_depth=int(args.get("max_depth", 3)), convert=bool(args.get("convert", True)),
+                              path_guard=policy.descendant_guard())
     return {k: v for k, v in report.items() if k != "results"} | {"results": report["results"][:500]}
 
 
@@ -448,6 +459,7 @@ def _tool_check_limitation_timeline(args: dict[str, Any]) -> Any:
 
 
 def _tool_pseudonymize_lgpd(args: dict[str, Any]) -> Any:
+    """Masked text, counts and an opaque vault reference; the vault and originals never return to the host."""
     mod = _load_script_module("privacy_redactor")
     if args.get("case_dir") and hasattr(mod, "build_cnj615_audit_record"):
         case_dir = _safe_path(args["case_dir"], must_exist=True, expect_dir=True)
@@ -456,20 +468,29 @@ def _tool_pseudonymize_lgpd(args: dict[str, Any]) -> Any:
             model_info=str(args.get("model_info") or "unspecified"),
             human_reviewer=args.get("human_reviewer"),
         )
-    if args.get("rehydrate") and hasattr(mod, "rehydrate_text"):
-        vault = args.get("vault")
-        if not isinstance(vault, dict):
-            raise ValueError("Para reidratação informe o dicionário 'vault'")
-        return {"restored_text": mod.rehydrate_text(str(args.get("text") or ""), vault)}
-    text = str(args.get("text") or "")
-    custom_names = list(args.get("custom_names") or [])
-    vault_in = args.get("vault") if isinstance(args.get("vault"), dict) else None
-    redacted, vault_out = mod.pseudonymize_text(text, vault=vault_in, custom_names=custom_names)
-    return {
-        "redacted_text": redacted,
-        "counts": vault_out.get("counts", {}),
-        "vault": vault_out,
-    }
+    if args.get("vault") is not None:
+        raise ValueError("O cofre não trafega pelo MCP: use vault_ref (armazenamento local privado)")
+    if args.get("rehydrate"):
+        if not (args.get("input_path") and args.get("output_path")):
+            raise ValueError("Reidratação é operação local: informe vault_ref, input_path e output_path; o texto não é devolvido")
+        return mod.rehydrate_file(_safe_path(args["input_path"], must_exist=True), _safe_path(args["output_path"]),
+                                  vault_ref=str(args.get("vault_ref") or ""))
+    names = list(args.get("custom_names") or [])
+    if args.get("source_path"):
+        # Preferred: the original is read locally and never passes through the host.
+        output = _safe_path(args.get("output_path") or (str(args["source_path"]) + ".pseudonimizado.txt"))
+        result = mod.redact_file(_safe_path(args["source_path"], must_exist=True), output, names=names,
+                                 vault_ref=args.get("vault_ref"))
+        result.pop("vault_inside_case", None)
+        if args.get("return_text"):
+            result["redacted_text"] = output.read_text(encoding="utf-8")
+        return result
+    existing = mod.load_vault(str(args["vault_ref"])) if args.get("vault_ref") else None
+    redacted, vault = mod.pseudonymize_text(str(args.get("text") or ""), vault=existing, custom_names=names)
+    ref, _ = mod.save_vault(vault, args.get("vault_ref"))
+    return {"redacted_text": redacted, "counts": vault.get("counts", {}), "vault_ref": ref,
+            "residual_findings": mod.residual_check(redacted), "covered_categories": mod.COVERED_CATEGORIES,
+            "not_covered": mod.NOT_COVERED}
 
 
 def _case_dir(args: dict[str, Any]) -> Path:
@@ -916,13 +937,17 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "pseudonymize_lgpd",
-        "description": "Pseudonimiza dados pessoais (CPF, CNPJ, OAB, e-mail, telefone, conta, partes) com cofre reversível local (LGPD) ou gera relatório de governança CNJ Res. 332/2020 e 615/2025.",
+        "description": "Pseudonimiza dados pessoais (CPF, CNPJ, OAB, e-mail, telefone, conta, partes) e devolve só o texto mascarado, contagens, conferência residual e uma referência opaca (vault_ref); o cofre fica no armazenamento local privado e nunca volta ao modelo. Prefira source_path (o original é lido localmente). Reidratação é local: grava output_path e não devolve texto. Com case_dir, gera relatório de governança CNJ Res. 332/2020 e 615/2025.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "Texto a pseudonimizar ou reidratar"},
+                "source_path": {"type": "string", "description": "Arquivo original lido localmente (preferível a text)"},
+                "output_path": {"type": "string", "description": "Arquivo mascarado (ou reidratado) gravado localmente"},
+                "input_path": {"type": "string", "description": "Reidratação: arquivo pseudonimizado"},
+                "return_text": {"type": "boolean", "default": False},
+                "text": {"type": "string", "description": "Texto já exposto ao host a pseudonimizar"},
                 "custom_names": {"type": "array", "items": {"type": "string"}},
-                "vault": {"type": "object"},
+                "vault_ref": {"type": "string", "description": "vault-<16 hex> do armazenamento local privado"},
                 "rehydrate": {"type": "boolean", "default": False},
                 "case_dir": {"type": "string", "description": "Se informado, gera registro de auditoria CNJ 615/2025 do caso"},
                 "model_info": {"type": "string"},

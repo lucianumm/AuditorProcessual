@@ -41,6 +41,36 @@ BUDGET = {"max_pages": 60, "max_chars": 120000}
 REVIEWERS = {"same_model_clean_context", "separate_context", "other_model_authorized"}
 SEVERITIES = {"critical", "material", "minor"}
 SWEEP_ASSESSMENTS = {"irrelevant", "context", "supports", "contrary"}
+# Operational limit: these first pages outside the perimeter must be assessed to close the
+# cycle; the remaining ones stay counted as pending (IDs in "Não executado"), never hidden.
+SWEEP_MANDATORY = 40
+SWEEP_WAIVED = "waived"
+
+
+def sweep_accounting(sweep_rows: dict, sweep_review: list | None) -> dict:
+    """Counts derived from valid assessment records, never from the number of hits found."""
+    outside = list(sweep_rows.get("pages_outside_perimeter", []))
+    known = set(outside)
+    valid: dict[str, dict] = {}
+    invalid: list[str] = []
+    for row in sweep_review or []:
+        if not isinstance(row, dict) or row.get("page_id") not in known:
+            invalid.append(str(row.get("page_id") if isinstance(row, dict) else row))
+            continue
+        assessment = row.get("assessment")
+        if assessment in SWEEP_ASSESSMENTS or (assessment == SWEEP_WAIVED and str(row.get("reason", "")).strip()):
+            valid[row["page_id"]] = row  # a repeated page counts once; the last record prevails
+        else:
+            invalid.append(row["page_id"])
+    assessed = [p for p in outside if p in valid and valid[p]["assessment"] != SWEEP_WAIVED]
+    waived = [p for p in outside if p in valid and valid[p]["assessment"] == SWEEP_WAIVED]
+    pending = [p for p in outside if p not in valid]
+    truncated = [{"query": q["query"], "total_hits": q.get("total_hits", len(q["hits"])), "listed": len(q["hits"])}
+                 for q in sweep_rows.get("queries", []) if q.get("truncated")]
+    return {"found": len(outside), "assessed": len(assessed), "waived": len(waived), "pending": len(pending),
+            "pending_ids": pending, "mandatory_pending": [p for p in outside[:SWEEP_MANDATORY] if p not in valid],
+            "invalid_records": sorted(set(invalid)), "truncated_queries": truncated,
+            "contrary_untreated": [p for p, r in valid.items() if r["assessment"] == "contrary" and not str(r.get("treatment", "")).strip()]}
 # Opposite terms whose presence anywhere in the records may contradict a fact.
 OPPOSITES = ["nao pago", "nao pagou", "pago", "pagamento", "quitado", "quitacao", "em aberto", "inadimpl",
              "recibo", "comprovante", "admitiu", "admite", "confessa", "negou", "nega", "impugna", "contesta",
@@ -359,19 +389,19 @@ def sweep(output: Path, cycle_id: str, *, per_term: int = 20) -> dict:
     queries = []
     for kind, term in terms:
         needle = fold(term)
-        hits = []
+        hits, total = [], 0
         for pid, page in pages.items():
-            text = layer_text(page, "text") + "\n" + layer_text(page, "vision")
+            text = layer_text(page, "text") + "\n" + layer_text(page, "vision") + "\n" + layer_text(page, "media")
             folded = fold(text)
             index = folded.find(needle)
             if index < 0 or (kind == "opposite" and not re.search(r"(?<!\w)" + re.escape(needle), folded)):
                 continue
-            hits.append({"page_id": pid, "excerpt": text[max(0, index - 120):index + len(term) + 120],
-                         "in_reread_plan": pid in plan_ids})
-            if len(hits) >= per_term:
-                break
+            total += 1
+            if len(hits) < per_term:  # keep counting: a truncated listing is recorded, not hidden
+                hits.append({"page_id": pid, "excerpt": text[max(0, index - 120):index + len(term) + 120],
+                             "in_reread_plan": pid in plan_ids})
         if hits:
-            queries.append({"kind": kind, "query": term, "hits": hits})
+            queries.append({"kind": kind, "query": term, "hits": hits, "total_hits": total, "truncated": total > len(hits)})
     outside = sorted({h["page_id"] for q in queries for h in q["hits"] if not h["in_reread_plan"]})
     cycle["counter_evidence_sweep"] = {"executed_at": utc_now(), "queries": queries, "pages_outside_perimeter": outside,
                                        "meaning": "Localizadores de possível prova contrária; examinar a página antes de concluir."}
@@ -517,14 +547,14 @@ def close_cycle(output: Path, cycle_id: str, *, atoms: list[dict] | None = None,
         if not sweep_rows:
             errors.append("P1: executar a varredura de contraprova (sweep)")
         else:
-            assessed = {r.get("page_id"): r for r in (sweep_review or []) if isinstance(r, dict)}
-            pending = [p for p in sweep_rows["pages_outside_perimeter"][:40]
-                       if assessed.get(p, {}).get("assessment") not in SWEEP_ASSESSMENTS]
-            if pending:
-                errors.append("P1: avaliar as páginas da varredura fora do perímetro (irrelevant/context/supports/contrary): " + ", ".join(pending))
-            contrary = [p for p, r in assessed.items() if r.get("assessment") == "contrary" and not str(r.get("treatment", "")).strip()]
-            if contrary:
-                errors.append("P1: prova contrária encontrada sem tratamento: " + ", ".join(contrary))
+            accounting = sweep_accounting(sweep_rows, sweep_review)
+            if accounting["mandatory_pending"]:
+                errors.append(f"P1: avaliar as primeiras {SWEEP_MANDATORY} páginas da varredura fora do perímetro "
+                              "(irrelevant/context/supports/contrary, ou waived com reason): " + ", ".join(accounting["mandatory_pending"]))
+            if accounting["invalid_records"]:
+                errors.append("P1: avaliações de contraprova inválidas ou de páginas não encontradas: " + ", ".join(accounting["invalid_records"]))
+            if accounting["contrary_untreated"]:
+                errors.append("P1: prova contrária encontrada sem tratamento: " + ", ".join(accounting["contrary_untreated"]))
     diff_rows = []
     if "P2" in passes:
         diff_rows, diff_errors = fact_diff(review, atoms or [], scope["fact_ids"])
@@ -570,6 +600,8 @@ def close_cycle(output: Path, cycle_id: str, *, atoms: list[dict] | None = None,
                       + "; examinar ou registrar a escada de tentativas (evidence_coverage.py) antes de entregar")
     if errors:
         raise ValueError("Ciclo incompleto: " + " | ".join(dict.fromkeys(errors)))
+    sweep_counts = (sweep_accounting(cycle["counter_evidence_sweep"], sweep_review)
+                    if cycle.get("counter_evidence_sweep") else None)
     target = chapter if chapter is not None else artifact
     reopened = sorted(cid for cid, c in (state or {}).get("chapters", {}).items() if c.get("status") == "needs_review")
     previous_record = chapters.get(chapter["id"]) if chapter is not None else None
@@ -580,11 +612,13 @@ def close_cycle(output: Path, cycle_id: str, *, atoms: list[dict] | None = None,
         chapter_id=chapter["id"] if chapter is not None else None,
         reread_pages=reread["reread_pages"], fact_diff=diff_rows, citation_recheck=recheck,
         sweep_review=sweep_review or [], adversarial_findings=adversarial,
-        global_consistency=consistency, request_cards=request_cards(review, merged, scope["request_ids"]),
+        global_consistency=consistency, request_cards=_qualify_cards(request_cards(review, merged, scope["request_ids"]), sweep_counts),
+        sweep_counts=sweep_counts,
         diff=_paragraph_diff(previous_record, chapter), reopened_chapters=reopened,
         evidence_coverage={"status": evidence["status"], "counts": evidence["counts"], "line": evidence["reconference_line"]},
         not_executed=list(dict.fromkeys((not_executed or []) + [
             "releitura além do orçamento: " + ", ".join(scope["omitted_by_budget"])] * bool(scope["omitted_by_budget"]) +
+            _sweep_gaps(sweep_counts) +
             ["passe " + p + " (modo " + cycle["depth"] + ")" for p in DEPTHS["integral"] if p not in passes])))
     store_cycle(output, cycle)
     report = cycle_markdown(cycle)
@@ -605,6 +639,38 @@ def close_cycle(output: Path, cycle_id: str, *, atoms: list[dict] | None = None,
     return cycle
 
 
+def _sweep_line(sweep_rows: dict, counts: dict | None) -> str:
+    hits = sum(q.get("total_hits", len(q["hits"])) for q in sweep_rows.get("queries", []))
+    if not counts:
+        return f"contraprova: {hits} ocorrências, avaliação não registrada"
+    line = (f"contraprova: {hits} ocorrências · {counts['found']} páginas fora do perímetro: "
+            f"{counts['assessed']} avaliadas, {counts['waived']} dispensadas com motivo, {counts['pending']} pendentes")
+    return line + (f" · {len(counts['truncated_queries'])} termo(s) com listagem truncada" if counts["truncated_queries"] else "")
+
+
+def _sweep_gaps(counts: dict | None) -> list[str]:
+    if not counts:
+        return []
+    gaps = []
+    if counts["pending"]:
+        gaps.append(f"contraprova: {counts['pending']} de {counts['found']} páginas fora do perímetro sem avaliação "
+                    f"({', '.join(counts['pending_ids'][:20])}{' …' if counts['pending'] > 20 else ''})")
+    for item in counts["truncated_queries"]:
+        gaps.append(f"contraprova: termo '{item['query']}' com {item['total_hits']} ocorrências, {item['listed']} listadas")
+    return gaps
+
+
+def _qualify_cards(cards: list[dict], counts: dict | None) -> list[dict]:
+    """Unassessed counter-evidence keeps a request conditioned; it never reads as fully supported."""
+    if not counts or not (counts["pending"] or counts["truncated_queries"]):
+        return cards
+    for card in cards:
+        if card["status"] == "supported":
+            card["status"] = "conditioned"
+            card.setdefault("notes", []).append("contraprova pendente de avaliação")
+    return cards
+
+
 def cycle_markdown(cycle: dict) -> str:
     scope = cycle["scope"]
     counts = {s: sum(1 for r in cycle["fact_diff"] if r["status"] == s) for s in ("same", "divergent", "new", "contradicted")}
@@ -621,8 +687,7 @@ def cycle_markdown(cycle: dict) -> str:
              f"- Perímetro: questões {', '.join(scope['issue_ids']) or '—'} · fatos {', '.join(scope['fact_ids']) or '—'} · "
              f"capítulos {', '.join(scope['chapter_ids']) or '—'} · pedidos {', '.join(scope['request_ids']) or '—'}",
              f"- Releitura: {len(cycle['reread_pages'])} páginas entregues por inteiro (recibos locais; não provam compreensão) · "
-             f"contraprova: {sum(len(q['hits']) for q in sweep_rows.get('queries', []))} ocorrências, "
-             f"{len(sweep_rows.get('pages_outside_perimeter', []))} páginas fora do perímetro avaliadas",
+             + _sweep_line(sweep_rows, cycle.get("sweep_counts")),
              f"- Fatos: {counts['same']} iguais · {counts['divergent']} divergentes · {counts['new']} novos · {counts['contradicted']} contraditados"
              + (f" ({divergent})" if divergent else ""),
              "- Citações reconferidas nesta resposta: " + (", ".join(f"{v} {k}" for k, v in sorted(modes.items())) or "nenhuma no perímetro"),

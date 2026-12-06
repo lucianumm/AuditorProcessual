@@ -157,12 +157,12 @@ Fora do trabalhista, cada ramo tem guia bilateral próprio (polo ativo, defesa t
 
 ## Instalação, MCP e pacotes
 
-[Baixar a release v1.0.0](https://github.com/lucianumm/AuditorProcessual/releases/tag/v1.0.0). Use somente o pacote adequado ao seu produto e aos recursos disponíveis na conta.
+Pacotes publicados ficam em [Releases](https://github.com/lucianumm/AuditorProcessual/releases); a mais recente publicada é a v0.23.0, anterior à versão atual (1.1.0, com recursos da 1.2 em desenvolvimento). Para a versão atual, gere os pacotes a partir do repositório com `python scripts/build_platform_packages.py --output pacotes` e confira-os com `python scripts/verify_packages.py pacotes`. Use somente o pacote adequado ao seu produto e aos recursos disponíveis na conta.
 
 | Plataforma | Pacote / instruções |
 |---|---|
 | Antigravity / MCP (Claude Code, Cursor, IDEs) | `auditor-processual-antigravity.zip`, [`.mcp.json`](.mcp.json) (`mcp_server.py` com 32 ferramentas, inclusive o ciclo de reanálise, o workspace da peça, a matriz de cobertura probatória, o exame local de mídia e a ingestão em lote) e [adaptador Antigravity](adapters/antigravity/README.md) |
-| ChatGPT | [ZIP da skill](https://github.com/lucianumm/AuditorProcessual/releases/download/v1.0.0/legal-process-parser-chatgpt.zip), `.skill` equivalente e [guia de upload](CHATGPT_UPLOAD.md) |
+| ChatGPT | `legal-process-parser-chatgpt.zip` (gerado pelo comando acima ou anexado a uma release), `.skill` equivalente e [guia de upload](CHATGPT_UPLOAD.md) |
 | Claude | `auditor-processual-claude.zip` e [adaptador Claude](adapters/claude/README.md) |
 | Manus | Importação do repositório, `.skill` ou ZIP; [adaptador Manus](adapters/manus/README.md) |
 | Gemini | `auditor-processual-gemini-cli.zip` ou instruções do Gem; [adaptador Gemini](adapters/gemini/README.md) |
