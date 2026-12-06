@@ -82,8 +82,9 @@ class BatchBudget:
 
 
 def _entry_key(name: str) -> str:
-    """Names that collide on any common filesystem (Unicode form, case, separators)."""
-    return unicodedata.normalize("NFC", name.replace("\\", "/").strip("/")).casefold()
+    """Names that collide on any common filesystem (Unicode form, case, separators, "./" and "//")."""
+    parts = [part for part in PurePosixPath(name.replace("\\", "/")).parts if part != "/"]
+    return unicodedata.normalize("NFC", "/".join(parts)).casefold()
 CONVERTIBLE = {".doc", ".xls", ".ppt"}
 TOOL_TIMEOUT = 900
 

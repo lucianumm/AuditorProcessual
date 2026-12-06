@@ -19,13 +19,13 @@
   - **Testes:** `tests/test_bulk_intake.py` (18), erros plantados E27–E29 (29/29 detectados) e teste de carga no CI. 578 testes.
 - **Revisão técnica de 06/12/2026 (AP-01 a AP-13; situação em `docs/PLANO_REVISAO_2026-12-06.md`).**
   - **Contraprova (AP-01):** contagens a partir de avaliações válidas (encontradas, avaliadas, dispensadas com motivo, pendentes); páginas além das 40 obrigatórias e listagens truncadas vão para "Não executado" e condicionam as fichas de pedido.
-  - **ZIP e anexos (AP-02):** nomes repetidos ou que colidem por caixa/Unicode em destinos exclusivos, rotulados pela posição; leitura por entrada; profundidade também em e-mail; orçamento único do lote (bytes, membros, tempo, espaço livre); retomada sem reingestão. Defeito introduzido pela ingestão em lote da v1.2.
+  - **ZIP e anexos (AP-02):** nomes repetidos ou que colidem por caixa, Unicode ou `./` em destinos exclusivos, rotulados pela posição; leitura por entrada; profundidade também em e-mail; orçamento único do lote (bytes, membros, tempo, espaço livre); retomada sem reingestão. Defeito introduzido pela ingestão em lote da v1.2.
   - **Caminhos (AP-03):** `path_policy.py` com raízes autorizadas por sessão (`AUDITOR_PROCESSUAL_ROOTS`), componentes sensíveis e pastas ancestrais, aplicada a todo caminho do MCP e a cada descendente do lote.
   - **Privacidade (AP-04):** cofre fora do caso, 0600, referido por `vault_ref`; o MCP não devolve cofre nem originais (mudança incompatível: `vault` deixou de ser aceito e a reidratação passou a gravar arquivo local); CPF/CNPJ por rótulo, formatação ou dígito verificador; conferência residual; `privacy_redactor.py export` (exportação sanitizada por lista positiva); pacote sem cofre e com `LEIA-ME_BACKUP.txt`.
   - **Pacotes (AP-05):** manifesto e documentos de entrada no layout de cada pacote; servidor MCP acha a raiz pelo roteador; verificador executa o manifesto literalmente e confere referências; README sem link para release inexistente; `check_public_links.py` e workflow `public-links`.
   - **Contexto (AP-06):** índice leve do catálogo de peças; entrada completa só sob demanda; orçamento após o resolvedor. Petição: 129.279 → 51.617 caracteres (−60,1%).
-  - **Qualidade e operação (AP-07, AP-09, AP-10, AP-13):** piso de cobertura de ramos por módulo sensível; fila semanal do catálogo por rota, responsável, prazo e tentativa; comando `auditor-processual` (diagnóstico, receber, progresso, pendências, reconferência, exportar, demo); limite de bytes no MCP por linha; permissões mínimas, versões fixas de validação e `artifact_manifest.json`.
-  - **Não executado:** piloto com casos reais (AP-08) e namespace do pacote (AP-11). 606 testes.
+  - **Qualidade e operação (AP-07, AP-09, AP-10, AP-13):** piso de cobertura de ramos por módulo sensível, medido no ambiente do CI (caminhos de LibreOffice e RAR/7z testados com ferramentas simuladas); fila semanal do catálogo por rota, responsável, prazo e tentativa; comando `auditor-processual` (diagnóstico, receber, progresso, pendências, reconferência, exportar, demo); limite de bytes no MCP por linha; permissões mínimas, versões fixas de validação e `artifact_manifest.json`.
+  - **Não executado:** piloto com casos reais (AP-08) e namespace do pacote (AP-11). 620 testes.
 
 ## 1.1.0 — 2026-11-27
 

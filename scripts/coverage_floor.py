@@ -7,6 +7,9 @@
 
 An aggregate average can hide a weakly tested sensitive module; each one here has its own
 floor, set just below the measured level so that a regression fails the pipeline.
+Floors are measured in the CI environment (no LibreOffice, ffmpeg or RAR/7z tools):
+paths that need those tools are tested with simulated tools (test_batch_tool_paths.py),
+so a floor never depends on what happens to be installed on the machine.
 """
 from __future__ import annotations
 
@@ -16,7 +19,7 @@ from pathlib import Path
 
 FLOORS = {
     # intake, coverage gate and file identity
-    "scripts/ingest_document.py": 78, "scripts/ingest_batch.py": 68, "scripts/intake_ledger.py": 85,
+    "scripts/ingest_document.py": 78, "scripts/ingest_batch.py": 90, "scripts/intake_ledger.py": 85,
     "scripts/corpus_reports.py": 90, "scripts/evidence_coverage.py": 78, "scripts/document_formats.py": 72,
     "scripts/case_packet.py": 75, "scripts/media_evidence.py": 75, "scripts/resumable_pdf.py": 80,
     # access, privacy and delivery decisions
