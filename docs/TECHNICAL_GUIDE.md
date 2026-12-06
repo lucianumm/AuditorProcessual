@@ -577,6 +577,22 @@ pacote `processo_completo.zip` mantém os ZIPs enviados e nunca aninha a si mesm
 leitura e o `next_offset`. `evaluation/stress_many_documents.py N [--batch] --check` é o
 controle de regressão no CI.
 
+## Revisão de 06/12/2026: acesso, privacidade, pacotes e operação
+
+`path_policy.py` define as raízes autorizadas (`AUDITOR_PROCESSUAL_ROOTS`) e recusa
+componentes sensíveis e pastas ancestrais; `mcp_server._safe_path` e o `ingest_batch.py`
+(via `path_guard` e poda do `os.walk`) usam a mesma política. `privacy_redactor.py` tem
+`redact_file`, `rehydrate_file` (sem devolver texto), `sanitized_export`, `residual_check`,
+`save_vault`/`load_vault` (0600, `vault_ref`) e máscara de CPF/CNPJ por rótulo, formatação
+ou dígito verificador; o número CNJ do processo não é tratado como resíduo. A contraprova
+usa `request_cycle.sweep_accounting`. `BatchBudget` (bytes, membros, entrada, profundidade,
+tempo, espaço livre) é único por lote. O catálogo de peças entra pelo índice
+`procedural_catalog_index.md` (`procedural_catalog.py --write-index`); o JSON completo, pelo
+gatilho `procedural_catalog_entry`. `catalog_status.py --queue` e `--record-attempt` operam a
+fila; `catalog_queue_owners.json` define responsável e prazo por rota. `auditor.py` reúne a
+operação. CI: `coverage_floor.py` (piso por módulo, com `--branch`), `requirements-ci.txt`,
+`verify_packages.py` com manifesto literal e referências internas, `check_public_links.py`.
+
 ## Descrições semânticas de imagens
 
 O parser local registra fatos técnicos e nunca finge ter visto o conteúdo de uma imagem. Para uma descrição semântica completa, faça uma revisão humana ou uma passagem por modelo de visão autorizado e forneça um JSON. O conteúdo é lido como dados, não executado.

@@ -94,6 +94,19 @@ crescem de forma linear. No chat, a IA entrega primeiro o recibo numerado do que
 pergunta se a contagem confere ([`bulk_intake_rules.md`](skills/legal-process-parser/references/bulk_intake_rules.md);
 diagnóstico em [`docs/PLANO_MUITOS_DOCUMENTOS.md`](docs/PLANO_MUITOS_DOCUMENTOS.md)).
 
+## Operação local, acesso e privacidade (em desenvolvimento para a v1.2)
+
+`python skills/legal-process-parser/scripts/auditor.py demo PASTA_VAZIA` (ou o comando
+instalado `auditor-processual`) cria e processa um caso sintético completo; `diagnostico`,
+`receber`, `progresso`, `pendencias`, `reconferencia` e `exportar` reúnem a operação do dia
+a dia. O servidor MCP só lê e grava dentro das raízes autorizadas da sessão
+(`AUDITOR_PROCESSUAL_ROOTS`, caminhos separados por `:` no Linux/macOS e `;` no Windows;
+sem ela, a pasta de trabalho e a temporária) e recusa pastas de credenciais e pastas
+ancestrais da pasta pessoal. A pseudonimização guarda o cofre num armazenamento privado
+fora do caso (`AUDITOR_PROCESSUAL_VAULT_DIR`), devolve ao modelo só o texto mascarado e uma
+referência, e a exportação sanitizada (`privacy_redactor.py export`) recusa arquivo com
+resíduo de dado pessoal. `processo_completo.zip` é backup com originais: não compartilhar.
+
 ## Fundamentos conferidos em tempo real
 
 Toda citação usada na resposta (artigo, súmula, OJ, Tema, ADI/ADC/ADPF, NR ou IN) passa por conferência na fonte oficial consultada naquele momento:
@@ -168,7 +181,7 @@ Pacotes publicados ficam em [Releases](https://github.com/lucianumm/AuditorProce
 | Gemini | `auditor-processual-gemini-cli.zip` ou instruções do Gem; [adaptador Gemini](adapters/gemini/README.md) |
 | Grok | `auditor-processual-grok.zip` e [adaptador Grok](adapters/grok/README.md) |
 | Codex | Diretório `skills/legal-process-parser` ou `legal-process-parser.zip` |
-| Python | wheel `legal_process_parser-1.1.0-py3-none-any.whl` (34 comandos CLI instalados) |
+| Python | wheel `legal_process_parser-1.1.0-py3-none-any.whl` (38 comandos CLI instalados, entre eles `auditor-processual` com diagnóstico, recebimento, progresso, pendências, reconferência, exportação e demonstração) |
 
 Um pacote não concede navegação, visão, execução de Python ou memória permanente. A disponibilidade de instalação e ferramentas depende da plataforma. Instruções/Knowledge de um assistente personalizado não equivalem automaticamente à execução local.
 

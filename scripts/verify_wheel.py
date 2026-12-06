@@ -70,6 +70,24 @@ def verify(wheel):
         assert result.returncode == 0, result.stderr
         print(result.stdout.strip())
 
+        # The unified command runs from the installed wheel: synthetic demo end to end, no checkout.
+        operation_code = "\n".join([
+            "import contextlib, io, json, pathlib, tempfile",
+            "from scripts.auditor import main",
+            "folder = pathlib.Path(tempfile.mkdtemp())",
+            "buffer = io.StringIO()",
+            "with contextlib.redirect_stdout(buffer):",
+            "    assert main(['diagnostico']) == 0",
+            "    buffer.truncate(0); buffer.seek(0)",
+            "    assert main(['demo', str(folder)]) == 0",
+            "report = json.loads(buffer.getvalue())",
+            "assert report['recebimento']['refused'] == 1, report",
+            "print('Installed unified command (auditor-processual demo) OK')",
+        ])
+        result = subprocess.run([sys.executable,"-c",operation_code],cwd=root,env=environment,capture_output=True,text=True,encoding="utf-8")
+        assert result.returncode == 0, result.stderr
+        print(result.stdout.strip().splitlines()[-1])
+
 
 if __name__ == "__main__":
     target = Path(sys.argv[1]).resolve()

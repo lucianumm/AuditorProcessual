@@ -54,6 +54,10 @@ legal-process-mcp = "scripts.mcp_server:main"
 legal-process-cycle = "scripts.request_cycle:main"
 legal-process-consistency = "scripts.global_consistency:main"
 legal-process-catalog-status = "scripts.catalog_status:main"
+auditor-processual = "scripts.auditor:main"
+legal-process-batch = "scripts.ingest_batch:main"
+legal-process-coverage = "scripts.evidence_coverage:main"
+legal-process-media = "scripts.media_tools:main"
 
 [tool.setuptools]
 include-package-data = false

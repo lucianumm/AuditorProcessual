@@ -637,6 +637,8 @@ def _tool_catalog_freshness(args: dict[str, Any]) -> dict[str, Any]:
             if match:
                 return dict(mod.freshness(match[0]), catalog=name)
         raise ValueError("Autoridade não catalogada: " + str(args["authority_id"]))
+    if args.get("queue"):
+        return mod.queue(soon_days=int(args.get("soon_days", 14)), limit=int(args["limit"]) if args.get("limit") else 50)
     return mod.report(pending_only=bool(args.get("pending", False)), by_usage=bool(args.get("by_usage", False)),
                       limit=int(args["limit"]) if args.get("limit") else 50)
 
@@ -1059,8 +1061,9 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "catalog_freshness",
-        "description": "Validade (TTL) da conferência das autoridades catalogadas e fila de pendentes por uso × risco; vencida ou nunca conferida exige consulta oficial nova.",
+        "description": "Validade (TTL) da conferência das autoridades catalogadas e fila de pendentes por uso × risco; com queue=true, fila operacional por rota (captura automática, navegador, revisão jurídica), responsável, prazo e próxima tentativa. Vencida ou nunca conferida exige consulta oficial nova.",
         "inputSchema": {"type": "object", "properties": {"authority_id": {"type": "string"}, "pending": {"type": "boolean", "default": False},
+            "queue": {"type": "boolean", "default": False}, "soon_days": {"type": "integer", "default": 14},
             "by_usage": {"type": "boolean", "default": False}, "limit": {"type": "integer", "default": 50}}},
         "handler": _tool_catalog_freshness,
     },
@@ -1295,9 +1298,18 @@ def serve_stdio(stdin: BinaryIO | None = None, stdout: BinaryIO | None = None, s
     mcp = server or MCPServer()
 
     while True:
-        line = reader.readline()
+        # Same byte limit in both framings: a line longer than the limit is drained and
+        # refused, and the next valid message is still served.
+        line = reader.readline(MAX_MESSAGE_BYTES + 1)
         if not line:
             break
+        if len(line) > MAX_MESSAGE_BYTES and not line.endswith(b"\n"):
+            while True:
+                rest = reader.readline(1024 * 1024)
+                if not rest or rest.endswith(b"\n"):
+                    break
+            _write_framed(writer, MCPServer._error(None, -32600, "Mensagem acima do limite seguro"), "line")
+            continue
         stripped = line.lstrip()
         if not stripped:
             continue
@@ -1319,7 +1331,7 @@ def serve_stdio(stdin: BinaryIO | None = None, stdout: BinaryIO | None = None, s
                 continue
             # Consome demais cabeçalhos até a linha em branco
             while True:
-                hdr_line = reader.readline()
+                hdr_line = reader.readline(64 * 1024)
                 if not hdr_line or hdr_line in (b"\r\n", b"\n"):
                     break
             raw_json = _read_exact(reader, content_length)

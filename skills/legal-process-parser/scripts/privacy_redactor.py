@@ -198,7 +198,7 @@ def residual_check(text: str) -> list[dict[str, str]]:
     return findings
 
 
-def vault_store() -> Path:
+def vault_store(create: bool = True) -> Path:
     raw = os.environ.get(VAULT_DIR_ENV)
     if raw:
         base = Path(raw).expanduser()
@@ -206,6 +206,8 @@ def vault_store() -> Path:
         base = Path(os.environ["LOCALAPPDATA"]) / "AuditorProcessual" / "vaults"
     else:
         base = Path.home() / ".auditor_processual" / "vaults"
+    if not create:
+        return base.resolve()
     base.mkdir(parents=True, exist_ok=True)
     try:
         os.chmod(base, 0o700)

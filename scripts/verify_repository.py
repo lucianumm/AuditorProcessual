@@ -4,6 +4,7 @@ from __future__ import annotations
 import ast
 import io
 import json
+import sys
 import re
 import tokenize
 from pathlib import Path
@@ -73,6 +74,15 @@ def verify() -> None:
     for item in router.get("conditional_references", []):
         for reference in item["references"]:
             assert (ROOT / reference).is_file(), f"missing conditional reference: {reference}"
+    # The budget applies after the resolver adds automatic and default conditional triggers.
+    sys.path.insert(0, str(ROOT / "skills" / "legal-process-parser"))
+    from scripts.task_context import resolve_context
+    from scripts.procedural_catalog import INDEX, build_index
+    resolved_limit = router["context_budget"]["resolved_max_chars"]
+    for task_name in router["tasks"]:
+        resolved = resolve_context("generic", task_name)["reference_characters"]
+        assert resolved <= resolved_limit, f"resolved context too large for {task_name}: {resolved} > {resolved_limit}"
+    assert INDEX.read_text(encoding="utf-8") == build_index(), "procedural_catalog_index.md desatualizado: rodar procedural_catalog.py --write-index"
     modules_path = ROOT / router["specializations"]
     modules = json.loads(modules_path.read_text(encoding="utf-8"))["modules"]
     assert len({m["id"] for m in modules}) == len(modules), "duplicate specialization"
@@ -121,7 +131,6 @@ def verify() -> None:
         assert set(claim["calculation_profiles"]) <= profile_ids, claim["id"]
         assert set(claim["related_claims"]) <= claim_ids, claim["id"]
         assert claim.get("piece_ids") and all(p in piece_entries for p in claim["piece_ids"]), f"labor piece_ids invalid: {claim['id']}"
-    import sys
     sys.path.insert(0, str(skill_path.parent))
     from scripts.labor_catalog import index_markdown
     assert (labor_path.parent / "labor_claims_index.md").read_text(encoding="utf-8") == index_markdown(), "labor_claims_index.md desatualizado"

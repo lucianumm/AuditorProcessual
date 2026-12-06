@@ -51,3 +51,16 @@ extraídos por bsdtar/7z têm links e caminhos externos removidos. A conversão 
 `.doc/.xls/.ppt` usa LibreOffice local, sem interface, com perfil temporário e a
 segurança padrão de macros (não executadas); nada é enviado a terceiros. Arquivos
 recusados são preservados em `original/`, nunca executados.
+
+## Raízes autorizadas, cofre e exportação (v1.2, em desenvolvimento)
+
+Todo caminho recebido pelo MCP (inclusive dentro de JSON) e cada arquivo encontrado pela
+ingestão em lote passam por `path_policy.py`: fora das raízes autorizadas
+(`AUDITOR_PROCESSUAL_ROOTS`), em pasta de credenciais (`.ssh`, `.gnupg`, `.aws`, `.kube`,
+`.docker` e outras) ou numa pasta que contém a pasta pessoal, o acesso é recusado antes de
+qualquer leitura; links simbólicos são resolvidos antes da comparação. O cofre de
+pseudonimização fica em `AUDITOR_PROCESSUAL_VAULT_DIR` (padrão: pasta pessoal, fora do
+caso), criado com permissão 0600; o MCP devolve apenas `vault_ref`. A exportação sanitizada
+usa lista positiva de arquivos e é recusada com qualquer resíduo detectado; nomes não
+informados e dados descritos em texto livre continuam dependendo de revisão humana, e os
+controles técnicos não certificam conformidade com a LGPD.
