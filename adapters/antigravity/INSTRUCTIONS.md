@@ -1,8 +1,8 @@
 # AuditorProcessual — Google Antigravity
 
 Ative `skills/legal-process-parser/SKILL.md` quando o pedido envolver autos,
-provas, prazos, cálculos, análise jurídica ou minuta. Leia `AI_ENTRYPOINT.md` e
-selecione exclusivamente a tarefa e os gatilhos pertinentes em
+provas, prazos, cálculos, análise jurídica ou minuta. Leia a entrada universal
+do repositório (no pacote, este arquivo) e selecione exclusivamente a tarefa e os gatilhos pertinentes em
 `routing/task-router.json`; não carregar outros adaptadores, testes ou pacotes.
 
 Com execução local ou servidor MCP ativo (`.mcp.json` → `auditor-processual`),

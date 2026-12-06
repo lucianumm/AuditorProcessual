@@ -211,14 +211,15 @@ def _xml(archive: zipfile.ZipFile, name: str) -> ET.Element:
     return _xml_bytes(archive.read(name))
 
 
-def _check_archive(archive: zipfile.ZipFile, *, check_macros: bool = True, total_limit: bool = True) -> list[str]:
+def _check_archive(archive: zipfile.ZipFile, *, check_macros: bool = True, total_limit: bool = True,
+                   allow_duplicates: bool = False) -> list[str]:
     entries = archive.infolist()
     if len(entries) > MAX_ENTRIES or (total_limit and sum(i.file_size for i in entries) > MAX_EXPANDED_BYTES):
         raise ValueError("Contêiner excede limite seguro de expansão; dividir/converter sem truncar")
     if any(i.flag_bits & 1 for i in entries):
         raise ValueError("Contêiner criptografado: obtenha uma cópia acessível autorizada")
     names = [i.filename for i in entries]
-    if len(set(names)) != len(names):
+    if len(set(names)) != len(names) and not allow_duplicates:
         raise ValueError("Contêiner com nomes duplicados: não escolher silenciosamente uma versão")
     for info in entries:
         entry_name = info.filename
@@ -824,7 +825,9 @@ def extract_bundle(path: Path) -> tuple[list[str], list[str]]:
     warnings: list[str] = ["Pacote .zip inspecionado com extração restrita a formatos seguros e verificação de limites."]
     segments: list[str] = []
     with zipfile.ZipFile(path) as archive:
-        _check_archive(archive, check_macros=False, total_limit=False)
+        # Repeated names are listed one by one with their own hash; ingest_batch.py extracts
+        # each to an exclusive destination, so no version is chosen silently.
+        _check_archive(archive, check_macros=False, total_limit=False, allow_duplicates=True)
         file_infos = [info for info in archive.infolist() if not info.is_dir()]
         summary_lines = [
             f"[Pacote ZIP: {path.name} | Entradas: {len(file_infos)}]",
@@ -840,7 +843,7 @@ def extract_bundle(path: Path) -> tuple[list[str], list[str]]:
                     continue
                 inline = suffix in SAFE_ZIP_INNER_FORMATS and info.file_size <= INLINE_ZIP_ENTRY_BYTES
                 if inline:
-                    data = archive.read(info.filename)
+                    data = archive.read(info)  # by entry, not by name: repeated names stay distinct
                     entry_sha = _sha256_bytes(data)
                     entry_size = len(data)
                 else:

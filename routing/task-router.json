@@ -249,9 +249,16 @@
       "trigger": "measure",
       "references": [
         "skills/legal-process-parser/references/procedural_fit_and_piece_rules.md",
+        "skills/legal-process-parser/references/procedural_catalog_index.md"
+      ],
+      "when": "Escolher ou avaliar uma medida; obrigatório na criação de peça. Carrega o índice leve; a entrada completa da peça escolhida vem do gatilho procedural_catalog_entry ou de procedural_catalog.py."
+    },
+    {
+      "trigger": "procedural_catalog_entry",
+      "references": [
         "skills/legal-process-parser/references/procedural_catalog.json"
       ],
-      "when": "Escolher ou avaliar uma medida; obrigatório na criação de peça."
+      "when": "Conferir a entrada completa (checks, alternativas, fundamentos) da peça já escolhida no índice; abrir só essa entrada. Com código, procedural_catalog.py --domain/--phase ou MCP list_procedural_pieces. Não carregar o catálogo inteiro por padrão."
     },
     {
       "trigger": "integration",
@@ -423,7 +430,8 @@
   "context_budget": {
     "mandatory_reference_max_chars": 16000,
     "batch_default_max_chars": 12000,
-    "meaning": "Contagem de caracteres, não previsão de tokens nem teto da análise. Recursos condicionais só quando pertinentes."
+    "meaning": "Contagem de caracteres, não previsão de tokens nem teto da análise. Recursos condicionais só quando pertinentes. resolved_max_chars limita as referências após o resolvedor somar gatilhos automáticos e condicionais padrão da tarefa.",
+    "resolved_max_chars": 52000
   },
   "platforms": {
     "manus": "SKILL.md",

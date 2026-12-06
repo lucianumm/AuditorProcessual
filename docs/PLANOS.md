@@ -1,0 +1,17 @@
+# Planos do projeto — estado atual
+
+Resumo para ler primeiro. Cada plano guarda o diagnóstico da época; a situação de cada
+item está na seção "Situação da implementação" do próprio plano.
+
+| Data | Plano | Tema | Situação |
+|---|---|---|---|
+| 26–27/11/2026 | [PLANO_MELHORIA.md](PLANO_MELHORIA.md) | Reanálise integral a cada pedido (CRIP), precisão da peça, pesquisa, avaliação | Entregue na v1.1.0; adiamentos registrados no [ROADMAP](../ROADMAP.md) |
+| 30/11/2026 | [PLANO_COBERTURA_PROBATORIA.md](PLANO_COBERTURA_PROBATORIA.md) | Áudio, vídeo e inspeção visual: processar não é examinar; omissão não é estado de entrega | Implementado (v1.2 em desenvolvimento) |
+| 04/12/2026 | [PLANO_MUITOS_DOCUMENTOS.md](PLANO_MUITOS_DOCUMENTOS.md) | Envio volumoso: nada some, relatórios do caso inteiro, escala linear, lote | Implementado (v1.2 em desenvolvimento) |
+| 06/12/2026 | [PLANO_REVISAO_2026-12-06.md](PLANO_REVISAO_2026-12-06.md) | Revisão técnica externa AP-01 a AP-13: contraprova, identidade de ZIP, raízes do MCP, cofre, pacotes, contexto, fila do catálogo, operação | P0 e P1 técnicos implementados; AP-08 e AP-11 pendentes; AP-12 e AP-13 parciais |
+
+## Entregue e em aberto
+
+- **Entregue (v1.1.0):** CRIP P0–P7, coerência entre capítulos, prosa conferida, consolidação estruturada, validade do catálogo, MCP.
+- **Em desenvolvimento (v1.2, não publicada):** gate de cobertura probatória, mídia, envio volumoso, correções da revisão de 06/12/2026, comando `auditor-processual`.
+- **Em aberto:** piloto com casos reais e revisores (AP-08); namespace do pacote Python (AP-11); envelope completo dos JSON e divisão do `helpers.py` (AP-12); Actions fixadas por SHA (AP-13); comparação com PJe-Calc real.

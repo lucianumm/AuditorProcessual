@@ -74,12 +74,48 @@ def validate_catalog_selection(review: dict) -> list[str]:
     return errors
 
 
+INDEX = CATALOG.with_name("procedural_catalog_index.md")
+FAMILY_TITLES = {"inicial": "Iniciais e requerimentos", "contestacao": "Defesas", "replica": "Réplica",
+                 "manifestacao": "Manifestações e incidentes", "recurso": "Recursos", "cumprimento": "Cumprimento e execução",
+                 "pericia": "Perícia"}
+
+
+def build_index() -> str:
+    """Light index loaded by the router; the full entry is opened only for the chosen piece."""
+    entries = json.loads(CATALOG.read_text(encoding="utf-8"))["entries"]
+    lines = ["# Índice do catálogo de peças", "",
+             f"{len(entries)} peças candidatas. Escolha pelo ramo e pela fase; abra só a entrada escolhida em "
+             "`procedural_catalog.json` (checks, alternativas e fundamentos). Com código: "
+             "`procedural_catalog.py --domain RAMO --phase FASE` ou MCP `list_procedural_pieces`. "
+             "Candidato não confirma cabimento.", "",
+             "Formato: id: fases; ramos (* = todos, salvo exclusões; N ramos = lista na entrada).", ""]
+    families: dict[str, list[dict]] = {}
+    for entry in entries:
+        families.setdefault(entry["family"], []).append(entry)
+    for family in sorted(families, key=lambda f: (list(FAMILY_TITLES).index(f) if f in FAMILY_TITLES else 99, f)):
+        lines += [f"## {FAMILY_TITLES.get(family, family)}", ""]
+        for entry in sorted(families[family], key=lambda e: e["id"]):
+            domains = entry["domains"]
+            shown = ", ".join(domains) if len(domains) <= 2 else f"{len(domains)} ramos"
+            excluded = f" (exceto {', '.join(entry['excluded_domains'])})" if entry.get("excluded_domains") else ""
+            lines.append(f"- {entry['id']}: {', '.join(entry['phases'])}; {shown}{excluded}")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Localiza candidatos por área/fase; não decide cabimento jurídico")
-    parser.add_argument("--domain", required=True)
-    parser.add_argument("--phase", required=True)
+    parser.add_argument("--domain")
+    parser.add_argument("--phase")
     parser.add_argument("--family")
+    parser.add_argument("--write-index", action="store_true", help="Regenera references/procedural_catalog_index.md")
     args = parser.parse_args()
+    if args.write_index:
+        INDEX.write_text(build_index(), encoding="utf-8")
+        print(json.dumps({"index": INDEX.name, "characters": len(INDEX.read_text(encoding="utf-8"))}, ensure_ascii=False))
+        return 0
+    if not (args.domain and args.phase):
+        parser.error("--domain e --phase são obrigatórios (ou --write-index)")
     print(json.dumps(candidates(args.domain, args.phase, args.family), ensure_ascii=False, indent=2))
     return 0
 

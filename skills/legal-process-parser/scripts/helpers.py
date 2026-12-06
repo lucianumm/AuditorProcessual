@@ -1991,11 +1991,20 @@ def write_process_bundle(output: Path, destination: Path | None = None) -> Path:
         for path in sorted(output.rglob("*")):
             relative = path.relative_to(output)
             # Never nest a bundle, but keep the user's own ZIP uploads (original/*.zip).
+            name = path.name.lower()
+            vault_like = (name == "privacy_vault.json" or name.endswith(".vault.json")
+                          or re.fullmatch(r"vault-[0-9a-f]{16}\.json", name) is not None)
             if (not path.is_file() or path.is_symlink() or path.resolve() == destination.resolve()
-                    or path.name == "processo_completo.zip" or any(part in {".cache", ".staging"} for part in relative.parts)):
-                continue
+                    or path.name == "processo_completo.zip" or vault_like
+                    or any(part in {".cache", ".staging"} for part in relative.parts)):
+                continue  # a pseudonymization vault never enters any bundle
             archive.write(path, relative.as_posix(),
                           compress_type=zipfile.ZIP_STORED if path.suffix.lower() in stored else zipfile.ZIP_DEFLATED)
+        archive.writestr("LEIA-ME_BACKUP.txt",
+                         "BACKUP COMPLETO DO CASO: contém os originais e dados pessoais, para preservação.\n"
+                         "Não compartilhar. Para compartilhar, gerar a exportação sanitizada:\n"
+                         "python scripts/privacy_redactor.py export ARQUIVOS_PSEUDONIMIZADOS --output exportacao.zip\n"
+                         "O cofre de pseudonimização nunca entra neste pacote.\n")
     return destination
 
 

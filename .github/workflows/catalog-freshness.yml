@@ -1,10 +1,11 @@
 name: catalog-freshness
 
-# Monthly report of expired or never-verified catalogue authorities.
-# Portals that block robots (TST, STF, TSE) stay in the manual browser checklist.
+# Weekly queue of expired, expiring and never-verified catalogue authorities, by route
+# (automatic capture, browser check, legal review), owner, deadline and next attempt.
+# Some entries are valid for only 15 days, so a monthly report surfaced them too late.
 on:
   schedule:
-    - cron: "17 9 3 * *"
+    - cron: "17 9 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -31,6 +32,10 @@ jobs:
           print("\n### Conferência manual pelo navegador (portais que bloqueiam robôs)")
           print(", ".join(browser[:80]) or "nenhuma")
           PY
+      - name: Operational queue (route, owner, deadline, next attempt)
+        run: |
+          python skills/legal-process-parser/scripts/catalog_status.py --queue > queue.json
+          python skills/legal-process-parser/scripts/catalog_status.py --queue --markdown >> "$GITHUB_STEP_SUMMARY"
       - name: Recheck pending legislation in the official text (normas.leg.br)
         continue-on-error: true
         run: |
@@ -41,4 +46,5 @@ jobs:
           name: catalog-freshness
           path: |
             freshness.json
+            queue.json
             recheck.json

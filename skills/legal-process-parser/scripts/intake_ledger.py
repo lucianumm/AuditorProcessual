@@ -109,11 +109,22 @@ def preserve_refused(output: Path, source: Path, digest: str) -> Path:
 
 
 def refused_items(ledger: dict[str, Any], accepted: set[str]) -> list[dict[str, Any]]:
-    """Latest refusal per SHA-256 whose bytes never entered the corpus."""
+    """Latest refusal per item whose bytes never entered the corpus.
+
+    A refusal is superseded when the same bytes, or the same label in a later run (an
+    entry retried after a size or time limit), were accepted afterwards.
+    """
     latest: dict[str, dict[str, Any]] = {}
-    for entry in ledger.get("entries", []):
-        if entry.get("status") == "recusado" and entry.get("sha256") not in accepted:
-            latest[entry["sha256"]] = entry
+    accepted_labels: dict[str, int] = {}
+    for position, entry in enumerate(ledger.get("entries", [])):
+        if entry.get("status") in {"aceito", "duplicado"}:
+            accepted_labels[entry["label"]] = position
+    for position, entry in enumerate(ledger.get("entries", [])):
+        if entry.get("status") != "recusado" or entry.get("sha256") in accepted:
+            continue
+        if accepted_labels.get(entry["label"], -1) > position:
+            continue
+        latest[entry["sha256"]] = entry
     return list(latest.values())
 
 

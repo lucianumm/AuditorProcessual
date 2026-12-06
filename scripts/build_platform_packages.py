@@ -65,7 +65,10 @@ def write_zip(destination: Path, files: list[tuple[Path, str]]) -> None:
                 router["platforms"] = {}
                 add_bytes(archive,json.dumps(router, ensure_ascii=False, indent=2).replace("skills/legal-process-parser/", "").encode("utf-8"),target)
                 continue
-            if target in {"INSTRUCTIONS.md", "CLAUDE_INSTRUCTIONS.md", "SYSTEM_INSTRUCTIONS.md"}:
+            # Packages with the core at the root: every entry document and the MCP manifest must
+            # point to paths that exist after extraction, not to the repository layout.
+            root_entry = normalized_core and "/" not in target and (target.endswith(".md") or target in {".mcp.json", "llms.txt"})
+            if target in {"INSTRUCTIONS.md", "CLAUDE_INSTRUCTIONS.md", "SYSTEM_INSTRUCTIONS.md"} or root_entry:
                 content = source.read_text(encoding="utf-8").replace("skills/legal-process-parser/", "")
                 add_bytes(archive,content.encode("utf-8"),target)
                 continue
@@ -175,9 +178,32 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=REPO_ROOT.parent.parent / "outputs")
     args = parser.parse_args()
     created = build_packages(args.output.resolve())
+    write_artifact_manifest(args.output.resolve(), created)
     for path in created:
         print(path)
     return 0
+
+
+def write_artifact_manifest(output: Path, created: list[Path]) -> Path:
+    """Version, commit, build constraints and SHA-256 of every artifact, for a reviewable release."""
+    import hashlib
+    import json
+    import re
+    import subprocess
+    version = re.search(r'^version = "([^"]+)"', (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        commit = None
+    constraints = REPO_ROOT / "requirements-ci.txt"
+    manifest = {"schema_version": "1.0", "version": version, "commit": commit,
+                "validation_constraints": [line for line in constraints.read_text(encoding="utf-8").splitlines()
+                                           if line and not line.startswith("#")] if constraints.is_file() else [],
+                "artifacts": [{"name": path.name, "bytes": path.stat().st_size,
+                               "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for path in created]}
+    destination = output / "artifact_manifest.json"
+    destination.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return destination
 
 
 if __name__ == "__main__":

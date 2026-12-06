@@ -310,6 +310,11 @@ class MCPServerAndAdapterTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        # Pseudonymization vaults go to a private store; keep the test's out of the home folder.
+        from unittest import mock
+        patcher = mock.patch.dict("os.environ", {"AUDITOR_PROCESSUAL_VAULT_DIR": str(self.root / "cofres")})
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.mcp = MCPServer()
 
     def test_initialize_notifications_ping_and_tools_list(self) -> None:

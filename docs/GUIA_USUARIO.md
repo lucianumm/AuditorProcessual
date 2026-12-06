@@ -107,7 +107,19 @@ inexistentes geram alerta, não bloqueio.
   abriu. Os dois últimos ficam pendentes, nunca contam como lidos.
 - Com execução local, `ingest_batch.py` faz tudo isso e gera `recebimento.md`.
 
-## 7. Áudios, vídeos e imagens
+## 7. Compartilhar sem dados pessoais
+
+`processo_completo.zip` é o backup do caso, com originais: não envie a terceiros. Para
+compartilhar, pseudonimize (`privacy_redactor.py redact arquivo.txt --output mascarado.txt
+--name "NOME DA PARTE"`) e gere a exportação sanitizada (`privacy_redactor.py export
+mascarado.txt --output exportacao.zip`). Se sobrar CPF, CNPJ, e-mail ou telefone não
+mascarado, a exportação é recusada e lista o que revisar. O cofre que permite desfazer a
+máscara fica só no seu computador, fora da pasta do caso.
+
+Para conhecer o fluxo sem dados reais: `auditor.py demo PASTA_VAZIA` cria e processa um
+caso sintético e indica o que observar em cada relatório.
+
+## 8. Áudios, vídeos e imagens
 
 Envie as gravações como arquivos próprios (WhatsApp `.opus`/`.ogg`, gravações
 `.m4a`/`.amr`, vídeos `.mp4`/`.mov`/`.3gp`) ou dentro de um ZIP. A IA não pode
@@ -120,7 +132,7 @@ ameaça, confissão, dinâmica do acidente) precisam ser ouvidos antes de susten
 uma conclusão. Nenhum áudio é enviado a serviço de terceiros sem a sua autorização
 expressa.
 
-## 8. Limites (FAQ)
+## 9. Limites (FAQ)
 
 - **Protocola a peça?** Não.
 - **Garante que a tese vence?** Não. Os controles conferem dados, fontes e
