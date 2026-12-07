@@ -258,8 +258,12 @@ def _tool_evidence_coverage(args: dict[str, Any]) -> dict[str, Any]:
     elif action == "resolve":
         recorded = mod.resolve_item(output, item_id=str(args.get("item_id") or ""), by=str(args.get("by") or ""),
                                     reason=str(args.get("reason") or ""))
+    elif action == "check_report":
+        checker = _load_script_module("report_check")
+        report = _safe_path(args.get("report_path"), must_exist=True)
+        return checker.check_file(report, output)
     elif action != "matrix":
-        raise ValueError("action deve ser matrix, attempt, missing ou resolve")
+        raise ValueError("action deve ser matrix, attempt, missing, resolve ou check_report")
     matrix = mod.write_matrix(output)
     return {"recorded": recorded, "status": matrix["status"], "status_label": matrix["status_label"],
             "reconference_line": matrix["reconference_line"], "items": matrix["items"],
@@ -665,10 +669,11 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "evidence_coverage",
-        "description": "Gate de cobertura probatória estrita: matriz por item (examinado, com limitação, impossibilidade, não recebido, omissão), registro de tentativa observada da escada (capacidade da sessão, ferramenta local, pedido ao usuário, via externa autorizada) e de prova citada não recebida. Omissão bloqueia a entrega.",
+        "description": "Gate de cobertura probatória estrita: matriz por item (examinado, com limitação, impossibilidade, não recebido, omissão), registro de tentativa observada da escada (capacidade da sessão, ferramenta local, pedido ao usuário, via externa autorizada) e de prova citada não recebida; check_report confere a linha \"Cobertura:\" do relatório entregue contra a matriz. Omissão bloqueia a entrega.",
         "inputSchema": {"type": "object", "properties": {
             "output_dir": {"type": "string", "description": "Diretório do caso"},
-            "action": {"type": "string", "enum": ["matrix", "attempt", "missing", "resolve"], "default": "matrix"},
+            "action": {"type": "string", "enum": ["matrix", "attempt", "missing", "resolve", "check_report"], "default": "matrix"},
+            "report_path": {"type": "string", "description": "check_report: relatório entregue (.md/.txt)"},
             "by": {"type": "string", "description": "resolve: SHA-256 do documento ingerido que examinou o item"},
             "reason": {"type": "string"},
             "item_id": {"type": "string", "description": "SHA-256 do arquivo/entrada ou ID missing-…"},

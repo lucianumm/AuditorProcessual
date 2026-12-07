@@ -293,3 +293,24 @@ Tudo local: nenhum áudio ou imagem sai da máquina sem autorização registrada
    (Recomendação: sim, seguindo o padrão atual do repositório.)
 4. **Ordem de execução:** Fase 1 já (resolve o chat sem código); Fases 2 e 4 juntas
    na v1.2; Fase 3 depois de calibrar com material real.
+
+## 9. Primeiro teste real (06/12/2026)
+
+Auditoria de processo de Juizado Especial Cível (PDF de 152 páginas) feita no ChatGPT, sem
+execução local. Conteúdo sólido: contas, datas e dispositivos legais conferidos; espera
+documentada separada da janela de check-in; precedentes adversos expostos; nenhuma
+probabilidade numérica. Duas falhas de gate:
+
+- **Revisão visual seletiva declarada como PARCIAL.** A sessão tinha visão e viu só as
+  páginas "decisivas". Pelas regras 3, 5 e 9, as demais eram omissão. O achado mais
+  valioso do relatório (AR rotulado "citação efetivada" cuja imagem mostra devolução) só
+  apareceu porque aquela página foi vista.
+- **Linha `Cobertura:` ausente do corpo**, com remissão ao anexo.
+
+Correções: as regras e todos os adaptadores tratam revisão seletiva por escolha como
+omissão, exigem lotes com faixas vistas registradas, distinguem limite da sessão
+(andamento, continuar) de decisão do usuário de parar (pendência por impossibilidade) e
+exigem a linha preenchida no corpo. `scripts/report_check.py` (também
+`auditor-processual conferir-relatorio` e a ação `check_report` do MCP) confere o texto
+entregue; os erros plantados E30–E33 reproduzem o teste. O conferidor lê a declaração:
+não prova que as páginas foram vistas.

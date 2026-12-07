@@ -5,6 +5,7 @@
     python scripts/auditor.py progresso CASO
     python scripts/auditor.py pendencias CASO
     python scripts/auditor.py reconferencia CASO
+    python scripts/auditor.py conferir-relatorio RELATORIO.md [--caso CASO]
     python scripts/auditor.py exportar CASO --backup
     python scripts/auditor.py exportar CASO --sanitizada ARQUIVO... --destino exportacao.zip
     python scripts/auditor.py demo PASTA_VAZIA
@@ -22,7 +23,8 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from . import capabilities, case_packet, evidence_coverage, ingest_batch, intake_ledger, path_policy, privacy_redactor
+    from . import (capabilities, case_packet, evidence_coverage, ingest_batch, intake_ledger, path_policy, privacy_redactor,
+                   report_check)
     from .helpers import write_process_bundle
 except ImportError:
     import capabilities  # type: ignore
@@ -32,6 +34,7 @@ except ImportError:
     import intake_ledger  # type: ignore
     import path_policy  # type: ignore
     import privacy_redactor  # type: ignore
+    import report_check  # type: ignore
     from helpers import write_process_bundle  # type: ignore
 
 
@@ -110,6 +113,9 @@ def main(argv: list[str] | None = None) -> int:
     for name, help_text in (("progresso", "Páginas e camadas ainda sem leitura"), ("pendencias", "Itens pendentes e recebimento"),
                             ("reconferencia", "Último bloco de reconferência e linha de cobertura")):
         sub.add_parser(name, help=help_text).add_argument("caso", type=Path)
+    chk = sub.add_parser("conferir-relatorio", help="Linha de cobertura, estado e revisão seletiva no relatório entregue")
+    chk.add_argument("relatorio", type=Path)
+    chk.add_argument("--caso", type=Path, help="Caso cuja matriz deve coincidir com a linha do relatório")
     exp = sub.add_parser("exportar", help="Backup completo ou exportação sanitizada")
     exp.add_argument("caso", type=Path)
     group = exp.add_mutually_exclusive_group(required=True)
@@ -132,6 +138,10 @@ def main(argv: list[str] | None = None) -> int:
             result = pendencias(args.caso)
         elif args.comando == "reconferencia":
             result = reconferencia(args.caso)
+        elif args.comando == "conferir-relatorio":
+            result = report_check.check_file(args.relatorio, args.caso)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result["status"] == "ok" else 3
         elif args.comando == "exportar":
             if args.backup:
                 result = {"backup": str(write_process_bundle(args.caso, args.destino)),

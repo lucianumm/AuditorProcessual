@@ -18,7 +18,10 @@ examinar; omissão não é estado de entrega.
    - Documento e imagem: leitura textual e inspeção visual de cada página, em
      lotes, mesmo com texto nativo; carimbos, assinaturas, manuscritos, datas e
      valores críticos conferidos na imagem. `technical_artifact` dispensa
-     descrição própria.
+     descrição própria. Registre as faixas vistas por documento ("Visual: pp.
+     1–20, 21–40 …") e o que cada lote mostrou de relevante; a faixa não vista
+     fica pendente. Divergência entre o texto extraído e a imagem (rótulo de
+     movimento, AR, carimbo, data de protocolo) só aparece na imagem.
    - Áudio: transcrição integral com marcação de tempo; falantes como
      "Falante 1/2" (nome só se dito na gravação ou informado pelo usuário, nunca
      inferido pela voz); `[inaudível mm:ss–mm:ss]`; duração coberta sem lacunas.
@@ -42,6 +45,16 @@ examinar; omissão não é estado de entrega.
    ilegível), `pendente_impossibilidade` (com as tentativas (a) e (b) e o motivo)
    ou `nao_recebido`. "Não executado" sem tentativa registrada é omissão:
    execute antes de entregar.
+   - **Revisão seletiva por escolha é omissão.** Ver só as páginas "decisivas",
+     "centrais" ou uma amostra, tendo visão disponível, deixa as demais em
+     omissão, não em impossibilidade; relevância se decide depois de ver
+     (regra 1). Não chame isso de PARCIAL.
+   - **Limite da sessão não é impossibilidade enquanto houver como continuar.**
+     Se o contexto ou o tempo acabar, entregue o andamento (faixas vistas e
+     faltantes) como progresso, não como auditoria, e continue no turno seguinte
+     ou em nova conversa. Se o usuário decidir parar, registre essa decisão como
+     tentativa (c); as faixas restantes ficam `pendente_impossibilidade`
+     ("interrompido por decisão do usuário") e o estado passa a PARCIAL.
 
 6. **Transcrição automática e OCR são apoio, não prova conferida.** Marque
    "transcrição automática — não conferida". Trecho decisivo (ordem, confissão,
@@ -68,6 +81,11 @@ examinar; omissão não é estado de entrega.
 
 10. **Linha obrigatória no bloco "Reconferência deste pedido":**
     `Cobertura: N itens · X examinados · Y com limitação · Z pendentes (impossibilidade) · W não recebidos · 0 omissões · Estado: …`
+    No corpo do relatório entregue, com os números preenchidos: remeter à matriz
+    em anexo não basta. N é a soma dos demais; PARCIAL exige Z ou W maior que
+    zero; COMPLETA exige Z e W iguais a zero. Conferência do texto entregue,
+    inclusive o produzido em chat sem código: `scripts/report_check.py
+    RELATORIO.md [--case-dir CASO]` ou `auditor-processual conferir-relatorio`.
 
 ## Execução local (quando houver código)
 

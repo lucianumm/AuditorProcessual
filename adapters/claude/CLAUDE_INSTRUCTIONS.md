@@ -49,6 +49,11 @@ com instante. Diante de falha, escada finita: capacidade da sessão, ferramenta
 local, pedido ao usuário; serviço externo só com autorização expressa (dados
 sensíveis). Omissão não é estado de entrega: entregar a matriz de cobertura e a
 linha "Cobertura:" no bloco de reconferência; "integral" só no estado COMPLETA.
+Revisão visual seletiva ou por amostragem, com visão disponível, é omissão, não
+PARCIAL: ver todas as páginas em lotes, registrando as faixas vistas. PARCIAL só
+com item pendente por impossibilidade (tentativas registradas) ou não recebido.
+Limite da sessão: entregar o andamento e continuar, não chamar de auditoria. A
+linha "Cobertura:" vai preenchida no corpo do relatório, não só no anexo.
 No Claude Code com execução local, usar `scripts/media_tools.py` (ffmpeg e
 transcrição offline já instalada) e `scripts/evidence_coverage.py`; o MCP expõe
 `media_tools` e `evidence_coverage`.
