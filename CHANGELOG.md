@@ -26,6 +26,10 @@
   - **Contexto (AP-06):** índice leve do catálogo de peças; entrada completa só sob demanda; orçamento após o resolvedor. Petição: 129.279 → 51.617 caracteres (−60,1%).
   - **Qualidade e operação (AP-07, AP-09, AP-10, AP-13):** piso de cobertura de ramos por módulo sensível, medido no ambiente do CI (caminhos de LibreOffice e RAR/7z testados com ferramentas simuladas); fila semanal do catálogo por rota, responsável, prazo e tentativa; comando `auditor-processual` (diagnóstico, receber, progresso, pendências, reconferência, exportar, demo); limite de bytes no MCP por linha; permissões mínimas, versões fixas de validação e `artifact_manifest.json`.
   - **Não executado:** piloto com casos reais (AP-08) e namespace do pacote (AP-11). 620 testes.
+- **Teste real de 06/12/2026 (auditoria de JEC, 152 páginas, ChatGPT sem código).** Conteúdo sólido, mas a entrega declarou PARCIAL com "revisão visual seletiva" por escolha e remeteu a linha `Cobertura:` ao anexo. O achado mais útil do relatório (AR rotulado "citação efetivada" com imagem de devolução) só apareceu nas páginas vistas.
+  - **Regras e adaptadores:** revisão visual seletiva ou por amostragem, com visão disponível, é omissão, não PARCIAL; lotes com faixas vistas registradas; limite da sessão é andamento, não auditoria, e só a decisão do usuário de parar vira pendência por impossibilidade; linha `Cobertura:` preenchida no corpo do relatório.
+  - **`report_check.py`** (`auditor-processual conferir-relatorio`, MCP `evidence_coverage` com `check_report`): linha presente e fora de comentário, soma das contagens, omissões, coerência de PARCIAL e COMPLETA, revisão seletiva declarada, "integral" fora de COMPLETA e, com o caso, igualdade com a matriz. Confere a declaração, não o exame.
+  - **Erros plantados E30–E33** (os dois defeitos do teste real, soma que não fecha e omissão declarada): 33 de 33 detectados. 630 testes.
 
 ## 1.1.0 — 2026-11-27
 

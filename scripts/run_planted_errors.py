@@ -22,6 +22,7 @@ from scripts.intake_ledger import unaccounted  # noqa: E402
 from scripts.global_consistency import check_consistency  # noqa: E402
 from scripts.injection import detect_injection  # noqa: E402
 from scripts.prose_review import prose_errors  # noqa: E402
+from scripts.report_check import check_report  # noqa: E402
 
 ATOMS = {"actor": "Reclamada", "action": "pagar", "object": "horas extras", "polarity": "negated", "scope": "contrato",
          "period_start": "2026-06-01", "period_end": "2026-08-31", "date": "2026-06-01"}
@@ -67,6 +68,8 @@ def detected(case: dict) -> bool:
     if control == "evidence_coverage":
         memory = {"corpus_revision": "planted", "documents": case["documents"], "document_relations": []}
         return build_matrix(memory, {"attempts": case.get("attempts", []), "missing": []})["status"] == case["expect"]
+    if control == "delivered_report":
+        return any(case["expect"] in error for error in check_report(case["text"])["errors"])
     raise ValueError("controle desconhecido: " + control)
 
 

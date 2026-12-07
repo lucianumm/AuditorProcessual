@@ -6,7 +6,7 @@ item está na seção "Situação da implementação" do próprio plano.
 | Data | Plano | Tema | Situação |
 |---|---|---|---|
 | 26–27/11/2026 | [PLANO_MELHORIA.md](PLANO_MELHORIA.md) | Reanálise integral a cada pedido (CRIP), precisão da peça, pesquisa, avaliação | Entregue na v1.1.0; adiamentos registrados no [ROADMAP](../ROADMAP.md) |
-| 30/11/2026 | [PLANO_COBERTURA_PROBATORIA.md](PLANO_COBERTURA_PROBATORIA.md) | Áudio, vídeo e inspeção visual: processar não é examinar; omissão não é estado de entrega | Implementado (v1.2 em desenvolvimento) |
+| 30/11/2026 | [PLANO_COBERTURA_PROBATORIA.md](PLANO_COBERTURA_PROBATORIA.md) | Áudio, vídeo e inspeção visual: processar não é examinar; omissão não é estado de entrega | Implementado (v1.2 em desenvolvimento); seção 9 registra o primeiro teste real e a correção da revisão seletiva |
 | 04/12/2026 | [PLANO_MUITOS_DOCUMENTOS.md](PLANO_MUITOS_DOCUMENTOS.md) | Envio volumoso: nada some, relatórios do caso inteiro, escala linear, lote | Implementado (v1.2 em desenvolvimento) |
 | 06/12/2026 | [PLANO_REVISAO_2026-12-06.md](PLANO_REVISAO_2026-12-06.md) | Revisão técnica externa AP-01 a AP-13: contraprova, identidade de ZIP, raízes do MCP, cofre, pacotes, contexto, fila do catálogo, operação | P0 e P1 técnicos implementados; AP-08 e AP-11 pendentes; AP-12 e AP-13 parciais |
 

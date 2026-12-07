@@ -56,7 +56,10 @@ transcrição integral com tempo e falantes neutros; vídeo, também quadros com
 instante; página, leitura textual e visual. Falha percorre a escada finita
 (capacidade da sessão, ferramenta local, pedido ao usuário; via externa só com
 autorização expressa). Omissão não é estado de entrega: matriz de cobertura e
-linha "Cobertura:" no bloco de reconferência; "integral" só em COMPLETA.
+linha "Cobertura:" preenchida no corpo do relatório; "integral" só em COMPLETA.
+Revisão visual seletiva por escolha é omissão, não PARCIAL: todas as páginas, em
+lotes, com as faixas vistas registradas; limite da sessão, entregar andamento e
+continuar. Conferência do texto entregue: `scripts/report_check.py`.
 Com código: `scripts/media_tools.py`, `ingest_document.py --media-transcripts`
 e `scripts/evidence_coverage.py`.
 

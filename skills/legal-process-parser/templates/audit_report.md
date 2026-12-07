@@ -26,4 +26,5 @@ tentativas e falhas, estado, questões afetadas e impacto. Omissão não é esta
 {{coverage_block}}
 
 {{reconference_coverage_line}}
-<!-- Cobertura: N itens · X examinados · Y com limitação · Z pendentes (impossibilidade) · W não recebidos · 0 omissões · Estado: … -->
+<!-- Obrigatória aqui, preenchida (não basta remeter ao anexo): Cobertura: N itens · X examinados · Y com limitação · Z pendentes (impossibilidade) · W não recebidos · 0 omissões · Estado: …
+Revisão visual seletiva por escolha é omissão, não PARCIAL. Conferir com scripts/report_check.py. -->

@@ -98,8 +98,9 @@ diagnóstico em [`docs/PLANO_MUITOS_DOCUMENTOS.md`](docs/PLANO_MUITOS_DOCUMENTOS
 
 `python skills/legal-process-parser/scripts/auditor.py demo PASTA_VAZIA` (ou o comando
 instalado `auditor-processual`) cria e processa um caso sintético completo; `diagnostico`,
-`receber`, `progresso`, `pendencias`, `reconferencia` e `exportar` reúnem a operação do dia
-a dia. O servidor MCP só lê e grava dentro das raízes autorizadas da sessão
+`receber`, `progresso`, `pendencias`, `reconferencia`, `conferir-relatorio` e `exportar`
+reúnem a operação do dia a dia; `conferir-relatorio` confere a linha `Cobertura:` de um
+relatório entregue, inclusive produzido em chat. O servidor MCP só lê e grava dentro das raízes autorizadas da sessão
 (`AUDITOR_PROCESSUAL_ROOTS`, caminhos separados por `:` no Linux/macOS e `;` no Windows;
 sem ela, a pasta de trabalho e a temporária) e recusa pastas de credenciais e pastas
 ancestrais da pasta pessoal. A pseudonimização guarda o cofre num armazenamento privado

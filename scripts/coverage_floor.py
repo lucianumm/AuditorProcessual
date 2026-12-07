@@ -24,7 +24,7 @@ FLOORS = {
     "scripts/case_packet.py": 75, "scripts/media_evidence.py": 75, "scripts/resumable_pdf.py": 80,
     # access, privacy and delivery decisions
     "scripts/path_policy.py": 88, "scripts/privacy_redactor.py": 78, "scripts/request_cycle.py": 75,
-    "scripts/legal_review.py": 65, "scripts/mcp_server.py": 60,
+    "scripts/legal_review.py": 65, "scripts/mcp_server.py": 60, "scripts/report_check.py": 88,
 }
 
 

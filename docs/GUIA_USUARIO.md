@@ -39,6 +39,15 @@ examinados, com limitação, pendentes por impossibilidade e não recebidos, e q
 omissões houve (deve ser sempre 0). O estado diz se a auditoria é COMPLETA, PARCIAL
 ou BLOQUEADA.
 
+A linha precisa estar no próprio relatório, com os números; "consulte o anexo" não
+basta. Desconfie de "revisão visual seletiva" ou "por amostragem" num relatório
+PARCIAL: se a IA podia ver as páginas e escolheu não ver, é omissão, e a entrega
+deveria ter continuado. PARCIAL só vale quando algum item ficou pendente por
+impossibilidade (com as tentativas registradas) ou não foi recebido. Para conferir um
+relatório recebido, inclusive de chat:
+`auditor-processual conferir-relatorio relatorio.md` (com `--caso PASTA`, compara com
+a matriz do caso). Isso confere a declaração, não prova que as páginas foram vistas.
+
 Toda resposta substantiva termina com um bloco curto:
 
 - **Perímetro:** questões, fatos, capítulos e pedidos que a resposta tocou.
@@ -131,6 +140,13 @@ Transcrição automática aparece como "não conferida": trechos decisivos (orde
 ameaça, confissão, dinâmica do acidente) precisam ser ouvidos antes de sustentar
 uma conclusão. Nenhum áudio é enviado a serviço de terceiros sem a sua autorização
 expressa.
+
+Num PDF longo, a IA deve ver todas as páginas em lotes (por exemplo, de 20 em 20) e
+dizer quais faixas já viu. Se a conversa ficar longa demais, ela entrega o andamento
+("vistas 1–80; faltam 81–152") e continua; não deve chamar isso de auditoria. Só se
+você decidir parar as páginas restantes ficam como pendência, e o estado passa a
+PARCIAL. Foi a revisão visual que encontrou, num teste real, um AR registrado como
+"citação efetivada" cuja imagem mostrava devolução.
 
 ## 9. Limites (FAQ)
 
