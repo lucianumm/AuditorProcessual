@@ -798,6 +798,72 @@ class LimitationCheckerTests(unittest.TestCase):
             self.assertEqual(limitation_main(["--list-profiles"]), 0)
 
 
+class LaborLimitationTests(unittest.TestCase):
+    """CF art. 7º, XXIX: termo no fim do aviso projetado (OJ 83) e interrupção só para pedidos idênticos (Súmula 268)."""
+
+    def test_projected_notice_moves_the_biennial(self):
+        res = check_limitation({"profile": "trabalhista", "termination_date": "2025-11-14", "filing_date": "2027-12-14",
+                                "notice_days": 30, "claims": ["Horas extras"]})
+        self.assertEqual((res["projected_end_date"], res["deadline_date"]), ("2025-12-14", "2027-12-14"))
+        self.assertTrue(res["claims"][0]["biennial_ok"])
+        self.assertEqual(res["claims"][0]["quinquennial_from"], "2022-12-14")
+        late = check_limitation({"profile": "trabalhista", "termination_date": "2025-11-14", "filing_date": "2027-12-15",
+                                 "notice_days": 30, "claims": ["Horas extras"]})
+        self.assertTrue(late["extinguished"])
+
+    def test_proportional_notice_and_worked_notice(self):
+        # 7 anos completos: 30 + 21 = 51 dias (Lei 12.506/2011), contados pela Súmula 380.
+        res = check_limitation({"profile": "trabalhista_art7_xxix", "termination_date": "2025-06-30",
+                                "admission_date": "2018-03-01", "filing_date": "2026-01-10"})
+        self.assertEqual((res["notice_days"], res["projected_end_date"]), (51, "2025-08-20"))
+        worked = check_limitation({"profile": "trabalhista", "termination_date": "2025-06-30", "notice_type": "trabalhado",
+                                   "filing_date": "2026-01-10"})
+        self.assertEqual(worked["deadline_date"], "2027-06-30")
+        default = check_limitation({"profile": "trabalhista", "termination_date": "2025-06-30", "filing_date": "2026-01-10"})
+        self.assertTrue(any("30 dias" in w for w in default["warnings"]))
+        explicit = check_limitation({"profile": "trabalhista", "termination_date": "2025-06-30", "filing_date": "2026-01-10",
+                                     "projected_end_date": "2025-08-05"})
+        self.assertEqual(explicit["notice_days"], 36)
+        with self.assertRaises(ValueError):
+            check_limitation({"profile": "trabalhista", "termination_date": "2025-06-30", "filing_date": "2026-01-10",
+                              "projected_end_date": "2025-06-01"})
+
+    def test_prior_action_interrupts_only_identical_claims(self):
+        res = check_limitation({
+            "profile": "trabalhista", "termination_date": "2023-01-31", "notice_days": 30, "filing_date": "2026-06-01",
+            "claims": ["Horas extras", "Adicional de insalubridade"],
+            "prior_actions": [{"case": "0000001-00.2024.5.00.0000", "filing_date": "2024-05-02", "end_date": "2025-03-10",
+                               "claims": ["adicional de insalubridade", "Dano moral"]}]})
+        extra, unhealthy = res["claims"]
+        self.assertEqual(extra["biennial_deadline"], "2025-03-02")
+        self.assertFalse(extra["biennial_ok"])
+        self.assertIsNone(extra["interruption"])
+        self.assertEqual(unhealthy["biennial_deadline"], "2027-03-10")
+        self.assertTrue(unhealthy["biennial_ok"])
+        self.assertEqual(unhealthy["quinquennial_from"], "2019-05-02")
+        self.assertFalse(res["extinguished"])
+        self.assertTrue(any("dano moral" in w for w in res["warnings"]))
+
+    def test_prior_action_during_contract_never_shortens_and_late_or_open_actions(self):
+        during = check_limitation({"profile": "trabalhista", "termination_date": "2025-11-14", "notice_days": 30,
+                                   "filing_date": "2026-12-10", "claims": ["Insalubridade"],
+                                   "prior_actions": [{"filing_date": "2019-03-01", "end_date": "2021-05-10", "claims": ["Insalubridade"]}]})
+        row = during["claims"][0]
+        self.assertEqual(row["biennial_deadline"], "2027-12-14")
+        self.assertEqual(row["quinquennial_from"], "2021-12-10")  # reinício em 2021 já decorrido
+        late = check_limitation({"profile": "trabalhista", "termination_date": "2020-01-31", "notice_days": 30,
+                                 "filing_date": "2026-01-10", "claims": ["Horas extras"],
+                                 "prior_actions": [{"filing_date": "2023-01-10", "claims": ["Horas extras"]}]})
+        self.assertIn("após o biênio", late["claims"][0]["notes"][0])
+        open_prior = check_limitation({"profile": "trabalhista", "termination_date": "2023-01-31", "notice_days": 30,
+                                       "filing_date": "2026-01-10", "claims": ["Horas extras"],
+                                       "prior_actions": [{"case": "X", "filing_date": "2024-01-10", "claims": ["Horas extras"]},
+                                                         {"case": "Y", "filing_date": "2024-06-10", "claims": ["Horas extras"]}]})
+        self.assertIsNone(open_prior["claims"][0]["biennial_ok"])
+        self.assertTrue(any("último ato" in w for w in open_prior["warnings"]))
+        self.assertTrue(any("unicidade" in w for w in open_prior["warnings"]))
+
+
 class DataJudLookupTests(unittest.TestCase):
     def test_resolve_endpoint_routes_tjsp_trf5_trt4_tjdft_stj_tst_tse_stm(self):
         cases = [

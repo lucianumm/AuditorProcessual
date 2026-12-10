@@ -1,0 +1,7 @@
+data;entrada1;saida1;entrada2;saida2;entrada3;saida3;situacao;fonte;origem
+02/03/2026;13:50;18:00;19:00;22:20;;;trabalhado;cartão de ponto, fl. 10 (exemplo sintético);documento
+03/03/2026;05:58;10:00;11:00;14:00;;;trabalhado;cartão de ponto, fl. 10 (exemplo sintético);documento
+04/03/2026;05:50;09:00;09:30;14:00;;;trabalhado;cartão de ponto, fl. 10 (exemplo sintético);documento
+05/03/2026;;;;;;;folga;escala, fl. 12 (exemplo sintético);documento
+06/03/2026;14:00;18:00;19:00;23:30;;;trabalhado;relato do cliente (exemplo sintético);cliente
+08/03/2026;08:00;12:00;;;;;descanso trabalhado;mensagem de 08/03, linha 211 (exemplo sintético);cliente

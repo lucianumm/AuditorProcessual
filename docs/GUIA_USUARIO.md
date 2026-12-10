@@ -46,7 +46,13 @@ deveria ter continuado. PARCIAL só vale quando algum item ficou pendente por
 impossibilidade (com as tentativas registradas) ou não foi recebido. Para conferir um
 relatório recebido, inclusive de chat:
 `auditor-processual conferir-relatorio relatorio.md` (com `--caso PASTA`, compara com
-a matriz do caso). Isso confere a declaração, não prova que as páginas foram vistas.
+a matriz do caso), ou a pasta ou o ZIP inteiro da entrega, que confere também a matriz
+(só os cinco estados: siglas como T/F/V/P ou rótulos como "triagem visual" e
+"inventariado" reprovam) e o progresso por faixas. Isso confere a declaração, não prova
+que as páginas foram vistas. Entrega com "Estado: ANDAMENTO (X de Y)" é trabalho em
+curso: não é auditoria e não serve de base para petição. Antes da peça, a ficha
+`templates/pre_peticao.md` (via, pedidos e períodos, processos anteriores, prescrição,
+divergências, provas faltantes) é conferida com `conferir-relatorio FICHA.md --pre-peticao`.
 
 Toda resposta substantiva termina com um bloco curto:
 
@@ -147,6 +153,19 @@ dizer quais faixas já viu. Se a conversa ficar longa demais, ela entrega o anda
 você decidir parar as páginas restantes ficam como pendência, e o estado passa a
 PARCIAL. Foi a revisão visual que encontrou, num teste real, um AR registrado como
 "citação efetivada" cuja imagem mostrava devolução.
+
+Conversa de WhatsApp: envie a exportação com mídia (ZIP ou pasta). `auditor-processual
+whatsapp EXPORTACAO --saida PASTA` monta a linha do tempo com a linha de origem de cada
+mensagem, os anexos presentes e ausentes (com SHA-256) e, com `--transcricoes`, a
+transcrição de cada áudio logo abaixo da mensagem. `auditor-processual transcrever
+PASTA --modelo MODELO --saida PASTA` transcreve localmente todos os áudios, de onde
+parou, começando pelos da lista `--prioridade`. Cada áudio ou vídeo sem transcrição
+segue pendente na matriz, um por linha.
+
+Jornada: preencha `templates/ponto.csv` (data, entradas e saídas, situação e a fonte de
+cada dia) e rode `auditor-processual ponto ponto.csv --clt` (ou `--regra` com a regra
+do caso). Sai a apuração dia a dia, com intervalo, interjornada, noturno, domingos e o
+indício de alternância de turnos; a regra é sempre a que você escolheu, nunca presumida.
 
 ## 9. Limites (FAQ)
 
