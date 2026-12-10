@@ -1,7 +1,6 @@
 # Gate de cobertura probatória estrita
 
-Vale para auditoria, prova, análise e peça com corpus anexado. Processar não é
-examinar; omissão não é estado de entrega.
+Vale para auditoria, prova, análise e peça com corpus anexado.
 
 1. **Inventário antes da análise.** Liste cada arquivo recebido, cada item
    embutido (anexo de e-mail, conteúdo de ZIP, imagem em DOCX/PDF) e cada mídia
@@ -48,11 +47,13 @@ examinar; omissão não é estado de entrega.
    - **Revisão seletiva por escolha é omissão.** Ver só as páginas "decisivas",
      "centrais" ou uma amostra, tendo visão disponível, deixa as demais em
      omissão, não em impossibilidade; relevância se decide depois de ver
-     (regra 1). Não chame isso de PARCIAL.
+     (regra 1). Não chame isso de PARCIAL. Vale em toda camada ("leitura focal",
+     "triagem visual", "quadros amostrais", "áudio não analisado").
    - **Limite da sessão não é impossibilidade enquanto houver como continuar.**
      Se o contexto ou o tempo acabar, entregue o andamento (faixas vistas e
      faltantes) como progresso, não como auditoria, e continue no turno seguinte
-     ou em nova conversa. Se o usuário decidir parar, registre essa decisão como
+     ou em nova conversa (`Estado: ANDAMENTO (X de Y)`, faixas em
+     `templates/progresso_visual.md`); andamento não embasa peça. Se o usuário decidir parar, registre essa decisão como
      tentativa (c); as faixas restantes ficam `pendente_impossibilidade`
      ("interrompido por decisão do usuário") e o estado passa a PARCIAL.
 
@@ -69,6 +70,8 @@ examinar; omissão não é estado de entrega.
    por item: item, tipo, páginas/duração, camadas exigidas, camadas concluídas,
    ferramenta e referência, tentativas e falhas, estado, fatos/questões afetados e
    impacto. Sem execução local, a matriz é declarada pelo modelo, não atestada.
+   "Estado" só com os da regra 5 (`templates/matriz_cobertura_chat.md`); siglas
+   próprias reprovam. Mídia citada e não recebida: uma linha cada.
 
 9. **Estado da auditoria.**
    - **COMPLETA**: todos os itens examinados; limitações declaradas não afetam
@@ -83,18 +86,19 @@ examinar; omissão não é estado de entrega.
     `Cobertura: N itens · X examinados · Y com limitação · Z pendentes (impossibilidade) · W não recebidos · 0 omissões · Estado: …`
     No corpo do relatório entregue, com os números preenchidos: remeter à matriz
     em anexo não basta. N é a soma dos demais; PARCIAL exige Z ou W maior que
-    zero; COMPLETA exige Z e W iguais a zero. Conferência do texto entregue,
-    inclusive o produzido em chat sem código: `scripts/report_check.py
-    RELATORIO.md [--case-dir CASO]` ou `auditor-processual conferir-relatorio`.
+    zero; COMPLETA exige Z e W iguais a zero; omissão só em ANDAMENTO. Antes
+    de entregar, também em chat (Python da sessão): `scripts/report_check.py
+    RELATORIO|PACOTE.zip|PASTA` (linha × matriz × progresso); reprovado não se
+    entrega.
+
 
 ## Execução local (quando houver código)
 
-- `media_tools.py probe|frames|transcribe|skeleton`: duração, quadros com
-  instante e hash, transcrição offline com modelo já instalado (nunca baixa nem
-  envia) e esqueleto vinculado ao SHA-256. Falha observada vira tentativa.
-- `ingest_document.py audio.ogg --media-transcripts transcricao.json`
-  (`schemas/media_transcript.schema.json`); imagem avulsa e páginas:
-  `--image-descriptions`.
+- `media_tools.py probe|frames|transcribe|transcribe-batch|skeleton`: duração,
+  quadros, transcrição offline (não baixa nem envia), lote retomável.
+  Falha observada vira tentativa. WhatsApp: `whatsapp_timeline.py`.
+- `ingest_document.py --media-transcripts transcricao.json` (schema
+  `media_transcript`); imagens e páginas: `--image-descriptions`.
 - `evidence_coverage.py saida attempt|missing|matrix` gera
   `matriz_cobertura_probatoria.md` e a linha de reconferência; com omissão, a
   validação final recusa a entrega.

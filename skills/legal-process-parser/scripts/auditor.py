@@ -5,7 +5,10 @@
     python scripts/auditor.py progresso CASO
     python scripts/auditor.py pendencias CASO
     python scripts/auditor.py reconferencia CASO
-    python scripts/auditor.py conferir-relatorio RELATORIO.md [--caso CASO]
+    python scripts/auditor.py conferir-relatorio RELATORIO.md|PACOTE.zip|PASTA [--caso CASO] [--pre-peticao]
+    python scripts/auditor.py whatsapp EXPORTACAO --saida PASTA [--transcricoes PASTA]
+    python scripts/auditor.py transcrever PASTA_MIDIAS --modelo MODELO --saida PASTA [--prioridade LISTA] [--limite N]
+    python scripts/auditor.py ponto ponto.csv --clt|--regra REGRA.json [--saida PASTA]
     python scripts/auditor.py exportar CASO --backup
     python scripts/auditor.py exportar CASO --sanitizada ARQUIVO... --destino exportacao.zip
     python scripts/auditor.py demo PASTA_VAZIA
@@ -23,8 +26,8 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from . import (capabilities, case_packet, evidence_coverage, ingest_batch, intake_ledger, path_policy, privacy_redactor,
-                   report_check)
+    from . import (capabilities, case_packet, evidence_coverage, ingest_batch, intake_ledger, media_tools, path_policy,
+                   privacy_redactor, report_check, timesheet, whatsapp_timeline)
     from .helpers import write_process_bundle
 except ImportError:
     import capabilities  # type: ignore
@@ -32,9 +35,12 @@ except ImportError:
     import evidence_coverage  # type: ignore
     import ingest_batch  # type: ignore
     import intake_ledger  # type: ignore
+    import media_tools  # type: ignore
     import path_policy  # type: ignore
     import privacy_redactor  # type: ignore
     import report_check  # type: ignore
+    import timesheet  # type: ignore
+    import whatsapp_timeline  # type: ignore
     from helpers import write_process_bundle  # type: ignore
 
 
@@ -113,9 +119,26 @@ def main(argv: list[str] | None = None) -> int:
     for name, help_text in (("progresso", "Páginas e camadas ainda sem leitura"), ("pendencias", "Itens pendentes e recebimento"),
                             ("reconferencia", "Último bloco de reconferência e linha de cobertura")):
         sub.add_parser(name, help=help_text).add_argument("caso", type=Path)
-    chk = sub.add_parser("conferir-relatorio", help="Linha de cobertura, estado e revisão seletiva no relatório entregue")
+    chk = sub.add_parser("conferir-relatorio", help="Linha de cobertura, matriz, progresso e exame seletivo no relatório ou pacote entregue")
     chk.add_argument("relatorio", type=Path)
     chk.add_argument("--caso", type=Path, help="Caso cuja matriz deve coincidir com a linha do relatório")
+    chk.add_argument("--pre-peticao", action="store_true", help="Conferir o arquivo como ficha de pré-petição")
+    wa = sub.add_parser("whatsapp", help="Linha do tempo da exportação do WhatsApp com anexos e transcrições")
+    wa.add_argument("exportacao", type=Path)
+    wa.add_argument("--saida", type=Path, required=True)
+    wa.add_argument("--transcricoes", type=Path)
+    tr = sub.add_parser("transcrever", help="Transcrição local de todos os áudios/vídeos da pasta, retomável")
+    tr.add_argument("pasta", type=Path)
+    tr.add_argument("--modelo", required=True, help="Modelo faster-whisper já instalado")
+    tr.add_argument("--saida", type=Path, required=True)
+    tr.add_argument("--prioridade", type=Path, help="Nomes a transcrever primeiro, um por linha")
+    tr.add_argument("--limite", type=int)
+    pt = sub.add_parser("ponto", help="Apuração de jornada de ponto.csv com fonte por dia")
+    pt.add_argument("ponto", type=Path)
+    rule = pt.add_mutually_exclusive_group(required=True)
+    rule.add_argument("--clt", action="store_true", help="Parâmetros da CLT urbana (escolha de quem pede)")
+    rule.add_argument("--regra", type=Path)
+    pt.add_argument("--saida", type=Path)
     exp = sub.add_parser("exportar", help="Backup completo ou exportação sanitizada")
     exp.add_argument("caso", type=Path)
     group = exp.add_mutually_exclusive_group(required=True)
@@ -139,9 +162,23 @@ def main(argv: list[str] | None = None) -> int:
         elif args.comando == "reconferencia":
             result = reconferencia(args.caso)
         elif args.comando == "conferir-relatorio":
-            result = report_check.check_file(args.relatorio, args.caso)
+            if args.pre_peticao:
+                result = report_check.check_pre_petition(args.relatorio.read_text(encoding="utf-8-sig"))
+                result["status"] = "fail" if result["errors"] else "ok"
+            else:
+                result = report_check.check_file(args.relatorio, args.caso)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0 if result["status"] == "ok" else 3
+        elif args.comando == "whatsapp":
+            result = whatsapp_timeline.write_timeline(args.exportacao, args.saida, args.transcricoes)
+        elif args.comando == "transcrever":
+            names = args.prioridade.read_text(encoding="utf-8-sig").split() if args.prioridade else None
+            result = media_tools.transcribe_batch(args.pasta, args.modelo, args.saida, priority=names, limit=args.limite)
+            result.pop("items", None)
+        elif args.comando == "ponto":
+            rule_data = timesheet.clt_rule() if args.clt else json.loads(args.regra.read_text(encoding="utf-8-sig"))
+            result = timesheet.run(args.ponto, rule_data, args.saida)
+            result.pop("days", None)
         elif args.comando == "exportar":
             if args.backup:
                 result = {"backup": str(write_process_bundle(args.caso, args.destino)),
@@ -152,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
                 result = privacy_redactor.sanitized_export(args.sanitizada, args.destino, case_dir=args.caso)
         else:
             result = demo(args.pasta)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
         print(json.dumps({"erro": str(error)}, ensure_ascii=False))
         return 2
     print(json.dumps(result, ensure_ascii=False, indent=2))

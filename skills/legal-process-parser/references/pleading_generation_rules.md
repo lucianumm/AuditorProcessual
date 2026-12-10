@@ -21,8 +21,9 @@ os pedidos. Os vínculos de fontes e a coerência com a análise-base permanecem
 6. Pesquisar e conferir legislação oficial ampla (constitucional, processual,
    especial, local e regulamentar) antes de aplicar a norma; registrar o estado
    da verificação e a fonte.
-7. Redigir como minuta, com marcadores para lacunas e citações internas.
-8. Executar checklist de protocolo e revisão humana antes de qualquer uso externo.
+7. Com corpus, antes de redigir: `templates/pre_peticao.md` aprovada por `report_check.py`.
+8. Redigir como minuta, com marcadores para lacunas e citações internas.
+9. Executar checklist de protocolo e revisão humana antes de qualquer uso externo.
 
 ## Contrato de uma minuta
 

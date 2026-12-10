@@ -333,6 +333,7 @@ class MCPServerAndAdapterTests(unittest.TestCase):
         tool_names = {t["name"] for t in tools_res["result"]["tools"]}
         expected_tools = {
             "ingest_process",
+            "labor_timesheet",
             "read_case_batch",
             "search_case_records",
             "search_legal_claims",

@@ -25,6 +25,7 @@ FLOORS = {
     # access, privacy and delivery decisions
     "scripts/path_policy.py": 88, "scripts/privacy_redactor.py": 78, "scripts/request_cycle.py": 75,
     "scripts/legal_review.py": 65, "scripts/mcp_server.py": 60, "scripts/report_check.py": 88,
+    "scripts/whatsapp_timeline.py": 94, "scripts/timesheet.py": 93,
 }
 
 

@@ -219,6 +219,13 @@ def _tool_media_tools(args: dict[str, Any]) -> dict[str, Any]:
     mod = _load_script_module("media_tools")
     media = _safe_path(args.get("media_path"), must_exist=True)
     action = str(args.get("action") or "probe")
+    if action == "whatsapp":
+        timeline = _load_script_module("whatsapp_timeline")
+        transcripts = _safe_path(args["transcripts_dir"], must_exist=True, expect_dir=True) if args.get("transcripts_dir") else None
+        if args.get("out_dir"):
+            return timeline.write_timeline(media, _safe_path(args.get("out_dir")), transcripts)
+        result = timeline.build_timeline(media, transcripts)
+        return {k: v for k, v in result.items() if k != "messages"}
     try:
         if action == "probe":
             return mod.probe(media)
@@ -231,11 +238,33 @@ def _tool_media_tools(args: dict[str, Any]) -> dict[str, Any]:
             if not args.get("model"):
                 raise ValueError("model obrigatório (modelo faster-whisper já instalado)")
             return mod.transcribe(media, str(args["model"]), language=str(args.get("language") or "pt"))
+        if action == "transcribe_batch":
+            if not args.get("model") or not args.get("out_dir"):
+                raise ValueError("model e out_dir obrigatórios em transcribe_batch")
+            limit = args.get("limit")
+            return mod.transcribe_batch(media, str(args["model"]), _safe_path(args.get("out_dir")),
+                                        language=str(args.get("language") or "pt"),
+                                        priority=[str(n) for n in args.get("priority") or []],
+                                        limit=int(limit) if limit is not None else None)
     except RuntimeError as error:
         # The observed failure is evidence for the attempt ladder, not a reason to stop silently.
         return {"error": str(error), "attempt_step": "local_tool",
                 "attempt_result": "unavailable" if "indispon" in str(error) or "não instalado" in str(error) else "failed"}
-    raise ValueError("action deve ser probe, skeleton, frames ou transcribe")
+    raise ValueError("action deve ser probe, skeleton, frames, transcribe, transcribe_batch ou whatsapp")
+
+
+def _tool_labor_timesheet(args: dict[str, Any]) -> dict[str, Any]:
+    mod = _load_script_module("timesheet")
+    source = _safe_path(args.get("csv_path"), must_exist=True)
+    rule = args.get("rule") or (mod.clt_rule() if args.get("clt") else None)
+    if not isinstance(rule, dict):
+        raise ValueError("Informe rule (objeto de regra) ou clt=true; a regra nunca é presumida")
+    out = _safe_path(args.get("out_dir")) if args.get("out_dir") else None
+    result = mod.run(source, rule, out)
+    if out is not None:
+        result = {k: v for k, v in result.items() if k != "days"}
+        result["written"] = [str(out / "apuracao_ponto.md"), str(out / "apuracao_ponto.json")]
+    return result
 
 
 def _tool_evidence_coverage(args: dict[str, Any]) -> dict[str, Any]:
@@ -261,6 +290,9 @@ def _tool_evidence_coverage(args: dict[str, Any]) -> dict[str, Any]:
     elif action == "check_report":
         checker = _load_script_module("report_check")
         report = _safe_path(args.get("report_path"), must_exist=True)
+        if args.get("pre_petition"):
+            result = checker.check_pre_petition(report.read_text(encoding="utf-8-sig"))
+            return dict(result, status="fail" if result["errors"] else "ok")
         return checker.check_file(report, output)
     elif action != "matrix":
         raise ValueError("action deve ser matrix, attempt, missing, resolve ou check_report")
@@ -669,11 +701,12 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "evidence_coverage",
-        "description": "Gate de cobertura probatória estrita: matriz por item (examinado, com limitação, impossibilidade, não recebido, omissão), registro de tentativa observada da escada (capacidade da sessão, ferramenta local, pedido ao usuário, via externa autorizada) e de prova citada não recebida; check_report confere a linha \"Cobertura:\" do relatório entregue contra a matriz. Omissão bloqueia a entrega.",
+        "description": "Gate de cobertura probatória estrita: matriz por item (examinado, com limitação, impossibilidade, não recebido, omissão), registro de tentativa observada da escada (capacidade da sessão, ferramenta local, pedido ao usuário, via externa autorizada) e de prova citada não recebida; check_report confere a linha \"Cobertura:\" do relatório ou do pacote entregue (matriz em tabela, progresso por faixas, ficha de pré-petição). Omissão bloqueia a entrega.",
         "inputSchema": {"type": "object", "properties": {
             "output_dir": {"type": "string", "description": "Diretório do caso"},
             "action": {"type": "string", "enum": ["matrix", "attempt", "missing", "resolve", "check_report"], "default": "matrix"},
-            "report_path": {"type": "string", "description": "check_report: relatório entregue (.md/.txt)"},
+            "report_path": {"type": "string", "description": "check_report: relatório (.md/.txt), pasta ou ZIP da entrega (relatório, matriz, progresso, pré-petição)"},
+            "pre_petition": {"type": "boolean", "default": False, "description": "check_report: conferir report_path como ficha de pré-petição"},
             "by": {"type": "string", "description": "resolve: SHA-256 do documento ingerido que examinou o item"},
             "reason": {"type": "string"},
             "item_id": {"type": "string", "description": "SHA-256 do arquivo/entrada ou ID missing-…"},
@@ -689,13 +722,27 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "media_tools",
-        "description": "Exame local de áudio/vídeo sem envio a terceiros: probe (duração, trilhas), frames (intervalo fixo + mudança de cena, com instante e hash), transcribe (faster-whisper com modelo já instalado, nunca baixa) e skeleton (transcrição vazia vinculada ao SHA-256). Falha observada vira tentativa da escada.",
+        "description": "Exame local de áudio/vídeo sem envio a terceiros: probe (duração, trilhas), frames (intervalo fixo + mudança de cena, com instante e hash), transcribe (faster-whisper com modelo já instalado, nunca baixa), transcribe_batch (pasta inteira, retomável, prioridade e índice), skeleton (transcrição vazia vinculada ao SHA-256) e whatsapp (linha do tempo da exportação com linha de origem, anexos presentes/ausentes com SHA-256 e transcrições no lugar). Falha observada vira tentativa da escada.",
         "inputSchema": {"type": "object", "properties": {
-            "media_path": {"type": "string"}, "action": {"type": "string", "enum": ["probe", "frames", "transcribe", "skeleton"], "default": "probe"},
+            "media_path": {"type": "string", "description": "Arquivo de mídia; pasta em transcribe_batch; .txt, pasta ou .zip da exportação em whatsapp"},
+            "action": {"type": "string", "enum": ["probe", "frames", "transcribe", "transcribe_batch", "skeleton", "whatsapp"], "default": "probe"},
             "out_dir": {"type": "string"}, "interval_ms": {"type": "integer", "default": 3000, "minimum": 1, "maximum": 10000},
-            "scene_threshold": {"type": "number", "default": 0.3}, "model": {"type": "string"}, "language": {"type": "string", "default": "pt"}},
+            "scene_threshold": {"type": "number", "default": 0.3}, "model": {"type": "string"}, "language": {"type": "string", "default": "pt"},
+            "priority": {"type": "array", "items": {"type": "string"}, "description": "transcribe_batch: nomes a transcrever primeiro"},
+            "limit": {"type": "integer", "minimum": 1, "description": "transcribe_batch: máximo de arquivos novos nesta chamada"},
+            "transcripts_dir": {"type": "string", "description": "whatsapp: pasta com <anexo>.json ou <anexo>.txt"}},
             "required": ["media_path"]},
         "handler": _tool_media_tools,
+    },
+    {
+        "name": "labor_timesheet",
+        "description": "Apuração de jornada a partir de ponto.csv (data, entradas/saídas, situação, fonte por dia): horas trabalhadas, noturnas com hora reduzida, intervalo intrajornada suprimido, interjornada abaixo do mínimo com a saída do dia anterior, excesso diário e semanal, domingos, turno do dia e indício mensal de alternância (OJ 360 SDI-1). Regra fornecida (rule) ou preset clt escolhido por quem pede; nunca presumida.",
+        "inputSchema": {"type": "object", "properties": {
+            "csv_path": {"type": "string"}, "clt": {"type": "boolean", "default": False},
+            "rule": {"type": "object", "description": "Regra do schema labor_ledger sem id, relação e período"},
+            "out_dir": {"type": "string", "description": "Grava apuracao_ponto.md/.json"}},
+            "required": ["csv_path"]},
+        "handler": _tool_labor_timesheet,
     },
     {
         "name": "ingest_batch",
@@ -935,7 +982,10 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
             "type": "object",
             "additionalProperties": True,
             "properties": {
-                "profile": {"type": "string", "description": "Perfil legal (ex.: cpc_art921_intercorrente, lef_art40_intercorrente_1mais5)"},
+                "profile": {"type": "string", "description": "Perfil legal (ex.: cpc_art921_intercorrente, lef_art40_intercorrente_1mais5, trabalhista)"},
+                "termination_date": {"type": "string", "description": "trabalhista: data de saída; aviso projetado por notice_days, admission_date (Lei 12.506) ou projected_end_date"},
+                "claims": {"type": "array", "items": {"type": "string"}, "description": "trabalhista: pedidos desta ação"},
+                "prior_actions": {"type": "array", "items": {"type": "object"}, "description": "trabalhista: [{case, filing_date, end_date, claims}] — interrompe só pedido idêntico (Súmula 268)"},
                 "start_date": {"type": "string", "description": "Termo inicial ISO YYYY-MM-DD"},
                 "reference_date": {"type": "string", "description": "Data de referência/ajuizamento ISO YYYY-MM-DD"},
             },

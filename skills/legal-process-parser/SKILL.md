@@ -59,7 +59,10 @@ autorização expressa). Omissão não é estado de entrega: matriz de cobertura
 linha "Cobertura:" preenchida no corpo do relatório; "integral" só em COMPLETA.
 Revisão visual seletiva por escolha é omissão, não PARCIAL: todas as páginas, em
 lotes, com as faixas vistas registradas; limite da sessão, entregar andamento e
-continuar. Conferência do texto entregue: `scripts/report_check.py`.
+continuar ("Estado: ANDAMENTO (X de Y)", `templates/progresso_visual.md`). Matriz
+em chat: `templates/matriz_cobertura_chat.md`, só os cinco estados. Antes de
+entregar, `scripts/report_check.py` sobre relatório ou pacote (pasta/ZIP);
+reprovado não se entrega. Peça só após `templates/pre_peticao.md` aprovada.
 Com código: `scripts/media_tools.py`, `ingest_document.py --media-transcripts`
 e `scripts/evidence_coverage.py`.
 

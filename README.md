@@ -98,9 +98,12 @@ diagnóstico em [`docs/PLANO_MUITOS_DOCUMENTOS.md`](docs/PLANO_MUITOS_DOCUMENTOS
 
 `python skills/legal-process-parser/scripts/auditor.py demo PASTA_VAZIA` (ou o comando
 instalado `auditor-processual`) cria e processa um caso sintético completo; `diagnostico`,
-`receber`, `progresso`, `pendencias`, `reconferencia`, `conferir-relatorio` e `exportar`
-reúnem a operação do dia a dia; `conferir-relatorio` confere a linha `Cobertura:` de um
-relatório entregue, inclusive produzido em chat. O servidor MCP só lê e grava dentro das raízes autorizadas da sessão
+`receber`, `progresso`, `pendencias`, `reconferencia`, `conferir-relatorio`, `whatsapp`,
+`transcrever`, `ponto` e `exportar` reúnem a operação do dia a dia; `conferir-relatorio`
+confere o relatório ou o pacote entregue (pasta ou ZIP: linha `Cobertura:`, matriz,
+progresso e ficha de pré-petição), inclusive produzido em chat; `whatsapp` monta a linha
+do tempo da conversa com anexos e transcrições; `transcrever` transcreve localmente uma
+pasta de áudios; `ponto` apura `ponto.csv` com a fonte de cada dia. O servidor MCP só lê e grava dentro das raízes autorizadas da sessão
 (`AUDITOR_PROCESSUAL_ROOTS`, caminhos separados por `:` no Linux/macOS e `;` no Windows;
 sem ela, a pasta de trabalho e a temporária) e recusa pastas de credenciais e pastas
 ancestrais da pasta pessoal. A pseudonimização guarda o cofre num armazenamento privado
@@ -175,7 +178,7 @@ Pacotes publicados ficam em [Releases](https://github.com/lucianumm/AuditorProce
 
 | Plataforma | Pacote / instruções |
 |---|---|
-| Antigravity / MCP (Claude Code, Cursor, IDEs) | `auditor-processual-antigravity.zip`, [`.mcp.json`](.mcp.json) (`mcp_server.py` com 32 ferramentas, inclusive o ciclo de reanálise, o workspace da peça, a matriz de cobertura probatória, o exame local de mídia e a ingestão em lote) e [adaptador Antigravity](adapters/antigravity/README.md) |
+| Antigravity / MCP (Claude Code, Cursor, IDEs) | `auditor-processual-antigravity.zip`, [`.mcp.json`](.mcp.json) (`mcp_server.py` com 33 ferramentas, inclusive o ciclo de reanálise, o workspace da peça, a matriz de cobertura probatória, o exame local de mídia e do WhatsApp, a apuração de ponto e a ingestão em lote) e [adaptador Antigravity](adapters/antigravity/README.md) |
 | ChatGPT | `legal-process-parser-chatgpt.zip` (gerado pelo comando acima ou anexado a uma release), `.skill` equivalente e [guia de upload](CHATGPT_UPLOAD.md) |
 | Claude | `auditor-processual-claude.zip` e [adaptador Claude](adapters/claude/README.md) |
 | Manus | Importação do repositório, `.skill` ou ZIP; [adaptador Manus](adapters/manus/README.md) |

@@ -54,6 +54,11 @@ PARCIAL: ver todas as páginas em lotes, registrando as faixas vistas. PARCIAL s
 com item pendente por impossibilidade (tentativas registradas) ou não recebido.
 Limite da sessão: entregar o andamento e continuar, não chamar de auditoria. A
 linha "Cobertura:" vai preenchida no corpo do relatório, não só no anexo.
+Matriz em chat: um item por linha, só os cinco estados do gate
+(`templates/matriz_cobertura_chat.md`); entre conversas, progresso por faixas
+(`templates/progresso_visual.md`) e "Estado: ANDAMENTO (X de Y)". Antes de
+entregar, rodar `python scripts/report_check.py` sobre o pacote no Python da
+sessão; reprovado não se entrega. Peça só após `templates/pre_peticao.md` aprovada.
 No Claude Code com execução local, usar `scripts/media_tools.py` (ffmpeg e
 transcrição offline já instalada) e `scripts/evidence_coverage.py`; o MCP expõe
 `media_tools` e `evidence_coverage`.
