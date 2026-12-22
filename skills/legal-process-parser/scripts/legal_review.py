@@ -729,7 +729,7 @@ def finalize(output: Path, review_path: Path) -> dict:
         contract_valid = False
     safe_review = review if isinstance(review, dict) else {}
     # Strict evidence coverage: omissions block; documented gaps qualify dependent issues only.
-    evidence_matrix = write_matrix(output, memory)
+    evidence_matrix = write_matrix(output, memory, safe_review)
     coverage_errors, coverage_derived = coverage_findings(evidence_matrix, memory, safe_review)
     findings = normalize_findings(safe_review, source_findings + piece_findings + coverage_derived) if contract_valid else []
     if contract_valid:

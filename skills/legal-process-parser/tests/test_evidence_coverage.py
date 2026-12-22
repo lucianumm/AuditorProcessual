@@ -24,7 +24,8 @@ from scripts.case_packet import layer_text, reading_packet  # noqa: E402
 from scripts.contracts import validate_contract  # noqa: E402
 from scripts.document_formats import extract_bundle, extract_eml, inspect_format, media_kind  # noqa: E402
 from scripts.document_relations import record_relation  # noqa: E402
-from scripts.evidence_coverage import coverage_findings, load_attempts, record_attempt, register_missing, write_matrix  # noqa: E402
+from tests.reading import read_all  # noqa: E402
+from scripts.evidence_coverage import coverage_findings, load_attempts, record_attempt, record_reading, register_missing, write_matrix  # noqa: E402
 from scripts.ingest_document import run_ingest  # noqa: E402
 from scripts.legal_review import finalize  # noqa: E402
 from scripts.media_evidence import validate_media_transcript  # noqa: E402
@@ -196,6 +197,9 @@ class MediaIngestion(Base):
         matrix = json.loads((self.output / "matriz_cobertura_probatoria.json").read_text(encoding="utf-8"))
         self.assertEqual(validate_contract(matrix, "evidence_coverage.schema.json"), [])
         audio_rows = [row for row in matrix["items"] if row["item_id"] == sha(OGG)]
+        self.assertEqual((audio_rows[0]["status"], audio_rows[0]["awaiting_reading_only"]), ("pendente_omissao", True))
+        read_all(self.output)
+        audio_rows = [row for row in write_matrix(self.output)["items"] if row["item_id"] == sha(OGG)]
         self.assertEqual(audio_rows[0]["status"], "examinado_com_limitacao")
         self.assertIn("transcrição", audio_rows[0]["done_layers"])
 
@@ -217,8 +221,12 @@ class MediaIngestion(Base):
                               media_transcripts=self.sidecar("v2.json", video_transcript(sha(MP4))))["manifest"]
         self.assertTrue(manifest["coverage"]["full_conversion_complete"])
         row = next(r for r in write_matrix(self.output)["items"] if r["item_id"] == sha(MP4))
-        self.assertEqual(set(row["required_layers"]), {"transcrição", "quadros"})
+        self.assertEqual(row["required_layers"], ["transcrição", "quadros", "leitura"])
+        self.assertEqual(row["status"], "pendente_omissao")  # an automatic transcript nobody read
+        read_all(self.output)
+        row = next(r for r in write_matrix(self.output)["items"] if r["item_id"] == sha(MP4))
         self.assertEqual(set(row["done_layers"]), {"transcrição", "quadros"})
+        self.assertEqual(row["status"], "examinado_com_limitacao")
 
     def test_transcript_only_for_media_sources(self):
         source = self.write("fonte.txt", "Texto.".encode())
@@ -245,6 +253,7 @@ class MatrixStates(Base):
         run_ingest(self.write("fonte.txt", "O acidente ocorreu em 10/03/2026.".encode()), self.output, task="analyze")
         run_ingest(self.write("audio.ogg", OGG), self.output, task="ingest")
         self.audio = sha(OGG)
+        read_all(self.output)
 
     def test_identified_media_without_attempt_is_omission(self):
         matrix = write_matrix(self.output)
@@ -306,6 +315,7 @@ class MatrixStates(Base):
         extracted = self.write("audio_extra.ogg", OGG + b"-extra")
         run_ingest(extracted, self.output, task="ingest",
                    media_transcripts=self.sidecar("t.json", audio_transcript(entry)))
+        read_all(self.output)
         rows = [r for r in write_matrix(self.output)["items"] if r["item_id"] == entry]
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["origin"], "arquivo recebido")
@@ -325,6 +335,7 @@ class MatrixStates(Base):
         run_ingest(converted, self.output, task="ingest")
         record_relation(self.output, older=docx_sha, newer=sha(converted.read_bytes()), relation="same_document_version",
                         reason="Conversão integral com a imagem descrita", recorded_by="teste")
+        read_all(self.output)
         row = next(r for r in write_matrix(self.output)["items"] if r["item_id"] == docx_sha)
         self.assertEqual(row["status"], "examinado")
         self.assertIn("versão vinculada", " ".join(row["limitations"]))
@@ -419,6 +430,56 @@ class DeliveryGate(Base):
         self.assertTrue(any("não examinadas" in error for error in finalize(self.output, path)["errors"]))
 
 
+class ReadingLayer(Base):
+    """Extraction is not reading: text nobody received stays an omission (AG-01)."""
+
+    def test_unread_then_read_then_changed(self):
+        docx = self.root / "contrato.docx"
+        with zipfile.ZipFile(docx, "w") as archive:
+            archive.writestr("word/document.xml", '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+                             '<w:body><w:p><w:r><w:t>Contrato sintético.</w:t></w:r></w:p></w:body></w:document>')
+        run_ingest(docx, self.output, task="ingest")
+        run_ingest(self.write("ata.html", b"<html><body><p>Ata sintetica.</p></body></html>"), self.output, task="ingest")
+        chat = self.write("_chat.txt", "\n".join(f"[15/08/24, 10:{i % 60:02d}:00] Gerente: mensagem {i}" for i in range(3000)).encode())
+        run_ingest(chat, self.output, task="ingest")
+        matrix = write_matrix(self.output)
+        self.assertEqual((matrix["status"], matrix["counts"]["pendente_omissao"]), ("omission", 3))
+        self.assertTrue(all(row["done_layers"] == ["extração"] and row["awaiting_reading_only"] for row in matrix["items"]))
+        self.assertIn("extraído e não lido", (self.output / "matriz_cobertura_probatoria.md").read_text(encoding="utf-8"))
+        offset = reading_packet(self.output)["next_offset"]
+        self.assertIsNotNone(offset)
+        self.assertEqual(write_matrix(self.output)["status"], "omission")  # the conversation was only started
+        read_all(self.output)
+        self.assertEqual(write_matrix(self.output)["status"], "complete")
+        # A new document needs reading; the others keep theirs.
+        run_ingest(self.write("novo.txt", b"Recibo sintetico."), self.output, task="ingest")
+        self.assertEqual(write_matrix(self.output)["counts"]["pendente_omissao"], 1)
+        read_all(self.output)
+        memory = self.memory()
+        memory["documents"][0]["pages"][0]["text"] += " Cláusula acrescentada."
+        self.assertEqual(write_matrix(self.output, memory)["counts"]["pendente_omissao"], 1)
+
+    def test_altered_receipt_does_not_count(self):
+        run_ingest(self.write("fonte.txt", b"Recibo de pagamento."), self.output, task="ingest")
+        read_all(self.output)
+        path = next((self.output / "reading_receipts").glob("*.json"))
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        receipt["segments"][0]["end"] -= 1
+        path.write_text(json.dumps(receipt), encoding="utf-8")
+        self.assertEqual(write_matrix(self.output)["status"], "omission")
+
+    def test_reading_in_the_session_viewer(self):
+        source = self.write("fonte.txt", b"Recibo de pagamento.")
+        run_ingest(source, self.output, task="ingest")
+        item = sha(source.read_bytes())
+        with self.assertRaisesRegex(ValueError, "20 caracteres"):
+            record_reading(self.output, item_id=item, tool="visualizador", observed="lido")
+        with self.assertRaisesRegex(ValueError, "inexistentes"):
+            record_reading(self.output, item_id=item, tool="visualizador", observed="Recibo de pagamento lido por inteiro.", pages=[9])
+        record_reading(self.output, item_id=item, tool="visualizador da sessão", observed="Recibo de pagamento lido por inteiro.")
+        self.assertEqual(write_matrix(self.output)["status"], "complete")
+
+
 class LaborAccidentScenario(Base):
     """Synthetic work-accident corpus: CAT, photo, WhatsApp audio, call recording, CCTV video."""
 
@@ -435,7 +496,7 @@ class LaborAccidentScenario(Base):
         matrix = write_matrix(self.output)
         self.assertEqual(len(matrix["items"]), 6)
         self.assertEqual(matrix["status"], "omission")
-        self.assertEqual(matrix["counts"]["pendente_omissao"], 4)
+        self.assertEqual(matrix["counts"]["pendente_omissao"], 5)  # four media/image items and the unread CAT
 
         # Examine what the session can: photo by vision, WhatsApp audio by transcript, video by frames.
         description = {"source_sha256": sha(photo), "images": [], "pages": {"1": {
@@ -452,6 +513,7 @@ class LaborAccidentScenario(Base):
                        result="unavailable", observed="A interface não aceita áudio.")
         record_attempt(self.output, item_id=call, step="local_tool", tool="media_tools.py transcribe",
                        result="unavailable", observed="faster-whisper não instalado.", affected_issue_ids=["I1"])
+        read_all(self.output)
         matrix = write_matrix(self.output)
         states = {row["item"]: row["status"] for row in matrix["items"]}
         self.assertEqual(states["cat.txt"], "examinado")

@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills" / "legal-process-parser"))
 from scripts.catalog_status import freshness  # noqa: E402
+from scripts.case_packet import layer_text  # noqa: E402
 from scripts.evidence_coverage import build_matrix  # noqa: E402
 from scripts.corpus_reports import report_omissions  # noqa: E402
 from scripts.intake_ledger import unaccounted  # noqa: E402
@@ -69,7 +70,10 @@ def detected(case: dict) -> bool:
         return bool(report_omissions(case["report"], {"documents": case["documents"]}))
     if control == "evidence_coverage":
         memory = {"corpus_revision": "planted", "documents": case["documents"], "document_relations": []}
-        return build_matrix(memory, {"attempts": case.get("attempts", []), "missing": []})["status"] == case["expect"]
+        texts = {(f"{d['sha256']}:{p['pdf_page']}", layer): layer_text(p, layer) for d in case["documents"] for p in d["pages"]
+                 for layer in ("text", "media")}
+        spans = {} if case.get("unread") else {key: [[0, len(text)]] for key, text in texts.items()}
+        return build_matrix(memory, {"attempts": case.get("attempts", []), "missing": []}, spans=spans)["status"] == case["expect"]
     if control == "delivered_report":
         return any(case["expect"] in error for error in check_report(case["text"])["errors"])
     if control == "delivered_matrix":

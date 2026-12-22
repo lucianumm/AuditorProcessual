@@ -7,7 +7,7 @@ estados do gate, por extenso ou pelo código:
 Siglas próprias (T/F/V/P), "triagem", "inventariado", "leitura focal" ou "verificação
 pontual" não são estados: o exame que não foi feito por inteiro é pendente_omissao, salvo
 tentativas registradas (pendente_impossibilidade). "Camadas" diz o que foi feito em cada
-item: texto, visual (faixas de páginas), áudio (transcrição), vídeo (quadros com instante).
+item, com a mesma palavra das exigidas: texto, visual (faixas de páginas até o total), áudio (transcrição), vídeo (quadros com instante).
 "Tentativas" é obrigatória em pendente_impossibilidade: capacidade da sessão, ferramenta
 local, pedido ao usuário, via externa autorizada. Áudios e vídeos podem ser agrupados
 por lote só quando todos tiverem o mesmo estado; a lista de arquivos do lote vai no item.

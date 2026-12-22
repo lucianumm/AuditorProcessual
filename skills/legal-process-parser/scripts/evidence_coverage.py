@@ -15,9 +15,11 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .case_memory import atomic_json, atomic_text, identity
+    from .case_memory import atomic_json, atomic_text, identity, page_revision
+    from .case_packet import layer_text, reading_spans, spans_complete
 except ImportError:
-    from case_memory import atomic_json, atomic_text, identity
+    from case_memory import atomic_json, atomic_text, identity, page_revision
+    from case_packet import layer_text, reading_spans, spans_complete
 
 ATTEMPTS_FILE = "evidence_attempts.json"
 STEPS = ("host_capability", "local_tool", "user_request", "external_authorized")
@@ -146,12 +148,65 @@ def _kind(document: dict[str, Any]) -> str:
     return KIND_BY_SUFFIX.get(suffix, "texto")
 
 
-def _document_row(document: dict[str, Any]) -> dict[str, Any]:
+def record_reading(output: Path, *, item_id: str, tool: str, observed: str, pages: list[int] | None = None) -> dict[str, Any]:
+    """Reading done outside the local batches (native document viewer of the session), bound to the page content."""
+    memory = _memory(output)
+    document = next((doc for doc in memory.get("documents", []) if doc["sha256"] == item_id), None)
+    if document is None:
+        raise ValueError("Item não é documento ingerido neste caso; usar o SHA-256 da matriz")
+    if len(tool.strip()) < 3 or len(observed.strip()) < 20:
+        raise ValueError("Informar a ferramenta usada e o que foi lido (mínimo de 20 caracteres)")
+    existing = {page["pdf_page"]: page for page in document.get("pages", [])}
+    chosen = sorted(set(pages)) if pages else sorted(existing)
+    unknown = [number for number in chosen if number not in existing]
+    if unknown:
+        raise ValueError(f"Páginas inexistentes no documento: {_ranges(unknown)}")
+    entry = {"item_id": item_id, "tool": tool.strip(), "observed": observed.strip(), "recorded_at": _now(),
+             "pages": {f"{item_id}:{number}": page_revision(existing[number]) for number in chosen}}
+    data = load_attempts(output)
+    data.setdefault("readings", []).append(entry)
+    atomic_json(output / ATTEMPTS_FILE, data)
+    return {"item_id": item_id, "pages": _ranges(chosen), "tool": entry["tool"]}
+
+
+def unread_pages(memory: dict[str, Any], spans: dict[tuple[str, str], list[list[int]]] | None = None,
+                 readings: list[dict[str, Any]] | None = None, review: dict[str, Any] | None = None) -> dict[str, list[int]]:
+    """Pages with text and no valid record that it was read, by document.
+
+    A page described from its image and a transcript made by listening were examined there. An automatic
+    transcript is text nobody read yet.
+    """
+    declared = {(page_id, revision) for entry in readings or [] for page_id, revision in entry.get("pages", {}).items()}
+    for record in (review or {}).get("page_reviews") or []:  # substantive review of the page, bound to its content
+        if isinstance(record, dict) and record.get("findings") and record.get("reviewed_by"):
+            declared.add((record.get("page_id"), record.get("content_revision")))
+    for record in (review or {}).get("reading_coverage") or []:
+        if isinstance(record, dict) and record.get("method") == "host_observation" and record.get("tool_reference"):
+            declared.add((record.get("page_id"), record.get("content_revision"), record.get("layer")))
+    unread: dict[str, list[int]] = {}
+    for document in memory.get("documents", []):
+        for page in document.get("pages", []):
+            page_id, media = f"{document['sha256']}:{page['pdf_page']}", page.get("media")
+            if media:
+                automatic = any("não conferida" in str(item) for item in media.get("limitations", []))
+                layer = "media" if media.get("transcript_checked") and automatic else None
+            else:
+                layer = None if (page.get("vision") or {}).get("semantic_checked") else "text"
+            text = layer_text(page, layer) if layer else ""
+            if not text or spans_complete((spans or {}).get((page_id, layer), []), len(text)):
+                continue
+            revision = page_revision(page)
+            if (page_id, revision) not in declared and (page_id, revision, layer) not in declared:
+                unread.setdefault(document["sha256"], []).append(page["pdf_page"])
+    return unread
+
+
+def _document_row(document: dict[str, Any], unread: list[int]) -> dict[str, Any]:
     coverage = document.get("coverage") or {}
     pages = document.get("pages", [])
     kind = _kind(document)
     textual = kind not in {"imagem", "áudio", "vídeo"}
-    required, done, pending, limitations = (["texto"] if textual else []), [], [], []
+    required, done, pending, limitations = (["extração", "leitura"] if textual else []), [], [], []
     vision_off = coverage.get("vision_policy") == "off" and kind in {"pdf", "imagem"}
     visual_pages = [page for page in pages if (page.get("vision") or {}).get("required")]
     if visual_pages or vision_off:
@@ -186,7 +241,13 @@ def _document_row(document: dict[str, Any]) -> dict[str, Any]:
     if partial_other:
         pending.append(f"camada textual/OCR pendente nas páginas {_ranges(partial_other)}")
     elif textual and pages:
-        done.insert(0, "texto")
+        done.insert(0, "extração")
+    if unread:
+        if "leitura" not in required:
+            required.append("leitura")
+        pending.append(f"texto extraído e não lido nas páginas/segmentos {_ranges(unread)}: ler os lotes de case_packet.py ou registrar a leitura (read)")
+    elif textual and pages:
+        done.append("leitura")
     with_limit = [p["pdf_page"] for p in pages if p.get("status") == "COMPLETE_WITH_LIMITATION"]
     if with_limit:
         limitations.append(f"Páginas examinadas com limitação: {_ranges(with_limit)}")
@@ -203,7 +264,7 @@ def _document_row(document: dict[str, Any]) -> dict[str, Any]:
             "aliases": list(document.get("aliases", [])), "kind": kind,
             "origin": "arquivo recebido", "units": units, "required_layers": required,
             "done_layers": list(dict.fromkeys(done)), "pending_reasons": pending,
-            "limitations": list(dict.fromkeys(limitations))}
+            "limitations": list(dict.fromkeys(limitations)), "awaiting_reading_only": bool(unread) and len(pending) == 1}
 
 
 def _ranges(numbers: list[int]) -> str:
@@ -230,9 +291,11 @@ def _ladder_state(item_id: str, attempts: list[dict[str, Any]]) -> tuple[str, li
     return "pendente_omissao", mine
 
 
-def build_matrix(memory: dict[str, Any], attempts: dict[str, Any], ledger: dict[str, Any] | None = None) -> dict[str, Any]:
+def build_matrix(memory: dict[str, Any], attempts: dict[str, Any], ledger: dict[str, Any] | None = None, *,
+                 spans: dict[tuple[str, str], list[list[int]]] | None = None, review: dict[str, Any] | None = None) -> dict[str, Any]:
     documents = memory.get("documents", [])
-    rows = {doc["sha256"]: _document_row(doc) for doc in documents}
+    unread = unread_pages(memory, spans, attempts.get("readings", []), review)
+    rows = {doc["sha256"]: _document_row(doc, unread.get(doc["sha256"], [])) for doc in documents}
     relations = memory.get("document_relations", [])
     attempt_list = attempts.get("attempts", [])
     for row in rows.values():
@@ -326,6 +389,7 @@ def build_matrix(memory: dict[str, Any], attempts: dict[str, Any], ledger: dict[
             "status_label": STATUS_LABELS[status], "counts": counts, "items": all_rows,
             "reconference_line": reconference_line(counts, status, len(all_rows)),
             "rules": ["Processar (extrair, renderizar, hash, metadados) não é examinar.",
+                      "Leitura registrada prova que o conteúdo foi entregue para leitura, não que foi compreendido.",
                       "Omissão não é estado de entrega: item pendente sem tentativa registrada bloqueia a entrega.",
                       "Impossibilidade exige a escada registrada (capacidade da sessão e ferramenta local).",
                       "Conclusões que dependem de item não examinado ficam condicionadas a ele."]}
@@ -360,19 +424,27 @@ def matrix_markdown(matrix: dict[str, Any]) -> str:
              "|---|---|---|---|---|---|---|---|---|---|---|"]
     for row in matrix["items"]:
         tries = [f"{a['step']}: {a['tool']} → {a['result']} ({a['observed']})" for a in row.get("attempts", [])]
-        notes = row["pending_reasons"] + row["limitations"]
+        # Pending reasons of a row resolved by a linked version were settled there; the limitation says which one.
+        notes = (row["pending_reasons"] if row["status"] not in EXAMINED else []) + row["limitations"]
         lines.append("| " + " | ".join(cell(v) for v in (
-            row["item"], row["kind"], row["origin"], row["units"], row["required_layers"], row["done_layers"],
-            tries, STATE_LABELS[row["status"]] + (" · decisivo" if row.get("decisive") else ""), notes,
+            row["item"], row["kind"], row["origin"], row["units"], row["required_layers"],
+            "todas, pela versão vinculada" if row.get("resolved_by") else row["done_layers"], tries, STATE_LABELS[row["status"]] + (" · decisivo" if row.get("decisive") else ""), notes,
             row.get("affected_issue_ids", []), row["next_step"])) + " |")
     lines += ["", "## Regras", "", *[f"- {rule}" for rule in matrix["rules"]],
               "- Sem execução local, a matriz é declarada pelo modelo, não atestada.", ""]
     return "\n".join(lines)
 
 
-def write_matrix(output: Path, memory: dict[str, Any] | None = None) -> dict[str, Any]:
+def write_matrix(output: Path, memory: dict[str, Any] | None = None, review: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Matrix of the case; `review` adds the readings it declares with the tool that made them."""
     memory = memory if memory is not None else _memory(output)
-    matrix = build_matrix(memory, load_attempts(output), _ledger(output))
+    if review is None and (output / "legal_review.json").is_file():
+        try:
+            review = json.loads((output / "legal_review.json").read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            review = None
+    matrix = build_matrix(memory, load_attempts(output), _ledger(output), spans=reading_spans(output, memory),
+                          review=review if isinstance(review, dict) else None)
     atomic_json(output / "matriz_cobertura_probatoria.json", matrix)
     atomic_text(output / "matriz_cobertura_probatoria.md", matrix_markdown(matrix))
     return matrix
@@ -447,9 +519,17 @@ def main() -> int:
     resolve.add_argument("--item", required=True)
     resolve.add_argument("--by", required=True, help="SHA-256 do documento ingerido (ex.: versão convertida a PDF)")
     resolve.add_argument("--reason", required=True)
+    read = sub.add_parser("read", help="Registra leitura feita fora dos lotes locais (visualizador da sessão)")
+    read.add_argument("--item", required=True, help="SHA-256 do documento")
+    read.add_argument("--tool", required=True)
+    read.add_argument("--observed", required=True, help="O que foi lido")
+    read.add_argument("--pages", type=int, nargs="*", help="Padrão: todas")
     args = parser.parse_args()
     try:
-        if args.command == "attempt":
+        if args.command == "read":
+            print(json.dumps(record_reading(args.output, item_id=args.item, tool=args.tool, observed=args.observed, pages=args.pages),
+                             ensure_ascii=False, indent=2))
+        elif args.command == "attempt":
             print(json.dumps(record_attempt(args.output, item_id=args.item, step=args.step, tool=args.tool, result=args.result,
                                             observed=args.observed, affected_issue_ids=args.issue, decisive=args.decisive,
                                             authorization_ref=args.authorization_ref), ensure_ascii=False, indent=2))

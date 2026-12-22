@@ -593,7 +593,7 @@ def close_cycle(output: Path, cycle_id: str, *, atoms: list[dict] | None = None,
         from .evidence_coverage import write_matrix
     except ImportError:
         from evidence_coverage import write_matrix
-    evidence = write_matrix(output, memory)
+    evidence = write_matrix(output, memory, review)
     if evidence["status"] == "omission":
         omitted = [row["item"] for row in evidence["items"] if row["status"] == "pendente_omissao"]
         errors.append("Cobertura probatória: omissão em " + ", ".join(omitted)

@@ -4,6 +4,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -14,10 +15,11 @@ CORE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CORE))
 sys.path.insert(0, str(CORE / "scripts"))
 
+from tests.reading import read_all  # noqa: E402
 from scripts.evidence_coverage import record_attempt, write_matrix  # noqa: E402
 from scripts.ingest_batch import ingest_batch  # noqa: E402
 from scripts.intake_ledger import load_ledger  # noqa: E402
-from scripts.report_check import (check_file, check_matrix, check_pre_petition, check_progress,  # noqa: E402
+from scripts.report_check import (TEMPLATE_GUIDANCE, parse_line, check_file, check_matrix, check_pre_petition, check_progress,  # noqa: E402
                                   check_report, main)
 
 TEMPLATES = CORE / "templates"
@@ -106,6 +108,8 @@ class AgainstTheCaseMatrix(unittest.TestCase):
         for step in ("host_capability", "local_tool"):
             record_attempt(self.case, item_id=refused["sha256"], step=step, tool="sintético", result="unavailable",
                            observed="Executável não é lido.")
+        self.assertEqual(write_matrix(self.case)["status"], "omission")  # the petition was extracted, not read
+        read_all(self.case)
         self.matrix = write_matrix(self.case)
 
     def write(self, text: str) -> Path:
@@ -291,6 +295,91 @@ class Packages(unittest.TestCase):
         self.assertEqual(result["counts"], {k: matrix["counts"].get(k, 0) for k in result["counts"]})
 
 
+class AdmissionsInText(unittest.TestCase):
+    """AG-13: who examined what, sentence by sentence (evaluation/coverage_phrases.json)."""
+
+    PHRASES = json.loads((Path(__file__).resolve().parents[3] / "evaluation" / "coverage_phrases.json").read_text(encoding="utf-8"))["phrases"]
+    COMPLETE = line(ex=4, imp=0, state="COMPLETA")
+
+    def refused(self, text: str) -> bool:
+        return check_report(text + "\n" + self.COMPLETE)["status"] == "fail"
+
+    def test_known_phrases(self):
+        for row in self.PHRASES:
+            if row["origin"] != "final":
+                with self.subTest(id=row["id"], text=row["text"]):
+                    self.assertEqual(self.refused(row["text"]), row["omission"])
+
+    def test_unseen_legitimate_phrases_are_not_refused(self):
+        # The recall on unseen admissions is low (1 of 10) and is published, not asserted as a quality.
+        self.assertEqual([r["id"] for r in self.PHRASES if r["origin"] == "final" and not r["omission"] and self.refused(r["text"])], [])
+
+    def test_quoted_sentence_is_a_warning(self):
+        result = check_report("O gerente disse: \"não li o seu atestado\".\n" + self.COMPLETE)
+        self.assertEqual(result["status"], "ok", result["errors"])
+        self.assertTrue(any("quem fala" in w for w in result["warnings"]))
+
+    def test_line_variants(self):
+        base = self.COMPLETE
+        for name, text in {"negrito": "**Cobertura:** " + base.split(": ", 1)[1].replace("Estado:", "**Estado:**"), "barra": base.replace(" · ", " | "),
+                           "ponto e vírgula": base.replace(" · ", "; "), "marcador": base.replace(" · ", " • "), "nbsp": base.replace(" ", "\u00a0"),
+                           "quebra": base.replace(" · Estado", "\n· Estado"), "sem auditoria": base.replace("AUDITORIA ", "")}.items():
+            with self.subTest(variant=name):
+                self.assertEqual((parse_line(text) or {}).get("estado"), "AUDITORIA COMPLETA")
+        single = "Cobertura: 1 item · 1 examinado · 0 com limitação · 0 pendente (impossibilidade) · 0 não recebido · 0 omissão · Estado: COMPLETA"
+        self.assertEqual(parse_line(single)["total"], 1)
+        thousands = parse_line("Cobertura: 1.234 itens · 1.231 examinados · 0 com limitação · 0 pendentes (impossibilidade) · 0 não recebidos · "
+                               "3 omissões · Estado: ANDAMENTO (300 de 2.081 páginas)")
+        self.assertEqual((thousands["total"], thousands["examinado"], thousands["vistos"], thousands["de"]), (1234, 1231, 300, 2081))
+        self.assertTrue(any("com ressalvas" in e for e in check_report(base + " COM RESSALVAS")["errors"]))
+
+
+class MatrixCoherence(unittest.TestCase):
+    """AG-14: one test per gap found in the audit."""
+
+    HEAD = "| Item | Unidades | Camadas exigidas | Camadas concluídas | Tentativas | Estado | Pendências e limitações |\n|---|---|---|---|---|---|---|\n"
+
+    def errors(self, *rows: str) -> str:
+        return " / ".join(check_matrix(self.HEAD + "\n".join(rows) + "\n")["errors"])
+
+    def test_attempts_must_describe_something(self):
+        for value in ("n/a", "não tentei", "nenhuma", "—", "", "não houve tentativa", "a tentar"):
+            with self.subTest(value=value):
+                self.assertIn("sem tentativa", self.errors(f"| a.opus | 0:42 | transcrição | — | {value} | pendente_impossibilidade | — |"))
+        self.assertEqual(self.errors("| a.opus | 0:42 | transcrição | — | sessão sem áudio; transcrição local indisponível | pendente_impossibilidade | aguarda |"), "")
+
+    def test_examined_with_exam_to_do(self):
+        self.assertIn("exame por fazer", self.errors("| a.pdf | 3 páginas | texto | texto 1–3 | — | examinado | visual não feito |"))
+        self.assertEqual(self.errors("| a.pdf | 3 páginas | texto | texto 1–3 | — | examinado | nada pendente |"), "")
+
+    def test_required_layer_not_done_and_page_ranges(self):
+        self.assertIn("não concluída: visual", self.errors("| a.pdf | 3 páginas | texto, visual | texto 1–3 | — | examinado | — |"))
+        self.assertIn("visual: faltam as páginas 1001–2081", self.errors("| a.pdf | 2.081 páginas | texto, visual | texto 1–2.081; visual 1–1.000 | — | examinado | — |"))
+        self.assertEqual(self.errors("| a.pdf | 2.081 páginas | texto, visual | todas | — | examinado | — |"), "")
+
+    def test_repeated_item(self):
+        row = "| a.pdf | 3 páginas | texto | texto 1–3 | — | examinado | — |"
+        self.assertIn("repetido", self.errors(row, row))
+
+    def test_summary_total_and_other_matrices_are_not_items(self):
+        summary = "| Estado | Quantidade |\n|---|---|\n| examinado | 1 |\n| nao_recebido | 0 |\n\n"
+        result = check_matrix(summary + self.HEAD + "| a.pdf | 3 páginas | texto | texto 1–3 | — | examinado | — |\n| **Total** | 3 | | | | 1 examinado | |\n")
+        self.assertEqual((result["errors"], result["items"]), ([], 1))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "matriz_teses.md").write_text("| Tese | Status |\n|---|---|\n| Horas extras | forte |\n", encoding="utf-8")
+            (root / "matriz_cobertura_probatoria.md").write_text(self.HEAD + "| a.pdf | 3 páginas | texto | texto 1–3 | — | examinado | — |\n", encoding="utf-8")
+            (root / "relatorio.md").write_text(line(total=1, ex=1, imp=0, state="COMPLETA"), encoding="utf-8")
+            package = check_file(root)
+            self.assertEqual(package["status"], "ok", package["errors"])
+            self.assertEqual(package["files"]["matriz"]["files"], ["matriz_cobertura_probatoria.md"])
+
+    def test_progress_with_thousands_and_words(self):
+        progress = check_progress("| Documento | Total | Vistas |\n|---|---|---|\n| A | 2.081 | todas |\n| B | 10 | todas menos 3 |\n| Total | 2.091 | — |\n")
+        self.assertEqual((progress["total"], progress["documents"][0]["vistas"]), (2091, 2081))
+        self.assertLess(progress["documents"][1]["vistas"], 10)
+
+
 class PrePetition(unittest.TestCase):
     FILLED = """# Ficha
 ## Via escolhida
@@ -315,6 +404,15 @@ Cobertura: 4 itens · 3 examinados · 0 com limitação · 1 pendentes (impossib
         self.assertEqual(check_pre_petition(self.FILLED)["errors"], [])
         errors = check_pre_petition((TEMPLATES / "pre_peticao.md").read_text(encoding="utf-8"))["errors"]
         self.assertTrue(any("Cobertura" in e for e in errors), errors)
+
+    def test_template_guidance_left_in_place(self):
+        template = (TEMPLATES / "pre_peticao.md").read_text(encoding="utf-8")
+        for guidance in TEMPLATE_GUIDANCE:
+            self.assertIn(guidance, template)
+        only_line = re.sub(r"Cobertura: N itens.*", line(total=4, ex=3, imp=1), template)
+        self.assertTrue(any("Texto do modelo" in e for e in check_pre_petition(only_line)["errors"]))
+        empty = self.FILLED.replace("Cartões de ponto de 2025.\n", "")
+        self.assertTrue(any("Seção vazia" in e for e in check_pre_petition(empty)["errors"]))
 
     def test_missing_section_blank_cell_and_andamento(self):
         text = self.FILLED.replace("## Prescrição", "## Outros").replace("sem identidade", "—")

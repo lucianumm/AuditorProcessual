@@ -1379,13 +1379,15 @@ def build_procedural_summary(
     pieces: Sequence[dict[str, Any]],
     coverage: dict[str, Any],
 ) -> dict[str, Any]:
+    # One snippet per page: a long page repeats it for every date and cue found in it.
+    snippets = {id(page): _page_snippet(page) for page in pages}
     events: list[dict[str, Any]] = []
     for page in pages:
         for date_value in page.dates or []:
             events.append({
                 "event_id": f"E{len(events) + 1:04d}",
                 "date": date_value,
-                "description": _page_snippet(page),
+                "description": snippets[id(page)],
                 "source": _page_source(page),
                 "confidence": "heuristic",
                 "review": "needs_review",
@@ -1400,7 +1402,7 @@ def build_procedural_summary(
         deadlines.append({
             "deadline_id": f"D{len(deadlines) + 1:04d}",
             "trigger_dates": page.dates or [],
-            "trigger": _page_snippet(page),
+            "trigger": snippets[id(page)],
             "source": _page_source(page),
             "due_date": None,
             "calculation_status": "needs_review",
@@ -1426,7 +1428,7 @@ def build_procedural_summary(
             evidence.append({
                 "evidence_id": f"EV{len(evidence) + 1:04d}",
                 "category": category,
-                "statement": _page_snippet(page),
+                "statement": snippets[id(page)],
                 "source": _page_source(page),
                 "nature": "documentary_mention",
                 "sufficiency": "not_assessed",

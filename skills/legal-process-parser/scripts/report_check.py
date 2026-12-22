@@ -9,13 +9,16 @@ inclusive no Python da própria sessão, sem rede. Confere:
 
 - a linha "Cobertura:" no corpo, com contagens que fecham e estado coerente;
 - a matriz em tabela, só com os cinco estados do gate, e a igualdade entre ela e a linha;
-- exame seletivo ou por amostragem declarado em qualquer camada (visual, texto, áudio);
+- exame seletivo, não feito ou por amostragem admitido em qualquer camada (visual, texto, áudio);
+- cada linha da matriz: camadas exigidas e concluídas, faixas de páginas, tentativas, item repetido;
 - andamento (ANDAMENTO) apresentado como auditoria;
 - o progresso por faixas (progresso_visual.md) contra o estado declarado;
 - a ficha de pré-petição, quando houver.
 
 Confere a declaração, não o exame em si: uma linha correta não prova que as páginas
-foram vistas nem que os áudios foram ouvidos. Saída 0 sem erro; 3 com erro; 2 se a
+foram vistas nem que os áudios foram ouvidos. A leitura do texto livre pega só parte das
+frases que admitem omissão (medida em evaluation/coverage_phrases.json): aprovação não é
+prova de exame completo. Saída 0 sem erro; 3 com erro; 2 se a
 entrada não puder ser lida.
 """
 from __future__ import annotations
@@ -29,6 +32,11 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+try:
+    from .coverage_language import admissions
+except ImportError:
+    from coverage_language import admissions  # type: ignore
+
 STATES = ("examinado", "examinado_com_limitacao", "pendente_impossibilidade", "nao_recebido", "pendente_omissao")
 LINE_KEYS = {"examinado": "examinado", "examinado_com_limitacao": "limitacao",
              "pendente_impossibilidade": "impossibilidade", "nao_recebido": "nao_recebido", "pendente_omissao": "omissao"}
@@ -41,36 +49,26 @@ def fold(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).lower()
 
 
+_SEP = r"\s*[·•|;,–—-]?\s*"
 LINE_RE = re.compile(
-    r"cobertura:\s*(?P<total>\d+)\s+itens?\s*·\s*(?P<examinado>\d+)\s+examinados?\s*·\s*"
-    r"(?P<limitacao>\d+)\s+com\s+limitacao\s*·\s*(?P<impossibilidade>\d+)\s+pendentes?\s*\(impossibilidade\)\s*·\s*"
-    r"(?P<nao_recebido>\d+)\s+nao\s+recebidos?\s*·\s*(?P<omissao>\d+)\s+omiss(?:ao|oes)\s*·\s*"
-    r"estado:\s*\**\s*(?P<estado>auditoria\s+(?:completa|parcial|bloqueada)|andamento|incompleta\s+por\s+omissao)"
-    r"(?:\s*\(\s*(?P<vistos>\d+)\s+de\s+(?P<de>\d+)[^)]*\))?")
+    r"cobertura:\s*(?P<total>\d+)\s+ite(?:m|ns)" + _SEP + r"(?P<examinado>\d+)\s+examinados?" + _SEP +
+    r"(?P<limitacao>\d+)\s+com\s+limitac(?:ao|oes)" + _SEP + r"(?P<impossibilidade>\d+)\s+pendentes?\s*\(?(?:por\s+)?impossibilidade\)?" + _SEP +
+    r"(?P<nao_recebido>\d+)\s+nao\s+recebidos?" + _SEP + r"(?P<omissao>\d+)\s+omiss(?:ao|oes)" + _SEP +
+    r"estado:\s*(?P<estado>(?:auditoria\s+)?(?:completa|parcial|bloqueada)|andamento|incompleta\s+por\s+omissao)"
+    r"(?P<ressalva>\s+com\s+ressalvas?)?(?:\s*\(\s*(?P<vistos>\d+)\s+de\s+(?P<de>\d+)[^)]*\))?")
+THOUSANDS_RE = re.compile(r"(?<![\d.,/-])(\d{1,3})((?:\.\d{3})+)(?![\d,/-]|\.\d)")
 PLACEHOLDER_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-SELECTIVE_WORDS = r"(?:seletiv\w*|por\s+amostragem|amostra\w*|pontua(?:l|is)|dirigid\w*|focal|foca(?:is|da|das|do|dos))"
-# Exam chosen to be partial, in any layer (rule 5: omission, never PARCIAL).
-SELECTIVE_RE = re.compile(
-    r"(?:revisao|inspecao|exame|analise|leitura|cobertura|conferencia|verificacao|validacao|triagem|escuta)\s+"
-    r"(?:(?:visua(?:l|is)|semantica|textua(?:l|is)|integral|do\s+texto|da\s+conversa|dos?\s+audios?)\s+)?"
-    r"(?:\w+\s+){0,1}?" + SELECTIVE_WORDS +
-    r"|visua(?:l|is)\s+(?:seletiv\w*|pontua(?:l|is)|parcia(?:l|is)|amostra\w*)"
-    r"|triagem\s+visual|triad[ao]s\s+visualmente|quadros\s+amostra\w*"
-    r"|(?:seletiv\w*|amostragem|amostra)\s+(?:d[aeo]s?\s+)?(?:paginas|imagens|documentos|mensagens|linhas|audios)"
-    r"|nao\s+houve\s+(?:validacao|revisao|verificacao|inspecao|leitura|escuta|transcricao|conferencia)\b[^.\n]{0,60}?"
-    r"(?:de\s+todas|de\s+todos|integral|individual|completa)"
-    r"|cobertura\s+visual\s+(?:integral|total|completa)\b[^.\n]{0,80}?nao\s+(?:foi\s+)?(?:certificad|realizad|feit)\w*")
-MEDIA_GAP_RE = re.compile(
-    r"\b\d*\s*(?:audios?|videos?|gravacoes|gravacao|midias?)\b[^.\n|]{0,60}?"
-    r"(?:nao\s+transcrit\w*|sem\s+transcri\w*|sem\s+escuta|nao\s+ouvid\w*|audio\s+nao\s+analisad\w*|sem\s+som)"
-    r"|sem\s+transcricao\s+(?:de\s+|do\s+)?(?:som|audio)|audio\s+nao\s+(?:analisad|ouvid|transcrit)\w*"
-    )
 GENERIC_MEDIA_RE = re.compile(r"(?:atos|links?\s+de\s+atos)\s+(?:com\s+referencia\s+)?audiovisua(?:l|is)[^.\n]{0,40}?"
                               r"nao\s+(?:foram\s+)?reproduzid\w*|midias?\s+nao\s+reproduzid\w*")
 CLAIM_RE = re.compile(r"\b(?:auditoria|cobertura|revisao|analise|leitura|exame)\s+(?:integral|completa|total)\b")
 AUDIT_LABEL_RE = re.compile(r"\bauditoria\s+(?:focal\s+)?(?:parcial|completa|integral|processual\s+parcial)\b"
                             r"|estado:\s*\**\s*(?:auditoria|parcial)\b")
 RANGE_RE = re.compile(r"(\d+)\s*(?:[-–—]|a|ate)\s*(\d+)|(\d+)")
+
+
+def numbers(text: str) -> str:
+    """"2.081" is two thousand and eighty-one, not 2."""
+    return THOUSANDS_RE.sub(lambda m: m.group(1) + m.group(2).replace(".", ""), text)
 
 
 def _sentence(text: str, start: int, end: int) -> str:
@@ -85,13 +83,18 @@ def _quotes(text: str, regex: re.Pattern[str], limit: int = 3) -> list[str]:
 
 
 def parse_line(text: str) -> dict[str, Any] | None:
-    lines = list(LINE_RE.finditer(fold(PLACEHOLDER_RE.sub(" ", text))))
+    plain = re.sub(r"[*`]|(?<!\w)_|_(?!\w)|^\s*>+", " ", fold(PLACEHOLDER_RE.sub(" ", text)), flags=re.MULTILINE)
+    lines = list(LINE_RE.finditer(numbers(plain)))
     if not lines:
         return None
     match = lines[-1]  # the final reconference block prevails over earlier drafts
     data: dict[str, Any] = {key: int(match.group(key)) for key in
                             ("total", "examinado", "limitacao", "impossibilidade", "nao_recebido", "omissao")}
     data["estado"] = re.sub(r"\s+", " ", match.group("estado").upper())
+    if data["estado"] in {"COMPLETA", "PARCIAL", "BLOQUEADA"}:
+        data["estado"] = "AUDITORIA " + data["estado"]
+    if match.group("ressalva"):
+        data["ressalva"] = True
     if match.group("vistos"):
         data["vistos"], data["de"] = int(match.group("vistos")), int(match.group("de"))
     data["occurrences"] = len(lines)
@@ -140,37 +143,87 @@ def classify_state(value: str) -> str | None:
     return None
 
 
+ITEM_HEADERS = ("item", "arquivo", "documento", "midia", "prova", "fonte", "peca", "bloco", "evidencia", "id")
+NO_ATTEMPT_RE = re.compile(r"^(?:n\s*/?\s*a|nao\s+(?:tent\w+|houve|se\s+aplica|aplicavel|ha|fiz|registrad\w+)|nenhum\w*|sem\s+tentativas?|pendente|a\s+tentar)\b[^;]{0,20}$|^[-—–.?\s]*$")
+UNDONE_RE = re.compile(r"\bnao\s+(?:feit|vist|lid|ouvid|examinad|realizad|conferid\w*\s+visual|transcrit|inspecionad|abert)\w*|\bpendentes?\b|\bfalt(?:a|am|ou|ando)\b|"
+                       r"\bsem\s+(?:exame|leitura|inspecao|escuta|transcricao|visual)\b|\bpor\s+(?:ler|ver|ouvir|examinar)\b")
+ALL_RE = re.compile(r"\b(?:tod[oa]s|integra(?:l|is)|complet[oa]s?|pela\s+versao)\b")
+
+
+def is_coverage_table(header: list[str]) -> bool:
+    """One row per item with its state; a count by state ("Estado | Quantidade") or a table of theses is not."""
+    folded = [fold(c).strip(" *`") for c in header]
+    return any(c in STATE_HEADERS for c in folded) and any(re.match(rf"(?:{'|'.join(ITEM_HEADERS)})s?\b", c) for c in folded)
+
+
+def _row_problems(cells: dict[str, str], state: str) -> list[str]:
+    problems = []
+    done, required = fold(cells.get("concluidas", "")), fold(cells.get("exigidas", ""))
+    if state == "pendente_impossibilidade" and NO_ATTEMPT_RE.match(fold(cells.get("tentativas", "")).strip()):
+        problems.append("impossibilidade sem tentativa registrada: sem tentativas, é omissão")
+    if state not in {"examinado", "examinado_com_limitacao"}:
+        return problems
+    pending = fold(cells.get("pendencias", ""))
+    if UNDONE_RE.search(re.sub(r"\b(?:nada|nenhum\w*|sem)\s+penden\w+", " ", pending)):
+        problems.append(f"examinado com exame por fazer (\"{pending[:60]}\")")
+    if "concluidas" in cells and "exigidas" in cells and not ALL_RE.search(done):
+        missing = [layer for layer in re.split(r"[,;+/]|\be\b", required) if len(layer.strip()) > 2 and layer.split()[0][:6] not in done]
+        if missing:
+            problems.append("camada exigida e não concluída: " + ", ".join(layer.strip() for layer in missing))
+    units = re.search(r"(\d+)\s*(?:pag|pp|fl|folha)", numbers(fold(cells.get("unidades", ""))))
+    if units:
+        for part in done.split(";"):
+            name = part.strip().split(" ")[0]
+            seen = _pages(part) if re.match(r"(?:visual|texto|leitura)", name) else set()
+            absent = sorted(set(range(1, int(units.group(1)) + 1)) - seen) if seen else []
+            if absent:
+                problems.append(f"{name}: faltam as páginas {_ranges(absent)}")
+    return problems
+
+
 def check_matrix(text: str) -> dict[str, Any]:
-    """Every coverage table row must use one of the five gate states; impossibility needs attempts."""
+    """Every coverage row must use one of the five gate states and be coherent with its own columns."""
     errors: list[str] = []
     counts = {state: 0 for state in STATES}
     unknown: dict[str, int] = {}
-    tables = [(h, r) for h, r in _tables(PLACEHOLDER_RE.sub(" ", text)) if any(fold(c) in STATE_HEADERS for c in h)]
+    seen: dict[str, int] = {}
+    problems: dict[str, list[str]] = {}
+    tables = [(h, r) for h, r in _tables(PLACEHOLDER_RE.sub(" ", text)) if is_coverage_table(h)]
     if not tables:
-        return {"errors": ["Matriz sem tabela com coluna \"Estado\" (um item por linha, estados do gate)"],
+        return {"errors": ["Matriz sem tabela com colunas de item e \"Estado\" (um item por linha, estados do gate)"],
                 "counts": None, "items": 0}
-    no_attempts = 0
     for header, rows in tables:
-        folded = [fold(c) for c in header]
+        folded = [fold(c).strip(" *`") for c in header]
         column = next(i for i, c in enumerate(folded) if c in STATE_HEADERS)
-        attempts = next((i for i, c in enumerate(folded) if c.startswith("tentativa")), None)
+        item_column = next(i for i, c in enumerate(folded) if re.match(rf"(?:{'|'.join(ITEM_HEADERS)})s?\b", c))
+        named = {key: i for i, c in enumerate(folded) for key, start in (("exigidas", "camadas exig"), ("concluidas", "camadas conc"),
+                 ("tentativas", "tentativa"), ("pendencias", "pendencia"), ("unidades", "unidade")) if c.startswith(start)}
         for row in rows:
             if len(row) <= column or not any(row):
+                continue
+            item = fold(row[item_column]).strip(" *`") if len(row) > item_column else ""
+            if re.match(r"(?:sub)?tota(?:l|is)\b|soma\b", item):
                 continue
             state = classify_state(row[column])
             if state is None:
                 unknown[row[column][:60]] = unknown.get(row[column][:60], 0) + 1
                 continue
             counts[state] += 1
-            if state == "pendente_impossibilidade" and (attempts is None or len(row) <= attempts
-                                                       or fold(row[attempts]) in {"", "—", "-", "nenhuma"}):
-                no_attempts += 1
+            if item not in {"", "—", "-"}:
+                seen[item] = seen.get(item, 0) + 1
+            cells = {key: row[i] for key, i in named.items() if len(row) > i}
+            cells.setdefault("tentativas", "")
+            for problem in _row_problems(cells, state):
+                problems.setdefault(problem, []).append(row[item_column][:50])
     if unknown:
         listed = "; ".join(f"\"{k}\" ({v})" for k, v in sorted(unknown.items(), key=lambda kv: -kv[1])[:5])
         errors.append(f"Estados fora do gate em {sum(unknown.values())} linha(s): {listed}. Use examinado, "
                       "examinado_com_limitacao, pendente_impossibilidade, nao_recebido ou pendente_omissao")
-    if no_attempts:
-        errors.append(f"{no_attempts} item(ns) pendente(s) por impossibilidade sem tentativa registrada: sem tentativas, é omissão")
+    for problem, items in problems.items():
+        errors.append(f"{len(items)} linha(s) com {problem} — {', '.join(items[:3])}")
+    repeated = [f"{name} ({count}x)" for name, count in seen.items() if count > 1]
+    if repeated:
+        errors.append("Item repetido na matriz: " + ", ".join(repeated[:5]))
     return {"errors": errors, "counts": counts, "items": sum(counts.values()) + sum(unknown.values())}
 
 
@@ -178,7 +231,7 @@ def check_matrix(text: str) -> dict[str, Any]:
 
 def _pages(spec: str) -> set[int]:
     pages: set[int] = set()
-    for match in RANGE_RE.finditer(fold(spec)):
+    for match in RANGE_RE.finditer(numbers(fold(spec))):
         if match.group(3):
             pages.add(int(match.group(3)))
         else:
@@ -214,11 +267,13 @@ def check_progress(text: str) -> dict[str, Any]:
         for row in rows:
             if len(row) <= max(total_col, seen_col) or not row[0]:
                 continue
-            digits = re.findall(r"\d+", row[total_col])
-            if not digits:
+            digits = re.findall(r"\d+", numbers(row[total_col]))
+            if not digits or re.match(r"(?:sub)?total\b", fold(row[0]).strip(" *`")):
                 continue
             total = int(digits[0])
             seen = {p for p in _pages(row[seen_col]) if 1 <= p <= total}
+            if not seen and ALL_RE.search(fold(row[seen_col])) and not re.search(r"\bnao\b|\bsem\b|\bexceto\b|\bmenos\b", fold(row[seen_col])):
+                seen = set(range(1, total + 1))
             outside = {p for p in _pages(row[seen_col]) if p > total}
             if outside:
                 errors.append(f"{row[0]}: faixa vista além do total ({total})")
@@ -234,6 +289,15 @@ PRE_PETITION_SECTIONS = {
     "via": "Via escolhida", "pedidos": "Pedidos e períodos", "processos": "Pedido × processos anteriores",
     "prescri": "Prescrição", "diverg": "Divergências entre fontes", "provas": "Provas faltantes", "cobertura": "Cobertura",
 }
+# Guidance of templates/pre_peticao.md: left in place, the section was not filled (kept equal by a test).
+TEMPLATE_GUIDANCE = (
+    "Ação (rito, juízo, competência) ou incidente no processo existente, com o motivo.",
+    "Cada pedido com período, base de cálculo e fonte da prova.",
+    "Marco inicial (fim do aviso prévio projetado, OJ 83 SDI-1), bienal, quinquenal e interrupções.",
+    "Datas, valores e fatos que diferem entre documentos, com a fonte prevalente e o porquê.",
+    "Cada prova a pedir, para que fato e a quem.",
+    "0000000-00.2024.5.00.0000",
+)
 UNFILLED_RE = re.compile(r"\{\{[^}]*\}\}|\ba\s+definir\b|\btodo\b|\bxxx\b|\[preencher[^\]]*\]")
 
 
@@ -245,6 +309,13 @@ def check_pre_petition(text: str) -> dict[str, Any]:
     for key, name in PRE_PETITION_SECTIONS.items():
         if not any(key in h for h in headings):
             errors.append(f"Ficha de pré-petição sem a seção \"{name}\"")
+    flat = re.sub(r"\s+", " ", body)
+    guidance = [g for g in TEMPLATE_GUIDANCE if fold(g) in flat]
+    if guidance:
+        errors.append("Texto do modelo no lugar do conteúdo: " + "; ".join(f"\"{g[:60]}\"" for g in guidance))
+    for heading, content in re.findall(r"^#{2,4}\s*(.+)\n((?:(?!#{1,4}\s).*\n?)*)", body, re.MULTILINE):
+        if any(key in heading for key in PRE_PETITION_SECTIONS) and not content.strip():
+            errors.append(f"Seção vazia: \"{heading.strip()}\"")
     unfilled = sorted(set(m.group(0) for m in UNFILLED_RE.finditer(body)))
     if unfilled:
         errors.append(f"Campos não preenchidos: {', '.join(unfilled[:5])}")
@@ -277,8 +348,10 @@ def check_report(text: str, matrix: dict[str, Any] | None = None, *, matrix_coun
     body = fold(PLACEHOLDER_RE.sub(" ", text))
     line = parse_line(text)
     in_progress = bool(line and line["estado"] in PROGRESS_STATES)
-    selective = _quotes(body, SELECTIVE_RE)
-    media_gaps = _quotes(body, MEDIA_GAP_RE)
+    admitted = admissions(re.sub(r"\bcobertura:\W*\d[^\n]*", "", body))
+    selective, media_gaps, gaps = ([a["sentence"] for a in admitted if a["kind"] == kind and a["certainty"] == "certain"][:3]
+                                   for kind in ("partial", "media", "gap"))
+    doubtful = [a["sentence"] for a in admitted if a["certainty"] == "doubtful"][:3]
     if line is None:
         refers_annex = "matriz_cobertura" in body or "anexo" in body
         errors.append("Linha \"Cobertura:\" ausente do corpo do relatório"
@@ -287,6 +360,8 @@ def check_report(text: str, matrix: dict[str, Any] | None = None, *, matrix_coun
                         "W não recebidos · 0 omissões · Estado: …")
     else:
         parts = line["examinado"] + line["limitacao"] + line["impossibilidade"] + line["nao_recebido"] + line["omissao"]
+        if line.get("ressalva"):
+            errors.append("Estado \"com ressalvas\" não existe: usar COMPLETA, PARCIAL, BLOQUEADA ou ANDAMENTO e pôr a ressalva na linha do item")
         if parts != line["total"]:
             errors.append(f"Contagens não fecham: {parts} por estado para {line['total']} itens")
         pending = line["impossibilidade"] + line["nao_recebido"]
@@ -318,6 +393,11 @@ def check_report(text: str, matrix: dict[str, Any] | None = None, *, matrix_coun
     if media_gaps and not in_progress and (line is None or not line["impossibilidade"]):
         errors.append("Mídia sem transcrição ou sem escuta declarada sem pendência por impossibilidade (tentativas da "
                       f"escada) nem andamento: {'; '.join(repr(s) for s in media_gaps)}")
+    if gaps and not in_progress and (line is None or not line["impossibilidade"]):
+        errors.append("Exame não feito admitido no texto, sem pendência por impossibilidade nem andamento: "
+                      + "; ".join(repr(s) for s in gaps))
+    if doubtful:
+        warnings.append("Frase entre aspas que pode admitir exame não feito; conferir quem fala: " + "; ".join(repr(s) for s in doubtful))
     generic = _quotes(body, GENERIC_MEDIA_RE)
     if generic:
         warnings.append("Mídias citadas descritas em bloco: listar uma linha por mídia citada e não recebida, "
@@ -361,8 +441,9 @@ def check_report(text: str, matrix: dict[str, Any] | None = None, *, matrix_coun
 
 def _case_matrix(case_dir: Path) -> dict[str, Any]:
     path = case_dir / "matriz_cobertura_probatoria.json"
-    if path.is_file():
+    if path.is_file() and not (case_dir / "case_memory.json").is_file():
         return json.loads(path.read_text(encoding="utf-8"))
+    # With the case at hand the matrix is rebuilt: a stored one may predate later readings or files.
     try:
         from .evidence_coverage import write_matrix
     except ImportError:
@@ -395,8 +476,10 @@ def _package_texts(package: Path) -> dict[str, str]:
     return texts
 
 
-def _role(name: str) -> str | None:
+def _role(name: str, text: str = "") -> str | None:
     base = fold(Path(name).stem)
+    if "matriz" in base and "cobertura" not in base and not any(is_coverage_table(h) for h, _ in _tables(text)):
+        return None  # matriz_teses.md, matriz_de_provas.md: other tables of the delivery
     for role, keys in (("matrix", ("matriz",)), ("progress", ("progresso",)), ("pre_petition", ("pre_peticao", "prontidao")),
                        ("report", ("relatorio",))):
         if any(key in base for key in keys):
@@ -409,7 +492,7 @@ def check_package(package: Path, case_dir: Path | None = None) -> dict[str, Any]
     texts = _package_texts(package)
     roles: dict[str, list[str]] = {}
     for name in texts:
-        role = _role(name)
+        role = _role(name, texts[name])
         if role:
             roles.setdefault(role, []).append(name)
     errors: list[str] = []

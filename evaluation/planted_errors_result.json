@@ -1,6 +1,6 @@
 {
-  "foreseen_total": 45,
-  "foreseen_detected": 45,
+  "foreseen_total": 52,
+  "foreseen_detected": 52,
   "foreseen_rate": 1.0,
   "unforeseen_total": 2,
   "unforeseen_detected": 0,
@@ -273,6 +273,48 @@
       "id": "E45",
       "kind": "engine_input",
       "control": "engine_input",
+      "detected": true
+    },
+    {
+      "id": "E46",
+      "kind": "evidence_coverage",
+      "control": "evidence_coverage",
+      "detected": true
+    },
+    {
+      "id": "E47",
+      "kind": "evidence_coverage",
+      "control": "evidence_coverage",
+      "detected": true
+    },
+    {
+      "id": "E48",
+      "kind": "delivered_report",
+      "control": "delivered_report",
+      "detected": true
+    },
+    {
+      "id": "E49",
+      "kind": "delivered_report",
+      "control": "delivered_report",
+      "detected": true
+    },
+    {
+      "id": "E50",
+      "kind": "delivered_matrix",
+      "control": "delivered_matrix",
+      "detected": true
+    },
+    {
+      "id": "E51",
+      "kind": "delivered_matrix",
+      "control": "delivered_matrix",
+      "detected": true
+    },
+    {
+      "id": "E52",
+      "kind": "delivered_matrix",
+      "control": "delivered_matrix",
       "detected": true
     },
     {

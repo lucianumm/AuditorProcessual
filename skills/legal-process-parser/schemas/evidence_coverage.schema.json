@@ -32,6 +32,7 @@
           "done_layers": {"type": "array", "items": {"type": "string"}},
           "pending_reasons": {"type": "array", "items": {"type": "string"}},
           "limitations": {"type": "array", "items": {"type": "string"}},
+          "awaiting_reading_only": {"type": "boolean"},
           "status": {"enum": ["examinado", "examinado_com_limitacao", "pendente_impossibilidade", "pendente_omissao", "nao_recebido"]},
           "attempts": {"type": "array", "items": {
             "type": "object", "required": ["step", "tool", "result", "observed"],

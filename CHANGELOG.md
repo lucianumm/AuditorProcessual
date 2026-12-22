@@ -47,6 +47,10 @@
   - **Execução penal (AG-05):** progressão pela lei do fato, com as Leis 14.994/2024, 15.358/2026 e 15.402/2026, comparação entre leis e retroação só da mais favorável; exceção da Lei 15.160/2025 ao art. 115 do CP.
   - **Atualização monetária (AG-06):** civil antes de 30/08/2024 pela SELIC (STJ, Tema 1368), e juros fixos só com título ou coisa julgada; regime `fazenda_ec136` para requisitórios (IPCA + 2% ao ano, com teto na SELIC).
   - **MCP com 35 ferramentas:** novas `check_penal_prescription` e `calculate_sentence_progression`. Erros plantados E38–E45.
+  - **Leitura na matriz (AG-01; muda o estado de casos abertos):** texto extraído e não lido é omissão. A camada `leitura` só se completa com recibo válido para o conteúdo atual da página (`case_packet.py`, releitura do ciclo, `evidence_coverage.py read` ou revisão por página). Vale também para transcrição automática. Caso aberto volta a `INCOMPLETA POR OMISSÃO` até a leitura ser registrada; documento novo não desfaz a leitura dos outros. `ingest_batch.py` só sai com código 3 quando sobra pendência além da leitura.
+  - **Conferidor (AG-13, AG-14):** decide por frase quem examinou e o que foi negado (`coverage_language.py`): "Os áudios não foram ouvidos" reprova; "a perícia foi por amostragem" não. A linha `Cobertura:` aceita negrito, milhar, singular e outros separadores. A matriz é achada pelo cabeçalho e conferida linha a linha: camada exigida e não concluída, faixa de páginas incompleta, tentativa "n/a", item repetido, "examinado" com exame por fazer. Ficha de pré-petição com o texto do modelo é recusada.
+  - **Limite medido do conferidor:** em 20 frases escritas depois das regras prontas, nenhum alarme falso nas 10 legítimas, mas só 1 das 10 admissões de omissão foi pega (`evaluation/coverage_phrases.json`). Aprovação do conferidor não prova exame completo; o controle forte é o recibo de leitura.
+  - **Desempenho:** o resumo processual deixou de reprocessar a página a cada data (conversa de 3.000 mensagens: 21 s para 4 s). Erros plantados E46–E52.
 
 ## 1.1.0 — 2026-11-27
 

@@ -389,7 +389,9 @@ def ingest_batch(input_path: Path, output: Path, *, task: str = "ingest", max_de
     totals = ledger_summary(load_ledger(output))
     matrix = json.loads((output / "matriz_cobertura_probatoria.json").read_text(encoding="utf-8"))
     return {"input": str(input_path), "received": totals, "results": results,
-            "evidence_coverage": {"status": matrix["status"], "line": matrix["reconference_line"]},
+            "evidence_coverage": {"status": matrix["status"], "line": matrix["reconference_line"],
+                                  "omissions_beyond_reading": sum(row["status"] == "pendente_omissao" and not row.get("awaiting_reading_only")
+                                                                  for row in matrix["items"])},
             "files": ["recebimento.md", "matriz_cobertura_probatoria.md"]}
 
 
@@ -411,7 +413,8 @@ def main() -> int:
         print(json.dumps({"error": str(error)}, ensure_ascii=False))
         return 2
     print(json.dumps({k: v for k, v in report.items() if k != "results"}, ensure_ascii=False, indent=2))
-    return 0 if report["evidence_coverage"]["status"] != "omission" else 3
+    # Right after intake everything is still unread; the exit code reports what intake itself left behind.
+    return 3 if report["evidence_coverage"]["omissions_beyond_reading"] else 0
 
 
 if __name__ == "__main__":

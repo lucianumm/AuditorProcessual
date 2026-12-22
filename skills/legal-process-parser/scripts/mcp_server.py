@@ -202,6 +202,9 @@ def _tool_evidence_coverage(args: dict[str, Any]) -> dict[str, Any]:
                                       affected_issue_ids=list(args.get("affected_issue_ids") or []),
                                       decisive=bool(args.get("decisive", False)),
                                       authorization_ref=args.get("authorization_ref"))
+    elif action == "read":
+        recorded = mod.record_reading(output, item_id=str(args.get("item_id") or ""), tool=str(args.get("tool") or ""),
+                                      observed=str(args.get("observed") or ""), pages=args.get("pages"))
     elif action == "missing":
         recorded = mod.register_missing(output, label=str(args.get("label") or ""), cited_at=str(args.get("cited_at") or ""),
                                         description=str(args.get("description") or ""),
@@ -218,7 +221,7 @@ def _tool_evidence_coverage(args: dict[str, Any]) -> dict[str, Any]:
             return dict(result, status="fail" if result["errors"] else "ok")
         return checker.check_file(report, output)
     elif action != "matrix":
-        raise ValueError("action deve ser matrix, attempt, missing, resolve ou check_report")
+        raise ValueError("action deve ser matrix, read, attempt, missing, resolve ou check_report")
     matrix = mod.write_matrix(output)
     return {"recorded": recorded, "status": matrix["status"], "status_label": matrix["status_label"],
             "reconference_line": matrix["reconference_line"], "items": matrix["items"],
@@ -580,10 +583,11 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "evidence_coverage",
-        "description": "Gate de cobertura probatória estrita: matriz por item (examinado, com limitação, impossibilidade, não recebido, omissão), registro de tentativa observada da escada (capacidade da sessão, ferramenta local, pedido ao usuário, via externa autorizada) e de prova citada não recebida; check_report confere a linha \"Cobertura:\" do relatório ou do pacote entregue (matriz em tabela, progresso por faixas, ficha de pré-petição). Omissão bloqueia a entrega.",
+        "description": "Gate de cobertura probatória estrita (texto extraído e não lido é omissão; ler com read_case_batch, ou registrar com action=read a leitura feita no visualizador da sessão): matriz por item (examinado, com limitação, impossibilidade, não recebido, omissão), registro de tentativa observada da escada (capacidade da sessão, ferramenta local, pedido ao usuário, via externa autorizada) e de prova citada não recebida; check_report confere a linha \"Cobertura:\" do relatório ou do pacote entregue (matriz em tabela, progresso por faixas, ficha de pré-petição). Omissão bloqueia a entrega.",
         "inputSchema": {"type": "object", "properties": {
             "output_dir": {"type": "string", "description": "Diretório do caso"},
-            "action": {"type": "string", "enum": ["matrix", "attempt", "missing", "resolve", "check_report"], "default": "matrix"},
+            "action": {"type": "string", "enum": ["matrix", "read", "attempt", "missing", "resolve", "check_report"], "default": "matrix"},
+            "pages": {"type": "array", "items": {"type": "integer", "minimum": 1}, "description": "read: páginas lidas; ausente = todas"},
             "report_path": {"type": "string", "description": "check_report: relatório (.md/.txt), pasta ou ZIP da entrega (relatório, matriz, progresso, pré-petição)"},
             "pre_petition": {"type": "boolean", "default": False, "description": "check_report: conferir report_path como ficha de pré-petição"},
             "by": {"type": "string", "description": "resolve: SHA-256 do documento ingerido que examinou o item"},

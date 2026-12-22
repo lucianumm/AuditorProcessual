@@ -32,7 +32,7 @@ lido tudo.
    arquivo de sistema), expande pacotes e anexos, converte `.doc/.xls/.ppt` quando há
    LibreOffice e reconstrói relatórios e matriz do caso inteiro. Leia com
    `case_packet.py` até `reading_progress` (ou `case_packet.py --progress`) indicar
-   `complete: true`.
+   `complete: true`; até lá, o texto extraído conta como omissão na matriz.
 
 6. **Recusado não some.** Formato não lido, senha, pacote corrompido: o item fica no
    recibo e na matriz com o motivo e o pedido ao usuário (PDF, senha, arquivos soltos).

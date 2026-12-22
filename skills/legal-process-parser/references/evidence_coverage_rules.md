@@ -1,17 +1,16 @@
 # Gate de cobertura probatória estrita
 
-Vale para auditoria, prova, análise e peça com corpus anexado.
+Vale para auditoria, prova, análise e peça com corpus.
 
 1. **Inventário antes da análise.** Liste cada arquivo recebido, cada item
    embutido (anexo de e-mail, conteúdo de ZIP, imagem em DOCX/PDF) e cada mídia
    citada nos autos mas não recebida, com tipo, páginas ou duração e hash quando
-   acessível. Relevância só se decide depois do exame; item não examinado nunca é
-   "irrelevante". Envio volumoso: `bulk_intake_rules.md`.
+   acessível. Relevância só se decide depois do exame. Envio volumoso: `bulk_intake_rules.md`.
 
 2. **Processar não é examinar.** Extração textual, renderização, conversão,
-   indexação, hash, metadados, nome de arquivo ou resumo automático não constituem
-   exame. Um item está examinado quando seu conteúdo foi lido, visto ou ouvido na
-   camada exigida e o resultado ficou registrado com página, região ou tempo.
+   indexação, hash, metadados, nome de arquivo ou resumo automático não são exame.
+   Item examinado: conteúdo lido, visto ou ouvido na camada exigida, com o
+   resultado registrado por página, região ou tempo.
 
 3. **Camadas exigidas.**
    - Documento e imagem: leitura textual e inspeção visual de cada página, em
@@ -71,7 +70,8 @@ Vale para auditoria, prova, análise e peça com corpus anexado.
    ferramenta e referência, tentativas e falhas, estado, fatos/questões afetados e
    impacto. Sem execução local, a matriz é declarada pelo modelo, não atestada.
    "Estado" só com os da regra 5 (`templates/matriz_cobertura_chat.md`); siglas
-   próprias reprovam. Mídia citada e não recebida: uma linha cada.
+   próprias, item repetido e faixa menor que o total reprovam. Mídia citada e não
+   recebida: uma linha cada.
 
 9. **Estado da auditoria.**
    - **COMPLETA**: todos os itens examinados; limitações declaradas não afetam
@@ -94,11 +94,12 @@ Vale para auditoria, prova, análise e peça com corpus anexado.
 
 ## Execução local (quando houver código)
 
-- `media_tools.py probe|frames|transcribe|transcribe-batch|skeleton`: duração,
-  quadros, transcrição offline (não baixa nem envia), lote retomável.
+- `media_tools.py probe|frames|transcribe|transcribe-batch|skeleton`: transcrição
+  offline (não baixa nem envia), lote retomável.
   Falha observada vira tentativa. WhatsApp: `whatsapp_timeline.py`.
 - `ingest_document.py --media-transcripts transcricao.json` (schema
   `media_transcript`); imagens e páginas: `--image-descriptions`.
-- `evidence_coverage.py saida attempt|missing|matrix` gera
-  `matriz_cobertura_probatoria.md` e a linha de reconferência; com omissão, a
-  validação final recusa a entrega.
+- `evidence_coverage.py saida attempt|missing|read|matrix` gera
+  `matriz_cobertura_probatoria.md` e a linha; omissão bloqueia a entrega. Texto
+  extraído sem recibo de leitura é omissão: ler com `case_packet.py` ou
+  registrar a leitura feita no visualizador (`read`).

@@ -174,44 +174,70 @@ def check_reading_coverage(review: dict, memory: dict, output: Path | None = Non
     return list(dict.fromkeys(errors))
 
 
+def _receipts(output: Path):
+    """Reading batches and cycle rereads; an altered receipt is not evidence of anything."""
+    for path in sorted((output / "reading_receipts").glob("*.json")) + sorted((output / "request_cycles").glob("*/cycle.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        found = (data.get("reread") or {}).get("receipts", []) if path.name == "cycle.json" else [data]
+        for receipt in found:
+            if isinstance(receipt, dict) and receipt.get("receipt_id") == identity({k: v for k, v in receipt.items() if k != "receipt_id"}):
+                yield receipt
+
+
+def reading_spans(output: Path, memory: dict) -> dict[tuple[str, str], list[list[int]]]:
+    """Intervals delivered for reading, valid only while the page keeps the content that was delivered.
+
+    The bond is to the page content, not to the corpus: a new document does not undo the reading of the others.
+    """
+    pages = {f"{doc['sha256']}:{page['pdf_page']}": page for doc in memory.get("documents", []) for page in doc.get("pages", [])}
+    revisions = {page_id: page_revision(page) for page_id, page in pages.items()}
+    covered: dict[tuple[str, str], list[list[int]]] = {}
+    for receipt in _receipts(output):
+        for segment in receipt.get("segments", []):
+            page = pages.get(segment.get("page_id"))
+            if page is None or segment.get("layer") not in LAYERS or segment.get("content_revision") != revisions[segment["page_id"]]:
+                continue
+            start, end = segment.get("start"), segment.get("end")
+            text = layer_text(page, segment["layer"])
+            if (type(start) is int and type(end) is int and 0 <= start <= end <= len(text)
+                    and hashlib.sha256(text[start:end].encode()).hexdigest() == segment.get("text_sha256")):
+                covered.setdefault((segment["page_id"], segment["layer"]), []).append([start, end])
+    return covered
+
+
+def spans_complete(spans: list[list[int]], length: int) -> bool:
+    position = 0
+    for start, end in sorted(spans):
+        if start > position:
+            return False
+        position = max(position, end)
+    return bool(spans) and position >= length
+
+
 def reading_progress(output: Path, *, max_chars: int = 12000) -> dict:
-    """What remains unread: pages/layers with no exported receipt for the current corpus.
+    """What remains unread: pages/layers with no valid receipt for their current content.
 
     Receipts prove export, not understanding; this only says where to continue so a
     large corpus is not abandoned halfway. `next_offset` is valid for this `max_chars`.
     """
     memory = json.loads((output / "case_memory.json").read_text(encoding="utf-8-sig"))
-    covered: dict[tuple[str, str], list[list[int]]] = {}
-    for path in sorted((output / "reading_receipts").glob("*.json")) if (output / "reading_receipts").is_dir() else []:
-        try:
-            receipt = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if receipt.get("corpus_revision") != memory["corpus_revision"]:
-            continue
-        for segment in receipt.get("segments", []):
-            covered.setdefault((segment["page_id"], segment["layer"]), []).append([segment["start"], segment["end"]])
-
-    def complete(key: tuple[str, str], length: int) -> bool:
-        position = 0
-        for start, end in sorted(covered.get(key, [])):
-            if start > position:
-                return False
-            position = max(position, end)
-        return position >= length
+    covered = reading_spans(output, memory)
 
     documents, next_offset = [], None
     for index, segment in enumerate(segments(memory, max_chars // 2)):
         key = (segment["page_id"], segment["layer"])
         spans = covered.get(key, [])
-        if next_offset is None and not any(start <= segment["start"] and segment["end"] <= end for start, end in spans):
+        if next_offset is None and segment["length"] and not any(start <= segment["start"] and segment["end"] <= end for start, end in spans):
             next_offset = index
     for doc in memory.get("documents", []):
         unread = []
         for page in doc.get("pages", []):
             page_id = f"{doc['sha256']}:{page['pdf_page']}"
             layers = [layer for layer in LAYERS if layer == "text" or layer_text(page, layer)]
-            missing = [layer for layer in layers if not complete((page_id, layer), len(layer_text(page, layer)))]
+            missing = [layer for layer in layers if layer_text(page, layer) and not spans_complete(covered.get((page_id, layer), []), len(layer_text(page, layer)))]
             if missing:
                 unread.append({"pdf_page": page["pdf_page"], "layers": missing})
         documents.append({"document": doc.get("label") or doc.get("name"), "sha256": doc["sha256"],

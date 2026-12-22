@@ -26,6 +26,7 @@ from scripts.case_packet import reading_packet, reading_progress  # noqa: E402
 from scripts.contracts import validate_contract  # noqa: E402
 from scripts.corpus_reports import report_omissions  # noqa: E402
 from scripts.document_formats import extract_bundle, extract_pptx, inspect_format  # noqa: E402
+from tests.reading import read_all  # noqa: E402
 from scripts.evidence_coverage import resolve_item, write_matrix  # noqa: E402
 from scripts.ingest_batch import ingest_batch  # noqa: E402
 from scripts.ingest_document import finalize_corpus, run_ingest  # noqa: E402
@@ -131,6 +132,7 @@ class NothingDisappears(Base):
         run_ingest(converted, self.output, task="ingest")
         resolve_item(self.output, item_id=sha(exe.read_bytes()), by=sha(converted.read_bytes()),
                      reason="Conversão integral feita pelo escritório")
+        read_all(self.output)
         self.assertEqual(self.row(sha(exe.read_bytes()))["status"], "examinado")
 
     def test_password_pdf_is_a_recorded_refusal_and_owner_only_opens(self):
@@ -168,6 +170,7 @@ class ContainersAndFormats(Base):
         run_ingest(bundle, self.output, task="ingest")
         coverage = self.memory()["documents"][0]["coverage"]
         self.assertFalse(coverage.get("office_visual_review_pending", False))
+        read_all(self.output)
         self.assertEqual(self.row(sha(bundle.read_bytes()))["status"], "examinado")
 
     def test_large_zip_is_inventoried_and_bomb_like_entry_refused_in_batch(self):
@@ -217,6 +220,7 @@ class ContainersAndFormats(Base):
         ingest_batch(path, self.output)
         labels = {d["label"] for d in self.memory()["documents"]}
         self.assertTrue({"mensagem.eml", "mensagem.eml/lista.txt", "mensagem.eml/cat.pdf"} <= labels)
+        read_all(self.output)
         self.assertEqual(self.row(sha(path.read_bytes()))["status"], "examinado")
 
 
