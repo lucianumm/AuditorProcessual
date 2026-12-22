@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/lucianumm/AuditorProcessual/schemas/media_transcript.schema.json",
+  "title": "Transcrição auditável de áudio/vídeo vinculada ao SHA-256 da mídia",
+  "description": "Única via para resolver AUDIO_TRANSCRIPTION_REQUIRED. Cobre a duração inteira sem lacunas, com falantes neutros e, no vídeo, quadros examinados com instante. Transcrição automática permanece 'não conferida' até a escuta. Regras adicionais (lacunas, ordem, intervalo de quadros) em scripts/media_evidence.py.",
+  "type": "object",
+  "required": ["schema_version", "source_sha256", "media_kind", "duration_ms", "source", "tool_reference", "segments"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "media_kind": {"enum": ["audio", "video"]},
+    "duration_ms": {"type": "integer", "minimum": 1},
+    "language": {"type": "string"},
+    "source": {"enum": ["asr_local", "host_transcription", "human_transcript", "external_authorized"]},
+    "tool_reference": {"type": "string", "minLength": 1},
+    "authorization_ref": {"type": "string", "minLength": 1, "description": "Obrigatório em external_authorized: autorização expressa do usuário para envio a terceiro (LGPD, art. 11)."},
+    "conference": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["none", "partial", "full"]},
+        "by": {"type": "string"},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "speakers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label"],
+        "properties": {
+          "label": {"type": "string", "pattern": "^Falante [1-9][0-9]*$"},
+          "identity": {"type": "string"},
+          "identity_basis": {"enum": ["self_identified_in_recording", "informed_by_user"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["start_ms", "end_ms"],
+        "properties": {
+          "start_ms": {"type": "integer", "minimum": 0},
+          "end_ms": {"type": "integer", "minimum": 1},
+          "type": {"enum": ["speech", "inaudible", "silence", "other_sound"], "default": "speech"},
+          "speaker_label": {"type": "string", "pattern": "^Falante [1-9][0-9]*$"},
+          "text": {"type": "string"},
+          "confidence": {"enum": ["high", "medium", "low"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "frame_sampling": {
+      "type": "object",
+      "required": ["method", "interval_ms"],
+      "properties": {
+        "method": {"type": "string", "minLength": 1},
+        "interval_ms": {"type": "integer", "minimum": 1, "maximum": 10000}
+      },
+      "additionalProperties": false
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["t_ms", "description"],
+        "properties": {
+          "t_ms": {"type": "integer", "minimum": 0},
+          "description": {"type": "string", "minLength": 1},
+          "visible_text": {"type": "string"},
+          "image_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "allOf": [
+    {"if": {"properties": {"source": {"const": "external_authorized"}}}, "then": {"required": ["authorization_ref"]}},
+    {"if": {"properties": {"media_kind": {"const": "video"}}}, "then": {"required": ["frames", "frame_sampling"]}}
+  ],
+  "additionalProperties": false
+}

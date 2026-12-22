@@ -1,0 +1,7 @@
+# Versões fixas do ambiente de validação (CI e release), para reproduzir o resultado da
+# pipeline. Usuários do pacote não precisam destas versões exatas: ver pyproject.toml.
+ruff==0.17.6
+jsonschema==4.26.0
+pypdf==6.17.0
+coverage==7.18.0
+pillow==12.3.0

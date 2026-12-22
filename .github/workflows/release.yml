@@ -1,0 +1,53 @@
+name: release
+
+# Published by a person: Actions > release > Run workflow, on main, typing the version.
+# Refuses a version different from the code, a tag that already exists or any failing check;
+# publishes the packages, the wheel, the validation record, SHA256SUMS.txt and the CHANGELOG notes.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versão a publicar, igual à do pyproject.toml (ex.: 1.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  publish:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: One version everywhere
+        run: |
+          python scripts/release_notes.py --version "$VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION#v}"; then echo "::error::A tag v${VERSION#v} já existe"; exit 1; fi
+      - name: Checks
+        run: |
+          python -m pip install -c requirements-ci.txt jsonschema pypdf pillow
+          (cd skills/legal-process-parser && python -m unittest discover -s tests -q)
+          python scripts/run_planted_errors.py
+          python scripts/verify_repository.py
+      - name: Build and verify the packages
+        run: |
+          python scripts/build_platform_packages.py --output pacotes
+          python scripts/verify_packages.py pacotes
+          python -m pip wheel . --no-deps --wheel-dir pacotes
+          python scripts/verify_wheel.py pacotes
+          python scripts/release_notes.py --version "$VERSION" --packages pacotes --notes notas.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${VERSION#v}" pacotes/* --target "$GITHUB_SHA" --title "AuditorProcessual v${VERSION#v}" --notes-file notas.md --latest

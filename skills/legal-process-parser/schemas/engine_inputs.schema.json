@@ -1,0 +1,1256 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Entradas dos motores de cálculo",
+ "description": "Contrato único usado pelo servidor MCP e conferido contra os motores nos testes.",
+ "$defs": {
+  "deadline": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "days": {
+     "type": "integer",
+     "description": "Dias do prazo legal, sem dobrar",
+     "minimum": 1
+    },
+    "base_date": {
+     "type": "string",
+     "description": "Disponibilização no DJe/DJEN, remessa ao portal, juntada ou ciência, conforme intimation_mode (AAAA-MM-DD)"
+    },
+    "rito": {
+     "type": "string",
+     "description": "Rito. Define dias úteis ou corridos",
+     "enum": [
+      "civel",
+      "trabalhista",
+      "jec",
+      "jef",
+      "penal",
+      "execucao_penal",
+      "recuperacao_judicial",
+      "eleitoral",
+      "material_decadencial"
+     ],
+     "default": "civel"
+    },
+    "intimation_mode": {
+     "type": "string",
+     "description": "Forma da intimação",
+     "enum": [
+      "dje",
+      "portal_eletronico",
+      "djen_citacao",
+      "in_person_or_hearing",
+      "juntada"
+     ],
+     "default": "dje"
+    },
+    "counting_mode": {
+     "type": "string",
+     "description": "Só para contrariar o padrão do rito",
+     "enum": [
+      "business_days",
+      "calendar_days"
+     ]
+    },
+    "process_medium": {
+     "type": "string",
+     "description": "Autos",
+     "enum": [
+      "eletronico",
+      "fisico"
+     ],
+     "default": "eletronico"
+    },
+    "prerogative": {
+     "type": "string",
+     "description": "Prerrogativa da parte; a dobra só é aplicada onde o rito a admite",
+     "enum": [
+      "fazenda_publica",
+      "ministerio_publico",
+      "defensoria_publica"
+     ]
+    },
+    "own_statutory_deadline": {
+     "type": "boolean",
+     "description": "Prazo próprio do ente previsto em lei: sem dobra"
+    },
+    "litisconsortes_dobra": {
+     "type": "boolean",
+     "description": "Litisconsortes com procuradores de escritórios distintos (CPC, art. 229)"
+    },
+    "multiplier": {
+     "type": "integer",
+     "description": "Forçar 1 ou 2; preferir prerogative",
+     "enum": [
+      1,
+      2
+     ]
+    },
+    "local_holidays": {
+     "type": "array",
+     "items": {
+      "type": [
+       "string",
+       "object"
+      ]
+     },
+     "description": "Feriados locais comprovados: data ou {date, name}"
+    },
+    "suspensions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "start": {
+        "type": "string",
+        "description": "Início (AAAA-MM-DD)"
+       },
+       "end": {
+        "type": "string",
+        "description": "Fim (AAAA-MM-DD)"
+       },
+       "reason": {
+        "type": "string",
+        "description": "Ato"
+       }
+      },
+      "required": [
+       "start",
+       "end"
+      ]
+     },
+     "description": "Suspensões por ato do tribunal"
+    },
+    "system_outage_on_start_or_end": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Dias de indisponibilidade certificada do sistema"
+    },
+    "recesso_suspends": {
+     "type": "boolean",
+     "description": "Penal: true só na hipótese do CPP, art. 798-A"
+    },
+    "electoral_period": {
+     "type": "boolean",
+     "description": "Eleitoral: true para prazo contínuo da LC 64/1990, art. 16"
+    },
+    "consultation_date": {
+     "type": "string",
+     "description": "portal_eletronico: consulta efetiva (AAAA-MM-DD)"
+    },
+    "confirmation_date": {
+     "type": "string",
+     "description": "djen_citacao: confirmação da citação (AAAA-MM-DD)"
+    },
+    "recipient_kind": {
+     "type": "string",
+     "description": "djen_citacao: destinatário",
+     "enum": [
+      "pj_privada",
+      "fazenda_publica",
+      "direito_publico"
+     ]
+    },
+    "djen_confirmed_start_rule": {
+     "type": "string",
+     "description": "djen_citacao: regra de início",
+     "enum": [
+      "fifth_business_day_art231_ix",
+      "next_business_day"
+     ]
+    },
+    "include_carnaval": {
+     "type": "boolean",
+     "description": "Tribunal sem expediente na segunda e na terça de Carnaval, com ato comprovado"
+    },
+    "include_corpus_christi": {
+     "type": "boolean",
+     "description": "Tribunal sem expediente em Corpus Christi, com ato comprovado"
+    },
+    "include_quinta_feira_santa": {
+     "type": "boolean",
+     "description": "Tribunal sem expediente na Quinta-feira Santa, com ato comprovado"
+    },
+    "include_dia_da_justica": {
+     "type": "boolean",
+     "description": "Tribunal sem expediente em 08/12, com ato comprovado"
+    },
+    "court_calendar": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "include_carnaval": {
+       "type": "boolean",
+       "description": "Mesmo campo da raiz"
+      },
+      "include_corpus_christi": {
+       "type": "boolean",
+       "description": "Mesmo campo da raiz"
+      },
+      "include_dia_da_justica": {
+       "type": "boolean",
+       "description": "Mesmo campo da raiz"
+      },
+      "include_quinta_feira_santa": {
+       "type": "boolean",
+       "description": "Mesmo campo da raiz"
+      }
+     },
+     "description": "Alternativa aos campos include_*"
+    },
+    "prorrogate_start": {
+     "type": "boolean",
+     "description": "material_decadencial: prorrogar o início em dia não útil"
+    }
+   },
+   "required": [
+    "days",
+    "base_date"
+   ]
+  },
+  "monetary": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "principal": {
+     "type": "string",
+     "description": "Valor em texto decimal exato, ex.: '1000.00'"
+    },
+    "start_date": {
+     "type": "string",
+     "description": "Início (AAAA-MM-DD)"
+    },
+    "end_date": {
+     "type": "string",
+     "description": "Fim (AAAA-MM-DD)"
+    },
+    "regime": {
+     "type": "string",
+     "description": "civil_lei_14905: SELIC até 29/08/2024 e IPCA + taxa legal depois; fazenda_ec113; fazenda_ec136: requisitório; tributario_selic; fgts_adi5090; custom: fases em phases",
+     "enum": [
+      "civil_lei_14905",
+      "fazenda_ec113",
+      "fazenda_ec136",
+      "tributario_selic",
+      "fgts_adi5090",
+      "custom"
+     ]
+    },
+    "selic_points": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "date": {
+        "type": "string",
+        "description": "Competência"
+       },
+       "value": {
+        "type": "string",
+        "description": "Percentual do mês, ex.: '0.52'"
+       }
+      },
+      "required": [
+       "date",
+       "value"
+      ]
+     },
+     "description": "SELIC mensal; obrigatória nas fases que a usam"
+    },
+    "ipca_points": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "date": {
+        "type": "string",
+        "description": "Competência"
+       },
+       "value": {
+        "type": "string",
+        "description": "Percentual do mês, ex.: '0.52'"
+       }
+      },
+      "required": [
+       "date",
+       "value"
+      ]
+     },
+     "description": "IPCA mensal"
+    },
+    "index_points": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "date": {
+        "type": "string",
+        "description": "Competência"
+       },
+       "value": {
+        "type": "string",
+        "description": "Percentual do mês, ex.: '0.52'"
+       }
+      },
+      "required": [
+       "date",
+       "value"
+      ]
+     },
+     "description": "Índice contratado, IPCA-E ou TR, conforme o regime"
+    },
+    "fixed_monthly_interest_pct": {
+     "type": "string",
+     "description": "Juros fixos ao mês, só com título, coisa julgada ou regra do período"
+    },
+    "requisition_date": {
+     "type": "string",
+     "description": "fazenda_ec136: expedição do precatório ou da RPV (AAAA-MM-DD)"
+    },
+    "debtor": {
+     "type": "string",
+     "description": "fazenda_ec136: ente devedor",
+     "enum": [
+      "federal",
+      "estadual_municipal"
+     ]
+    },
+    "phases": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Nome"
+       },
+       "mode": {
+        "type": "string",
+        "description": "Critério",
+        "enum": [
+         "index_only",
+         "index_plus_fixed_interest",
+         "lei_14905",
+         "selic_unica",
+         "fgts_adi5090_floor",
+         "ipca_2aa_cap_selic"
+        ]
+       },
+       "start_date": {
+        "type": "string",
+        "description": "Início (AAAA-MM-DD)"
+       },
+       "end_date": {
+        "type": "string",
+        "description": "Fim (AAAA-MM-DD)"
+       },
+       "start_competence": {
+        "type": "string",
+        "description": "AAAA-MM"
+       },
+       "end_competence": {
+        "type": "string",
+        "description": "AAAA-MM"
+       },
+       "fixed_monthly_interest_pct": {
+        "type": "string",
+        "description": "Juros fixos ao mês"
+       },
+       "index_points": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "properties": {
+          "date": {
+           "type": "string",
+           "description": "Competência"
+          },
+          "value": {
+           "type": "string",
+           "description": "Percentual do mês, ex.: '0.52'"
+          }
+         },
+         "required": [
+          "date",
+          "value"
+         ]
+        },
+        "description": "Índice"
+       },
+       "ipca_points": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "properties": {
+          "date": {
+           "type": "string",
+           "description": "Competência"
+          },
+          "value": {
+           "type": "string",
+           "description": "Percentual do mês, ex.: '0.52'"
+          }
+         },
+         "required": [
+          "date",
+          "value"
+         ]
+        },
+        "description": "IPCA"
+       },
+       "selic_points": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "properties": {
+          "date": {
+           "type": "string",
+           "description": "Competência"
+          },
+          "value": {
+           "type": "string",
+           "description": "Percentual do mês, ex.: '0.52'"
+          }
+         },
+         "required": [
+          "date",
+          "value"
+         ]
+        },
+        "description": "SELIC"
+       },
+       "normative_basis": {
+        "type": "string",
+        "description": "Fundamento"
+       }
+      },
+      "required": [
+       "mode",
+       "start_date",
+       "end_date"
+      ]
+     },
+     "description": "custom: fases"
+    },
+    "partial_payments": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "date": {
+        "type": "string",
+        "description": "Pagamento (AAAA-MM-DD)"
+       },
+       "amount": {
+        "type": "string",
+        "description": "Valor"
+       },
+       "imputation": {
+        "type": "string",
+        "description": "Imputação",
+        "enum": [
+         "interest_first",
+         "principal_first"
+        ]
+       }
+      },
+      "required": [
+       "date",
+       "amount"
+      ]
+     },
+     "description": "Pagamentos parciais"
+    },
+    "imputation": {
+     "type": "string",
+     "description": "Imputação padrão (CC, art. 354)",
+     "enum": [
+      "interest_first",
+      "principal_first"
+     ],
+     "default": "interest_first"
+    },
+    "honorarios_sucumbencia_pct": {
+     "type": "string",
+     "description": "Percentual"
+    },
+    "art523_cpc": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "multa_10": {
+       "type": "boolean",
+       "description": "Multa de 10%"
+      },
+      "honorarios_10": {
+       "type": "boolean",
+       "description": "Honorários de 10%"
+      }
+     },
+     "description": "CPC, art. 523, § 1º"
+    }
+   },
+   "required": [
+    "principal",
+    "start_date",
+    "end_date"
+   ]
+  },
+  "social_security": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "sex": {
+     "type": "string",
+     "description": "Sexo no CNIS",
+     "enum": [
+      "M",
+      "F"
+     ]
+    },
+    "birth_date": {
+     "type": "string",
+     "description": "Nascimento (AAAA-MM-DD)"
+    },
+    "der": {
+     "type": "string",
+     "description": "Entrada do requerimento ou data de referência (AAAA-MM-DD)"
+    },
+    "periods": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "start": {
+        "type": "string",
+        "description": "Início (AAAA-MM-DD)"
+       },
+       "end": {
+        "type": "string",
+        "description": "Fim (AAAA-MM-DD)"
+       },
+       "special_years": {
+        "type": "integer",
+        "description": "Tempo especial: 15, 20 ou 25 anos",
+        "enum": [
+         15,
+         20,
+         25
+        ]
+       },
+       "is_special": {
+        "type": "boolean",
+        "description": "Tempo especial (25 anos se special_years não for informado)"
+       },
+       "risk_years": {
+        "type": "integer",
+        "description": "Sinônimo de special_years; exige is_special",
+        "enum": [
+         15,
+         20,
+         25
+        ]
+       },
+       "label": {
+        "type": "string",
+        "description": "Rótulo"
+       },
+       "employer": {
+        "type": "string",
+        "description": "Empregador"
+       },
+       "source": {
+        "type": "string",
+        "description": "Fonte"
+       },
+       "id": {
+        "type": "string",
+        "description": "Identificador"
+       }
+      },
+      "required": [
+       "start",
+       "end"
+      ]
+     },
+     "description": "Vínculos"
+    },
+    "affiliation_date": {
+     "type": "string",
+     "description": "Filiação ao RGPS (AAAA-MM-DD)"
+    },
+    "carencia_months": {
+     "type": "integer",
+     "description": "Carência na DER, em meses"
+    },
+    "carencia_at_ec103": {
+     "type": "integer",
+     "description": "Carência em 13/11/2019, em meses"
+    },
+    "first_benefit_payment_date": {
+     "type": "string",
+     "description": "Decadência: primeiro pagamento (AAAA-MM-DD)"
+    },
+    "revision_claim_date": {
+     "type": "string",
+     "description": "Decadência: pedido de revisão (AAAA-MM-DD)"
+    },
+    "administrative_denial_date": {
+     "type": "string",
+     "description": "Indeferimento administrativo (AAAA-MM-DD)"
+    }
+   },
+   "required": [
+    "sex",
+    "birth_date",
+    "der"
+   ]
+  },
+  "dosimetry": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "min_penalty": {
+     "type": [
+      "object",
+      "integer"
+     ],
+     "description": "Pena: {years, months, days} ou total em dias-pena (ano de 360)"
+    },
+    "max_penalty": {
+     "type": [
+      "object",
+      "integer"
+     ],
+     "description": "Pena: {years, months, days} ou total em dias-pena (ano de 360)"
+    },
+    "pena_base": {
+     "type": [
+      "object",
+      "integer"
+     ],
+     "description": "Pena: {years, months, days} ou total em dias-pena (ano de 360)"
+    },
+    "unfavorable_circumstances_count": {
+     "type": "integer",
+     "description": "Circunstâncias judiciais desfavoráveis",
+     "minimum": 0,
+     "maximum": 8,
+     "default": 0
+    },
+    "phase1_step_mode": {
+     "type": "string",
+     "description": "Fração da primeira fase",
+     "enum": [
+      "one_eighth_interval",
+      "one_sixth_min"
+     ]
+    },
+    "phase2_default_fraction": {
+     "type": "string",
+     "description": "Fração padrão da segunda fase",
+     "default": "1/6"
+    },
+    "aggravating": {
+     "type": "array",
+     "items": {
+      "type": [
+       "object",
+       "string"
+      ]
+     },
+     "description": "Lista de {label, fraction} ou {label, delta}; fração como '1/6'"
+    },
+    "mitigating": {
+     "type": "array",
+     "items": {
+      "type": [
+       "object",
+       "string"
+      ]
+     },
+     "description": "Lista de {label, fraction} ou {label, delta}; fração como '1/6'"
+    },
+    "compensate_equal": {
+     "type": "boolean",
+     "description": "Compensar reincidência e confissão (STJ, Tema 585)"
+    },
+    "majorantes": {
+     "type": "array",
+     "items": {
+      "type": [
+       "object",
+       "string"
+      ]
+     },
+     "description": "Lista de {label, fraction} ou {label, delta}; fração como '1/6'"
+    },
+    "minorantes": {
+     "type": "array",
+     "items": {
+      "type": [
+       "object",
+       "string"
+      ]
+     },
+     "description": "Lista de {label, fraction} ou {label, delta}; fração como '1/6'"
+    },
+    "concurso": {
+     "type": "string",
+     "description": "Concurso de crimes",
+     "enum": [
+      "none",
+      "material",
+      "formal_proprio",
+      "crime_continuado"
+     ]
+    },
+    "concurso_fraction": {
+     "type": "string",
+     "description": "Fração do concurso"
+    },
+    "additional_penalties": {
+     "type": "array",
+     "items": {
+      "type": [
+       "object",
+       "integer"
+      ],
+      "description": "Pena: {years, months, days} ou total em dias-pena (ano de 360)"
+     },
+     "description": "Penas dos demais crimes"
+    },
+    "offenses_count": {
+     "type": "integer",
+     "description": "Número de crimes"
+    },
+    "detracao": {
+     "type": [
+      "object",
+      "integer"
+     ],
+     "description": "Pena: {years, months, days} ou total em dias-pena (ano de 360)"
+    },
+    "detracao_days": {
+     "type": "integer",
+     "description": "Detração em dias"
+    },
+    "especie": {
+     "type": "string",
+     "description": "reclusao ou detencao"
+    },
+    "reincidente": {
+     "type": "boolean",
+     "description": "Reincidente"
+    },
+    "reincidente_doloso": {
+     "type": "boolean",
+     "description": "Reincidente em crime doloso"
+    },
+    "culposo": {
+     "type": "boolean",
+     "description": "Crime culposo"
+    },
+    "violence_or_grave_threat": {
+     "type": "boolean",
+     "description": "Violência ou grave ameaça"
+    },
+    "domestic_violence_against_woman": {
+     "type": "boolean",
+     "description": "Violência doméstica contra a mulher"
+    },
+    "art44_p3_socially_recommended": {
+     "type": "boolean",
+     "description": "CP, art. 44, § 3º"
+    },
+    "art44_subjective_insufficient": {
+     "type": "boolean",
+     "description": "Requisito subjetivo não atendido"
+    },
+    "unfavorable_art59": {
+     "type": "boolean",
+     "description": "Regime: art. 59 desfavorável"
+    },
+    "operation": {
+     "type": "string",
+     "description": "Só na linha de comando",
+     "enum": [
+      "dosimetry"
+     ]
+    }
+   },
+   "required": [
+    "min_penalty",
+    "max_penalty"
+   ]
+  },
+  "penal_prescription": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "penalty": {
+     "type": [
+      "object",
+      "integer"
+     ],
+     "description": "Pena: {years, months, days} ou total em dias-pena (ano de 360)"
+    },
+    "penalty_kind": {
+     "type": "string",
+     "description": "Pena usada",
+     "enum": [
+      "abstrata",
+      "concreta"
+     ],
+     "default": "concreta"
+    },
+    "mode": {
+     "type": "string",
+     "description": "Pretensão",
+     "enum": [
+      "punitiva",
+      "executoria"
+     ],
+     "default": "punitiva"
+    },
+    "milestones": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "fato": {
+       "type": "string",
+       "description": "fato (AAAA-MM-DD)"
+      },
+      "recebimento_denuncia": {
+       "type": "string",
+       "description": "recebimento_denuncia (AAAA-MM-DD)"
+      },
+      "pronuncia": {
+       "type": "string",
+       "description": "pronuncia (AAAA-MM-DD)"
+      },
+      "confirmacao_pronuncia": {
+       "type": "string",
+       "description": "confirmacao_pronuncia (AAAA-MM-DD)"
+      },
+      "publicacao_sentenca": {
+       "type": "string",
+       "description": "publicacao_sentenca (AAAA-MM-DD)"
+      },
+      "acordao_confirmatorio": {
+       "type": "string",
+       "description": "acordao_confirmatorio (AAAA-MM-DD)"
+      },
+      "transito_em_julgado": {
+       "type": "string",
+       "description": "transito_em_julgado (AAAA-MM-DD)"
+      },
+      "reference_date": {
+       "type": "string",
+       "description": "reference_date (AAAA-MM-DD)"
+      }
+     },
+     "description": "Marcos (CP, arts. 111 e 117)"
+    },
+    "fato": {
+     "type": "string",
+     "description": "Fato (AAAA-MM-DD)"
+    },
+    "fact_date": {
+     "type": "string",
+     "description": "Fato (sinônimo) (AAAA-MM-DD)"
+    },
+    "recebimento_denuncia": {
+     "type": "string",
+     "description": "Recebimento da denúncia (AAAA-MM-DD)"
+    },
+    "pronuncia": {
+     "type": "string",
+     "description": "Pronúncia (AAAA-MM-DD)"
+    },
+    "confirmacao_pronuncia": {
+     "type": "string",
+     "description": "Confirmação da pronúncia (AAAA-MM-DD)"
+    },
+    "publicacao_sentenca": {
+     "type": "string",
+     "description": "Publicação da sentença (AAAA-MM-DD)"
+    },
+    "acordao_confirmatorio": {
+     "type": "string",
+     "description": "Acórdão confirmatório (AAAA-MM-DD)"
+    },
+    "transito_em_julgado": {
+     "type": "string",
+     "description": "Trânsito em julgado (AAAA-MM-DD)"
+    },
+    "reference_date": {
+     "type": "string",
+     "description": "Data de referência (AAAA-MM-DD)"
+    },
+    "birth_date": {
+     "type": "string",
+     "description": "Nascimento do réu (AAAA-MM-DD)"
+    },
+    "sentence_date": {
+     "type": "string",
+     "description": "Sentença (AAAA-MM-DD)"
+    },
+    "reincidente": {
+     "type": "boolean",
+     "description": "Reincidente (executória: + 1/3)"
+    },
+    "under_21_at_fact": {
+     "type": "boolean",
+     "description": "Menor de 21 no fato"
+    },
+    "over_70_at_sentence": {
+     "type": "boolean",
+     "description": "Maior de 70 na sentença"
+    },
+    "sexual_violence_against_woman": {
+     "type": "boolean",
+     "description": "Violência sexual contra a mulher: sem redução do art. 115 em fato desde 04/07/2025"
+    },
+    "operation": {
+     "type": "string",
+     "description": "Só na linha de comando",
+     "enum": [
+      "prescription"
+     ]
+    }
+   },
+   "required": [
+    "penalty"
+   ]
+  },
+  "sentence_progression": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "offense_date": {
+     "type": "string",
+     "description": "Fato; define a lei aplicável (AAAA-MM-DD)"
+    },
+    "hediondo": {
+     "type": "boolean",
+     "description": "Hediondo ou equiparado"
+    },
+    "result_death": {
+     "type": "boolean",
+     "description": "Resultado morte"
+    },
+    "feminicidio": {
+     "type": "boolean",
+     "description": "Feminicídio"
+    },
+    "violence_or_grave_threat": {
+     "type": "boolean",
+     "description": "Violência ou grave ameaça"
+    },
+    "organization_command": {
+     "type": "boolean",
+     "description": "Comando de organização criminosa (art. 112, VI, 'b')"
+    },
+    "militia": {
+     "type": "boolean",
+     "description": "Constituição de milícia privada (art. 112, VI, 'c')"
+    },
+    "title_xii_cp": {
+     "type": "boolean",
+     "description": "Crime do Título XII da Parte Especial do CP"
+    },
+    "recidivism": {
+     "type": "string",
+     "description": "Reincidência",
+     "enum": [
+      "primario",
+      "reincidente_generico",
+      "reincidente_especifico"
+     ]
+    },
+    "reincidente": {
+     "type": "boolean",
+     "description": "Atalho para reincidente_generico"
+    },
+    "reincidente_especifico": {
+     "type": "boolean",
+     "description": "Atalho para reincidente_especifico"
+    },
+    "total_penalty": {
+     "type": [
+      "object",
+      "integer"
+     ],
+     "description": "Pena: {years, months, days} ou total em dias-pena (ano de 360)"
+    },
+    "remicao_days": {
+     "type": "integer",
+     "description": "Remição em dias",
+     "minimum": 0
+    },
+    "detracao_days": {
+     "type": "integer",
+     "description": "Detração em dias",
+     "minimum": 0
+    },
+    "base_execution_date": {
+     "type": "string",
+     "description": "Data-base (AAAA-MM-DD)"
+    },
+    "operation": {
+     "type": "string",
+     "description": "Só na linha de comando",
+     "enum": [
+      "lep"
+     ]
+    }
+   },
+   "required": [
+    "offense_date"
+   ]
+  },
+  "limitation": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "profile": {
+     "type": "string",
+     "description": "Perfil legal, ex.: art206_p3_3anos_reparacao_civil_enriquecimento, dl20910_art1_5anos, cpc_art921_intercorrente, trabalhista"
+    },
+    "start_date": {
+     "type": "string",
+     "description": "Termo inicial (perfis não trabalhistas) (AAAA-MM-DD)"
+    },
+    "reference_date": {
+     "type": "string",
+     "description": "Data de referência (AAAA-MM-DD)"
+    },
+    "filing_date": {
+     "type": "string",
+     "description": "Ajuizamento (AAAA-MM-DD)"
+    },
+    "suspensions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "start": {
+        "type": "string",
+        "description": "Início (AAAA-MM-DD)"
+       },
+       "end": {
+        "type": "string",
+        "description": "Fim, inclusive (AAAA-MM-DD)"
+       },
+       "reason": {
+        "type": "string",
+        "description": "Motivo"
+       },
+       "kind": {
+        "type": "string",
+        "description": "Para decadência: absolutamente_incapaz, cdc_art26_p2_reclamacao ou determinacao_legal"
+       }
+      },
+      "required": [
+       "start",
+       "end"
+      ]
+     },
+     "description": "Suspensões ou impedimentos comprovados"
+    },
+    "impedimentos_suspensoes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "start": {
+        "type": "string",
+        "description": "Início (AAAA-MM-DD)"
+       },
+       "end": {
+        "type": "string",
+        "description": "Fim, inclusive (AAAA-MM-DD)"
+       },
+       "reason": {
+        "type": "string",
+        "description": "Motivo"
+       },
+       "kind": {
+        "type": "string",
+        "description": "Para decadência: absolutamente_incapaz, cdc_art26_p2_reclamacao ou determinacao_legal"
+       }
+      },
+      "required": [
+       "start",
+       "end"
+      ]
+     },
+     "description": "Suspensões ou impedimentos comprovados"
+    },
+    "interruptions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "date": {
+        "type": "string",
+        "description": "Ato (AAAA-MM-DD)"
+       },
+       "reason": {
+        "type": "string",
+        "description": "Motivo"
+       },
+       "effective": {
+        "type": "boolean",
+        "description": "Intercorrente: constrição ou citação efetiva"
+       }
+      },
+      "required": [
+       "date"
+      ]
+     },
+     "description": "Interrupções"
+    },
+    "interrupcoes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "date": {
+        "type": "string",
+        "description": "Ato (AAAA-MM-DD)"
+       },
+       "reason": {
+        "type": "string",
+        "description": "Motivo"
+       },
+       "effective": {
+        "type": "boolean",
+        "description": "Ato efetivo"
+       }
+      },
+      "required": [
+       "date"
+      ]
+     },
+     "description": "Sinônimo de interruptions"
+    },
+    "old_cc1916_years": {
+     "type": "integer",
+     "description": "art2028: prazo do CC/1916"
+    },
+    "new_cc2002_years": {
+     "type": "integer",
+     "description": "art2028: prazo do CC/2002"
+    },
+    "underlying_years": {
+     "type": "integer",
+     "description": "Intercorrente: prazo da pretensão"
+    },
+    "apply_lei_14010": {
+     "type": "boolean",
+     "description": "Suspensão de 12/06 a 30/10/2020. Padrão: sim em relação privada e trabalhista"
+    },
+    "termination_date": {
+     "type": "string",
+     "description": "trabalhista: saída; ausente = contrato em curso (AAAA-MM-DD)"
+    },
+    "admission_date": {
+     "type": "string",
+     "description": "trabalhista: admissão (AAAA-MM-DD)"
+    },
+    "notice_start_date": {
+     "type": "string",
+     "description": "trabalhista: início do aviso (AAAA-MM-DD)"
+    },
+    "notice_type": {
+     "type": "string",
+     "description": "trabalhista: aviso",
+     "enum": [
+      "indenizado",
+      "trabalhado",
+      "nenhum",
+      "sem_aviso",
+      "pedido_demissao_dispensado"
+     ]
+    },
+    "notice_days": {
+     "type": "integer",
+     "description": "trabalhista: dias de aviso"
+    },
+    "notice_days_basis": {
+     "type": "string",
+     "description": "trabalhista: norma coletiva para aviso acima de 90 dias"
+    },
+    "projected_end_date": {
+     "type": "string",
+     "description": "trabalhista: fim do aviso projetado (AAAA-MM-DD)"
+    },
+    "birth_date": {
+     "type": "string",
+     "description": "trabalhista: nascimento, se trabalhou antes dos 18 (AAAA-MM-DD)"
+    },
+    "claims": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "trabalhista: pedidos desta ação"
+    },
+    "prior_actions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "case": {
+        "type": "string",
+        "description": "Processo"
+       },
+       "filing_date": {
+        "type": "string",
+        "description": "Ajuizamento (AAAA-MM-DD)"
+       },
+       "end_date": {
+        "type": "string",
+        "description": "Último ato (AAAA-MM-DD)"
+       },
+       "claims": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "Pedidos"
+       }
+      },
+      "required": [
+       "filing_date",
+       "claims"
+      ]
+     },
+     "description": "trabalhista: ações anteriores; só pedido idêntico interrompe (Súmula 268)"
+    }
+   },
+   "required": [
+    "profile"
+   ]
+  }
+ }
+}

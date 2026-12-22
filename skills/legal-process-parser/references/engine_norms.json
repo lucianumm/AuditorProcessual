@@ -1,0 +1,1650 @@
+{
+ "schema_version": "1.0",
+ "purpose": "Dispositivos aplicados pelos motores de cálculo, lidos no texto oficial. A mudança de um artigo derruba a conferência semanal até que o motor seja revisto.",
+ "not_watched": "Súmulas, temas e resoluções citados pelos motores: os portais recusam robôs; ver a fila de catalog_status.py --queue.",
+ "norms": [
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "180",
+   "rule": "Ministério Público: prazo em dobro",
+   "expect": [
+    "prazo em dobro"
+   ],
+   "text_hash": "0ff856575a01e61c7f9690c481a08717d3483db457477097868e68ff30927098",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "183",
+   "rule": "Fazenda Pública: prazo em dobro, com intimação pessoal",
+   "expect": [
+    "prazo em dobro",
+    "intimação pessoal"
+   ],
+   "text_hash": "763b1bffa49d6567775f2b0b7833c1e8f195e722113589cbe9da3d4d7f48345c",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "186",
+   "rule": "Defensoria Pública: prazo em dobro",
+   "expect": [
+    "prazo em dobro"
+   ],
+   "text_hash": "25056094f3f1bacccfcfdcd0626f6739d541480cf4231651d3a2e7e0158196fd",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "212",
+   "rule": "Dias e horário dos atos",
+   "expect": [
+    "dias úteis"
+   ],
+   "text_hash": "b73841713719a6ba6b753005322bdde86493c7d2f97dcbe4669b38e4b43dbb22",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "216",
+   "rule": "Feriados forenses",
+   "expect": [
+    "sábados, os domingos"
+   ],
+   "text_hash": "6e0b5706a8dbda3819a45b3fbdf5a66a9f8de2391e8f61350eec7ea0514d10e7",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "219",
+   "rule": "Prazo processual em dias: só dias úteis",
+   "expect": [
+    "somente os dias úteis"
+   ],
+   "text_hash": "8243be66e95b2542238675277085f156417c4623dc5348b151610c4b0b3ef706",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "220",
+   "rule": "Suspensão de 20/12 a 20/01",
+   "expect": [
+    "20 de dezembro e 20 de janeiro"
+   ],
+   "text_hash": "7ca2befe413741263bb3b6cac5894434daf2bc2fd70334b82a0e2a0baf596800",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "224",
+   "rule": "Exclui o dia do começo, inclui o do vencimento; publicação no dia útil seguinte",
+   "expect": [
+    "excluindo o dia do começo",
+    "primeiro dia útil"
+   ],
+   "text_hash": "17e6221d67dcc7775da75d9618aad5e07442d94a7f4039c7e0bf31b1f7b69c91",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "229",
+   "rule": "Litisconsortes com advogados distintos: dobro, salvo autos eletrônicos",
+   "expect": [
+    "em dobro",
+    "autos eletrônicos"
+   ],
+   "text_hash": "feea7d49a3650a05ca39b1939c7df85008f17965b9c175ee95a5a8636b0c812d",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "231",
+   "rule": "Dia do começo do prazo",
+   "expect": [
+    "quinto dia útil"
+   ],
+   "text_hash": "6e06345bbdbe17d87b5b9ca383e3fc62028425c4385e9e8b04a7335ea27c75d3",
+   "markers": [
+    "(Inciso acrescido pela Lei nº 14.195, de 26/8/2021)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "246",
+   "rule": "Citação eletrônica: confirmação em 3 dias úteis",
+   "expect": [
+    "3 (três) dias úteis"
+   ],
+   "text_hash": "239ac2c6041265e3faab13cc4e0200b3d27eb70faeb79460b8672ef2a8554d77",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 14.195, de 26/8/2021)",
+    "(Revogado pela Lei nº 14.195, de 26/8/2021)",
+    "(Parágrafo com redação dada pela Lei nº 14.195, de 26/8/2021)",
+    "(Parágrafo acrescido pela Lei nº 14.195, de 26/8/2021)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:13105:2015",
+   "article": "1003",
+   "rule": "Feriado local: prova na interposição e regra da Lei 14.939/2024",
+   "expect": [
+    "feriado local"
+   ],
+   "text_hash": "ec62c427d30e1d72a52ca6b837f8ae470e73ac3607eac4388f1c076d0f64c96b",
+   "markers": [
+    "(Parágrafo com redação dada pela Lei nº 14.939, de 30/7/2024)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:11419:2006",
+   "article": "4",
+   "rule": "Diário eletrônico: publicação no primeiro dia útil seguinte à disponibilização",
+   "expect": [
+    "primeiro dia útil"
+   ],
+   "text_hash": "fde2264999b55a5a1619a5f3e5f191aac4d838205f1f21b0e1595547b849a4d0",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/60476826-2d45-4f8a-94de-12dc0517bebb/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:11419:2006",
+   "article": "5",
+   "rule": "Intimação em portal: ciência em até 10 dias corridos",
+   "expect": [
+    "10 (dez) dias corridos"
+   ],
+   "text_hash": "51186d2862ed488891796cc6fd450c00a8b6456954b55d9239be34dc3cc7c5e6",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/60476826-2d45-4f8a-94de-12dc0517bebb/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:11419:2006",
+   "article": "10",
+   "rule": "Indisponibilidade do sistema prorroga o prazo",
+   "expect": [
+    "indisponível"
+   ],
+   "text_hash": "6ce50dac4526ea3488323475be6fef7cae932f973e827d39db830215a60be119",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/60476826-2d45-4f8a-94de-12dc0517bebb/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:5010:1966",
+   "article": "62",
+   "rule": "Feriados na Justiça Federal",
+   "expect": [
+    "20 de dezembro e 6 de janeiro"
+   ],
+   "text_hash": "7d18e2a55a0f1a1aecc317aa718b73f0449228fd5ee3e6d2e2130f38df723089",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/be546124-a695-4ff7-9c89-d97514b21ad0/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:9099:1995",
+   "article": "12-A",
+   "rule": "Juizado cível: dias úteis",
+   "expect": [
+    "dias úteis"
+   ],
+   "text_hash": "ed8ea5418a75423d23e6e31a7776ffc06ae0ddbcb2e42ff05c68540bc9fda7c8",
+   "markers": [
+    "(Artigo acrescido pela Lei nº 13.728, de 31/10/2018)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/f9c3f53c-0d7a-4992-9798-8670763fab01/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:12153:2009",
+   "article": "7",
+   "rule": "Juizado da Fazenda: sem prazo diferenciado",
+   "expect": [
+    "prazo diferenciado"
+   ],
+   "text_hash": "734e7791cf2898a24d37c26e1de691b3245e385651f9b1fc7b9f6f0c6a66b90d",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/52e46e16-99cc-402a-8d0b-e67366946420/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "LEI:10259:2001",
+   "article": "9",
+   "rule": "Juizado federal: sem prazo diferenciado",
+   "expect": [
+    "prazo diferenciado"
+   ],
+   "text_hash": "58a49e90691519a25a06879cc6ba9285c9f450878927e057a631b14822f924fa",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/1a71d708-4ac5-430e-ba5c-b518c32fd171/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "DL:3689:1941",
+   "article": "798",
+   "rule": "Processo penal: prazo contínuo",
+   "expect": [
+    "contínuos"
+   ],
+   "text_hash": "78f035c517caf76d1a3450357edec6948fed63597e93cff5eae5ee2698e175ed",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/f673d457-87d9-45cb-b467-a3d59aaaad4e/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "DL:3689:1941",
+   "article": "798-A",
+   "rule": "Recesso penal e suas exceções",
+   "expect": [
+    "20 de dezembro e 20 de janeiro"
+   ],
+   "text_hash": "332ff8439970066ecafb8a13aa4235269bca93a0748dbaf5844aa80c5c5fb9ee",
+   "markers": [
+    "(Lei Maria da Penha)",
+    "(Artigo acrescido pela Lei nº 14.365, de 2/6/2022)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/f673d457-87d9-45cb-b467-a3d59aaaad4e/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "DL:5452:1943",
+   "article": "775",
+   "rule": "CLT: dias úteis",
+   "expect": [
+    "dias úteis"
+   ],
+   "text_hash": "9f0dd113631aaad88b81afba32fe70d485fb76bf32e10163fb905b28918b2f79",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)",
+    "(Parágrafo único transformado em § 1º e com redação dada pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)",
+    "(Inciso acrescido pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)",
+    "(Parágrafo acrescido pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/5e35b26e-26a7-44d7-8a95-b8f0852cabe1/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "deadline_calculator",
+   "act": "DL:5452:1943",
+   "article": "775-A",
+   "rule": "CLT: suspensão de 20/12 a 20/01",
+   "expect": [
+    "20 de dezembro e 20 de janeiro"
+   ],
+   "text_hash": "10e502135c76aad690be79dc8730e7e27e35b5d54b3ee9fbac8c66eece0234a1",
+   "markers": [
+    "(Artigo acrescido pela Lei nº 13.545, de 19/12/2017)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/5e35b26e-26a7-44d7-8a95-b8f0852cabe1/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "CF",
+   "article": "7",
+   "rule": "Prescrição trabalhista: 5 anos, até 2 após a extinção",
+   "expect": [
+    "cinco anos",
+    "dois anos após a extinção"
+   ],
+   "text_hash": "83f94ac5fdb180253f354ad9b98c6ecf370d6b882fdbf0fc8814ba389f63e879",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8524fdb6-b103-4866-927a-9856c584e734/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "DL:5452:1943",
+   "article": "11",
+   "rule": "Prescrição trabalhista: parcelas e interrupção",
+   "expect": [
+    "cinco anos"
+   ],
+   "text_hash": "6b928b79be29e0b2d0544c523ed75c428b75b0cb6ff37f86157e677319d499d0",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)",
+    "(Inciso acrescido pela Lei nº 9.658, de 5/6/1998, e revogado pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)",
+    "(Parágrafo acrescido pela Lei nº 9.658, de 5/6/1998)",
+    "(Parágrafo acrescido pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/5e35b26e-26a7-44d7-8a95-b8f0852cabe1/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "DL:5452:1943",
+   "article": "440",
+   "rule": "Contra menor de 18 anos não corre prescrição",
+   "expect": [
+    "18 (dezoito) anos"
+   ],
+   "text_hash": "edce79839ca1cdc5790269fc6a30af000338c49d40c457f7ced12064cc9a2196",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/5e35b26e-26a7-44d7-8a95-b8f0852cabe1/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:12506:2011",
+   "article": "1",
+   "rule": "Aviso-prévio proporcional: 3 dias por ano, até 60",
+   "expect": [
+    "3 (três) dias",
+    "60 (sessenta) dias"
+   ],
+   "text_hash": "4ff9cdb9aa615bd0e60bad85e2e50c4b25917d1afc7c5706cd138dd0fe7c21eb",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/f8121f92-e774-431c-a49a-d42ccb48010b/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:14010:2020",
+   "article": "3",
+   "rule": "Suspensão até 30/10/2020",
+   "expect": [
+    "30 de outubro de 2020"
+   ],
+   "text_hash": "522b11e158bdad4b823babe32180ef560593e83085dc2ffd107e45e2e97948a9",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8b529f89-6917-425b-96d6-21f197244c3d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:10406:2002",
+   "article": "132",
+   "rule": "Contagem de prazos em meses e anos",
+   "expect": [
+    "feriado"
+   ],
+   "text_hash": "fe5727bea1940c34126dd6230401840643b1c4f5b5cdc92b26cf68c0ad90335e",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:10406:2002",
+   "article": "202",
+   "rule": "Interrupção uma única vez",
+   "expect": [
+    "somente poderá ocorrer uma vez"
+   ],
+   "text_hash": "92bb2b5abfcd36082761d3d49ee9144299ef45a477b85275dd649b2e4201d597",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:10406:2002",
+   "article": "205",
+   "rule": "Prazo geral de 10 anos",
+   "expect": [
+    "dez anos"
+   ],
+   "text_hash": "424b5ba39010430f3545fa6fc25e8dda7630652ba36e011e82752cc24f1697d8",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:10406:2002",
+   "article": "206",
+   "rule": "Prazos especiais, com os 20 anos do § 6º",
+   "expect": [
+    "Em três anos",
+    "Em cinco anos",
+    "20 (vinte) anos"
+   ],
+   "text_hash": "b9640bb332b558750401aaba1567bc8d6a4dd1b48c0d58d3a34bae64f7531d83",
+   "markers": [
+    "(Revogado pela Lei nº 15.040, de 9/12/2024, publicada no DOU de 10/12/2024, em vigor 1 ano após a publicação)",
+    "(Parágrafo acrescido pela Lei nº 15.579, de 9/12/2026)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:10406:2002",
+   "article": "207",
+   "rule": "Decadência não se suspende",
+   "expect": [
+    "decadência"
+   ],
+   "text_hash": "3ca8f01a31f96ffdf801d26af03eb6af42728f67ca8ba72bc626ea32be16c5e3",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:10406:2002",
+   "article": "2028",
+   "rule": "Regra de transição",
+   "expect": [
+    "mais da metade"
+   ],
+   "text_hash": "826d4fc2d26f1728760db4fa134cd9bc511172f107c1ab1d09ee7f3f99a86a27",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:8078:1990",
+   "article": "26",
+   "rule": "Vício: 30 e 90 dias",
+   "expect": [
+    "trinta dias",
+    "noventa dias"
+   ],
+   "text_hash": "156058bd8d9bfae3e44a84f7e8ac0af8002ede835ff1891f0b5483450c49cc75",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/1cc33b77-e5a0-4723-b7fa-ec501fd65c46/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:8078:1990",
+   "article": "27",
+   "rule": "Fato do produto: 5 anos",
+   "expect": [
+    "cinco anos"
+   ],
+   "text_hash": "93d9dae51ed7c93748a46f1731fe756c13694cd24bb617fb063a2bd717ad8f84",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/1cc33b77-e5a0-4723-b7fa-ec501fd65c46/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:13105:2015",
+   "article": "921",
+   "rule": "Prescrição intercorrente na execução",
+   "expect": [
+    "prescrição no curso do processo",
+    "1 (um) ano"
+   ],
+   "text_hash": "ae2ce617aed1cd819f4ef3f3907caeac4ee60d5f798f26c7e0d1848143e6fe6f",
+   "markers": [
+    "(Inciso com redação dada pela Lei nº 14.195, de 26/8/2021)",
+    "(Parágrafo com redação dada pela Lei nº 14.195, de 26/8/2021)",
+    "(Parágrafo acrescido pela Lei nº 14.195, de 26/8/2021)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:6830:1980",
+   "article": "40",
+   "rule": "Execução fiscal: 1 ano de suspensão",
+   "expect": [
+    "1 (um) ano"
+   ],
+   "text_hash": "1e9c6938c2fbaadb5cfbe57785f7cb4a342e7a43af41e83a298d59b544fa79c6",
+   "markers": [
+    "(Parágrafo acrescido pela Lei nº 11.051, 29/12/2004)",
+    "(Parágrafo acrescido pela Lei nº 11.960, de 29/6/2009)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/5cf000a3-345d-4504-a38b-c9b6926035af/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:5172:1966",
+   "article": "150",
+   "rule": "Homologação: 5 anos do fato gerador",
+   "expect": [
+    "5 (cinco) anos",
+    "ocorrência do fato gerador"
+   ],
+   "text_hash": "7903210ca9f33b0ebb04cf2c5324699dfbf77a011c2892ed67597b9ac79b8a2b",
+   "markers": [
+    "(Parágrafo acrescido pela Lei Complementar nº 236, de 4/9/2026)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/ef1d040f-caf4-4afc-b17d-f0348291549e/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:5172:1966",
+   "article": "173",
+   "rule": "Decadência: 5 anos",
+   "expect": [
+    "5 (cinco) anos"
+   ],
+   "text_hash": "d030ca0eade94dff0b21dbaa50efd9714367f1abfc19007abb58699c36ca923a",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/ef1d040f-caf4-4afc-b17d-f0348291549e/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:5172:1966",
+   "article": "174",
+   "rule": "Prescrição: 5 anos",
+   "expect": [
+    "prescreve em 5 (cinco) anos",
+    "recomeça a correr da data do ato que a interrompeu"
+   ],
+   "text_hash": "d3d2215dc5fbad92f0c5b858fcffbf806a42015a39273fe62da315aefcd261b8",
+   "markers": [
+    "(Parágrafo único transformado em § 1º pela Lei Complementar nº 236, de 4/9/2026)",
+    "(Inciso com redação dada pela Lei Complementar nº 118, de 9/2/2005)",
+    "(Inciso com redação dada pela Lei Complementar nº 236, de 4/9/2026)",
+    "(Inciso acrescido pela Lei Complementar nº 236, de 4/9/2026)",
+    "(VETADO na Lei Complementar nº 236, de 4/9/2026)",
+    "(Parágrafo acrescido pela Lei Complementar nº 236, de 4/9/2026)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/ef1d040f-caf4-4afc-b17d-f0348291549e/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:8429:1992",
+   "article": "23",
+   "rule": "Improbidade: 8 anos e metade após interrupção",
+   "expect": [
+    "8 (oito) anos"
+   ],
+   "text_hash": "cc84eabbd56a7906fc2308df414e5bcbd441560aded05b79818d4b11e364dd74",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 14.230, de 25/10/2021)",
+    "(Revogado pela Lei nº 14.230, de 25/10/2021)",
+    "(Inciso acrescido pela Lei nº 13.019, de 31/7/2014, e revogado pela Lei nº 14.230, de 25/10/2021)",
+    "(Parágrafo acrescido pela Lei nº 14.230, de 25/10/2021)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/f09de811-3f5c-4dcb-8f21-a0ad8a37d568/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "DEC:20910:1932",
+   "article": "1",
+   "rule": "Dívida passiva da Fazenda: 5 anos",
+   "expect": [
+    "cinco"
+   ],
+   "text_hash": "1b4e8ee377862407d79dc04624ec9ed919ffe6c39600170c094917b3b8f4e956",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/f511d5d2-dd7c-4ba5-9563-14479cbdf013/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "DEC:20910:1932",
+   "article": "9",
+   "rule": "Interrompida, recomeça pela metade",
+   "expect": [
+    "metade"
+   ],
+   "text_hash": "55e30382d3c88205e79dec757d6371ee17342620fcba7a36f367e41b78bd2d0c",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/f511d5d2-dd7c-4ba5-9563-14479cbdf013/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "timesheet",
+   "act": "CF",
+   "article": "7",
+   "rule": "Jornada, repouso e regras da EC 141/2026",
+   "expect": [
+    "repouso semanal remunerado"
+   ],
+   "text_hash": "83f94ac5fdb180253f354ad9b98c6ecf370d6b882fdbf0fc8814ba389f63e879",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8524fdb6-b103-4866-927a-9856c584e734/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "timesheet",
+   "act": "EMC:141:2026",
+   "article": "6",
+   "rule": "42 horas a partir de 2 meses da publicação; 40 horas um ano depois",
+   "expect": [
+    "2 (dois) meses após a publicação",
+    "42 (quarenta e duas) horas",
+    "40 (quarenta) horas"
+   ],
+   "text_hash": "f63ac77977340d6aa298bb576b45ddd81db1fbdac68987f853bc6ea35f7eaec4",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/4966225b-5185-41ee-9784-33621e871f57/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "timesheet",
+   "act": "EMC:141:2026",
+   "article": "8",
+   "rule": "Exceção do empregado com diploma e remuneração alta",
+   "expect": [
+    "duas vezes e meia"
+   ],
+   "text_hash": "1e43edb787a92ebde444460f89c9df125821bcb5cfcab79148387ddb0f017c4b",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/4966225b-5185-41ee-9784-33621e871f57/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "timesheet",
+   "act": "DL:5452:1943",
+   "article": "58",
+   "rule": "8 horas; tolerância de 5 minutos, até 10 por dia",
+   "expect": [
+    "8 (oito) horas",
+    "dez minutos"
+   ],
+   "text_hash": "d3c0f704e112f41c2fd2b3e22293db45a0d43c6a4515d9b8d9fbcb7674f2cc90",
+   "markers": [
+    "(Parágrafo acrescido pela Lei nº 10.243, de 19/6/2001)",
+    "(Parágrafo acrescido pela Lei nº 10.243, de 19/6/2001, com redação dada pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)",
+    "(Parágrafo acrescido pela Lei Complementar nº 123, de 14/12/2006, e revogado pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/5e35b26e-26a7-44d7-8a95-b8f0852cabe1/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "timesheet",
+   "act": "DL:5452:1943",
+   "article": "59",
+   "rule": "Horas extras e compensação",
+   "expect": [
+    "50% (cinquenta por cento)"
+   ],
+   "text_hash": "aa69cf8e32bd162d5d450f1935ec879641fd585db6872c3ca45180a1a6bd1587",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)",
+    "(Parágrafo com redação dada pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)",
+    "(Parágrafo com redação dada pela Medida Provisória nº 2.164-41, de 24/8/2001)",
+    "(Parágrafo acrescido pela Lei nº 9.601, de 21/1/1998, com redação dada pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)",
+    "(Parágrafo acrescido pela Medida Provisória nº 2.164-41, de 24/8/2001, e revogado pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)",
+    "(Parágrafo acrescido pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/5e35b26e-26a7-44d7-8a95-b8f0852cabe1/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "timesheet",
+   "act": "DL:5452:1943",
+   "article": "66",
+   "rule": "Intervalo de 11 horas entre jornadas",
+   "expect": [
+    "11 (onze) horas"
+   ],
+   "text_hash": "d8f6978300dd14eee034df767305ca423852187f98ae7378bc95eb0e8232edb7",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/5e35b26e-26a7-44d7-8a95-b8f0852cabe1/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "timesheet",
+   "act": "DL:5452:1943",
+   "article": "71",
+   "rule": "Intervalo na jornada: 1 hora ou 15 minutos",
+   "expect": [
+    "15 (quinze) minutos",
+    "6 (seis) horas"
+   ],
+   "text_hash": "5d25344faba49dd8a7fd44f1a9830c61590a2f22be8b200b40be6240ac0f7da2",
+   "markers": [
+    "(Parágrafo acrescido pela Lei nº 8.923, de 27/7/1994, com redação dada pela Lei nº 13.467, de 13/7/2017, publicada no DOU de 14/7/2017, em vigor 120 dias após a publicação)",
+    "(Parágrafo acrescido pela Lei nº 12.619, de 30/4/2012, com redação dada pela Lei nº 13.103, de 2/3/2015, publicada no DOU de 3/3/2015, em vigor 45 dias após a publicação)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/5e35b26e-26a7-44d7-8a95-b8f0852cabe1/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "timesheet",
+   "act": "DL:5452:1943",
+   "article": "73",
+   "rule": "Noturno: 22h às 5h, hora de 52m30s",
+   "expect": [
+    "52 (cinqüenta e dois) minutos e 30 (trinta) segundos",
+    "entre as 22",
+    "20% (vinte por cento)"
+   ],
+   "text_hash": "2caec65f42f8b7fbe917ed0f534aec12cd0914ceb32ecce6cf22b976e30e200a",
+   "markers": [
+    "(“Caput” do artigo com redação dada pelo Decreto-Lei nº 9.666, de 28/8/1946)",
+    "(Parágrafo com redação dada pelo Decreto-Lei nº 9.666, de 28/8/1946)",
+    "(Vide art. 7º da Lei nº 5.889, de 8/6/1973)",
+    "(Parágrafo acrescido pelo Decreto-Lei nº 9.666, de 28/8/1946)",
+    "(Primitivo § 3º renumerado e com redação dada pelo Decreto-Lei nº 9.666, de 28/8/1946)",
+    "(Primitivo § 4º renumerado e com redação dada pelo Decreto-Lei nº 9.666, de 28/8/1946)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/5e35b26e-26a7-44d7-8a95-b8f0852cabe1/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "10",
+   "rule": "Contagem em dias, meses e anos comuns",
+   "expect": [
+    "calendário comum"
+   ],
+   "text_hash": "401197de11d9fa6b145bcb6e06aed74e2871d155010e9f01e329ea2ce92a5807",
+   "markers": [
+    "(Artigo com redação dada pela Lei nº 7.209, de 11/7/1984)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "33",
+   "rule": "Regime inicial: 4 e 8 anos",
+   "expect": [
+    "superior a oito anos",
+    "superior a quatro anos"
+   ],
+   "text_hash": "88bba3169a1ee77ff2db5e3fd26fae0e52ef629ed8096e0adf084dddae79a0e5",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Parágrafo com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Parágrafo acrescido pela Lei nº 10.763, de 12/11/2003)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "44",
+   "rule": "Substituição: até 4 anos, sem violência",
+   "expect": [
+    "quatro anos"
+   ],
+   "text_hash": "8360eb63612b25042ebb33608defe909f93e60730583b62388f6a89af4b8eab2",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 9.714, de 25/11/1998)",
+    "(Inciso com redação dada pela Lei nº 9.714, de 25/11/1998)",
+    "(VETADO na Lei nº 9.714, de 25/11/1998)",
+    "(Parágrafo acrescido pela Lei nº 9.714, de 25/11/1998)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "59",
+   "rule": "Pena-base",
+   "expect": [
+    "culpabilidade"
+   ],
+   "text_hash": "181b2d4977f4d73797cd472ff3e2408bb11d4f13d2eb5d5d4e34b189f10592b6",
+   "markers": [
+    "(Artigo com redação dada pela Lei nº 7.209, de 11/7/1984)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "61",
+   "rule": "Agravantes",
+   "expect": [
+    "reincidência"
+   ],
+   "text_hash": "d1b0f7fde3d8a9bd0d2156cc860f48328a0ee85142fca4f20eed77b5d3b937c2",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Inciso com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Alínea com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Alínea com redação dada pela Lei nº 11.340, de 7/8/2006, publicada no DOU de 8/8/2006, em vigor 45 dias após a publicação)",
+    "(Alínea com redação dada pela Lei nº 10.741, de 1º/10/2003, publicada no DOU de 3/10/2003, em vigor 90 dias após a publicação)",
+    "(Alínea acrescida pela Lei nº 15.159, de 3/7/2025)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "65",
+   "rule": "Atenuantes",
+   "expect": [
+    "confessado espontaneamente"
+   ],
+   "text_hash": "c23050ebf226da03adf4963392893650043ebf9e774901b3dd3195c7e1519ad7",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Inciso com redação dada pela Lei nº 15.160, de 3/7/2025)",
+    "(Inciso com redação dada pela Lei nº 7.209, de 11/7/1984)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "68",
+   "rule": "Critério trifásico",
+   "expect": [
+    "causas de diminuição e de aumento"
+   ],
+   "text_hash": "9711bf7fddea06fc9263256979f5952e8c5dd0738f45b8915e595a00263731fa",
+   "markers": [
+    "(Artigo com redação dada pela Lei nº 7.209, de 11/7/1984)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "70",
+   "rule": "Concurso formal: 1/6 a 1/2",
+   "expect": [
+    "um sexto até metade"
+   ],
+   "text_hash": "9e852a94b1884a11f27aa80047e7b81af513edca3810acb0793d80d445d5bc11",
+   "markers": [
+    "(Artigo com redação dada pela Lei nº 7.209, de 11/7/1984)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "71",
+   "rule": "Continuidade: 1/6 a 2/3",
+   "expect": [
+    "um sexto a dois terços"
+   ],
+   "text_hash": "80c4e552bc918407e18b667c0171978bf428946ba1643f0bd688b6416eb82c35",
+   "markers": [
+    "(Artigo com redação dada pela Lei nº 7.209, de 11/7/1984)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "77",
+   "rule": "Suspensão condicional da pena",
+   "expect": [
+    "não superior a dois anos"
+   ],
+   "text_hash": "a4fd2a14d3fed0b97fd9b1522398d86a2b4a400249221f819f2f3f2380c9869b",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Inciso com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Parágrafo com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Parágrafo com redação dada pela Lei nº 9.714, de 25/11/1998)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "109",
+   "rule": "Tabela da prescrição",
+   "expect": [
+    "vinte anos",
+    "três"
+   ],
+   "text_hash": "51941c6c62ccaa60439fb6029af8851f4d47bae9dfbdc25546ca702e85850218",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 12.234, de 5/5/2010)",
+    "(Inciso com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Inciso com redação dada pela Lei nº 12.234, de 5/5/2010)",
+    "(Parágrafo único com redação dada pela Lei nº 7.209, de 11/7/1984)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "110",
+   "rule": "Prescrição retroativa e reincidente (1/3)",
+   "expect": [
+    "um terço"
+   ],
+   "text_hash": "4560ce4124b78f1837ffb797f60ff4dc34157a2c8b1574043e809801792e718b",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Parágrafo com redação dada pela Lei nº 12.234, de 5/5/2010)",
+    "(Revogado pela Lei nº 12.234, de 5/5/2010)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "112",
+   "rule": "Início da prescrição executória",
+   "expect": [
+    "transita em julgado"
+   ],
+   "text_hash": "62869b4aa414184ab9581a6a651a232b5b42d7fc6945c0dbf1be0aef5f173881",
+   "markers": [
+    "(Artigo com redação dada pela Lei nº 7.209, de 11/7/1984)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "115",
+   "rule": "Metade do prazo, com a exceção da violência sexual contra a mulher",
+   "expect": [
+    "reduzidos de metade",
+    "violência sexual contra a mulher"
+   ],
+   "text_hash": "eb496657114d6ccc27f8374a61df24e9560f862f181a2c36064732b545147349",
+   "markers": [
+    "(Artigo com redação dada pela Lei nº 15.160, de 3/7/2025)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "116",
+   "rule": "Causas impeditivas",
+   "expect": [
+    "não corre"
+   ],
+   "text_hash": "2fb0cbf50d6967f4755c79685ed19310b65f5dcde9a856a9d0b21d59e369a5b4",
+   "markers": [
+    "(Inciso com redação dada pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Inciso acrescido pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Artigo com redação dada pela Lei nº 7.209, de 11/7/1984)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "DL:2848:1940",
+   "article": "117",
+   "rule": "Causas interruptivas",
+   "expect": [
+    "recebimento da denúncia"
+   ],
+   "text_hash": "ba44f6d7f613a585a82f8df529928708e5d637bec0909dfc5e77bbb62ff7972b",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Inciso com redação dada pela Lei nº 7.209, de 11/7/1984)",
+    "(Inciso com redação dada pela Lei nº 11.596, de 29/11/2007)",
+    "(Inciso com redação dada pela Lei nº 9.268, de 1º/4/1996)",
+    "(Parágrafo com redação dada pela Lei nº 7.209, de 11/7/1984)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "LEI:7210:1984",
+   "article": "112",
+   "rule": "Frações de progressão",
+   "expect": [
+    "15.402",
+    "15.358"
+   ],
+   "text_hash": "ee1fc372b05368f689b43ea476ddacff60dac413a6c0d926b48cf452de637ec5",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 15.402, de 8/5/2026)",
+    "(Inciso acrescido pela Lei nº 13.964, de 24/12/2019, e com redação dada pela Lei nº 15.402, de 8/5/2026)",
+    "(Inciso acrescido pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Inciso acrescido pela Lei nº 13.964, de 24/12/2019, e com redação dada pela Lei nº 15.358, de 24/3/2026)",
+    "(Alínea acrescida pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Alínea acrescida pela Lei nº 13.964, de 24/12/2019, e com redação dada pela Lei nº 15.358, de 24/3/2026)",
+    "(Alínea acrescida pela Lei nº 15.358, de 24/3/2026)",
+    "(Inciso acrescido pela Lei nº 14.994, de 9/10/2024, e revogado pela Lei nº 15.358, de 24/3/2026)",
+    "(VETADO na Lei nº 15.402, de 8/5/2026)",
+    "(Parágrafo único transformado em § 1º pela Lei nº 10.792, de 1º/12/2003, e com nova redação dada pela Lei nº 14.843, de 11/4/2024)",
+    "(Parágrafo acrescido pela Lei nº 10.792, de 1º/12/2003, e com nova redação dada pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Parágrafo acrescido pela Lei nº 13.769, de 19/12/2018)",
+    "(Parágrafo acrescido pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Parágrafo vetado pelo Presidente da República na Lei nº 13.964, de 24/12/2019, mantido pelo Congresso Nacional e publicado no DOU de 30/4/2021)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/d15ab0ef-ba09-432d-813e-02292fc3925a/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "LEI:7210:1984",
+   "article": "122",
+   "rule": "Saída temporária",
+   "expect": [
+    "saída temporária"
+   ],
+   "text_hash": "8e4a3e10fd001bed26c06de113f8e07938e0aca78822d4181d559cacd0b428e9",
+   "markers": [
+    "(Revogado pelo inciso I do art. 3º da Lei 14.843, de 11/4/2024, revogação vetada pelo Presidente da República, mantida pelo Congresso Nacional e publicada no DOU de 13/6/2024)",
+    "(Parágrafo único acrescido pela Lei nº 12.258, de 15/6/2010, e transformado em § 1º pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Parágrafo acrescido pela Lei nº 13.964, de 24/12/2019, e com nova redação dada pela Lei nº 14.843, de 11/4/2024)",
+    "(Parágrafo acrescido pela Lei nº 14.843, de 11/4/2024)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/d15ab0ef-ba09-432d-813e-02292fc3925a/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "LEI:8072:1990",
+   "article": "1",
+   "rule": "Rol dos hediondos",
+   "expect": [
+    "hediondos"
+   ],
+   "text_hash": "bfb740f595393f7b2fb80448b1b3907b302ebb950d95cdbc93eb8339323d034c",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 8.930, de 6/9/1994)",
+    "(Inciso acrescido pela Lei nº 8.930, de 6/9/1994, com redação dada pela Lei nº 15.159, de 3/7/2025)",
+    "(Inciso acrescido pela Lei nº 13.142, de 6/7/2015, com redação dada pela Lei nº 15.159, de 3/7/2025)",
+    "(Alínea acrescida pela Lei nº 15.134, de 6/5/2025, com redação dada pela Lei nº 15.159, de 3/7/2025)",
+    "(Alínea acrescida pela Lei nº 15.159, de 3/7/2025)",
+    "(Inciso acrescido pela Lei nº 14.994, de 9/10/2024)",
+    "(Inciso acrescido pela Lei nº 15.384, de 9/4/2026)",
+    "(Inciso acrescido pela Lei nº 8.930, de 6/9/1994, e com nova redação dada pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Alínea acrescida pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Inciso acrescido pela Lei nº 8.930, de 6/9/1994)",
+    "(Inciso acrescido pela Lei nº 8.930, de 6/9/1994, e com nova redação dada pela Lei nº 12.015, de 7/8/2009)",
+    "(VETADO na Lei nº 9.695, de 20/8/1998)",
+    "(art. 273, caput e § 1º, § 1º-A e § 1º-B, com a redação dada pela Lei nº 9.677, de 2 de julho de 1998)",
+    "(Inciso acrescido pela Lei nº 9.695, de 20/8/1998)",
+    "(Inciso acrescido pela Lei nº 12.978, de 21/5/2014)",
+    "(Inciso acrescido pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Inciso acrescido pela Lei nº 14.811, de 12/1/2024)",
+    "(Parágrafo único acrescido pela Lei nº 8.930, de 6/9/1994, e com nova redação dada pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Inciso acrescido pela Lei nº 14.688, de 20/9/2023, publicada no DOU de 21/9/2023, em vigor 60 dias após a publicação)",
+    "(Inciso acrescido pela Lei nº 14.811, de 12/1/2024, com redação dada pela Lei nº 15.487, de 6/8/2026)",
+    "(Inciso acrescido pela Lei nº 15.358, de 24/3/2026)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/06ffb217-b394-46ca-8de9-c22220b56ce1/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "penal_dosimetry",
+   "act": "LEI:8072:1990",
+   "article": "2",
+   "rule": "Regime dos hediondos",
+   "expect": [
+    "hediondos"
+   ],
+   "text_hash": "6c041001454ffe538f79aea57f489f372be52312c76a0bc4b3f18ee24b0e305d",
+   "markers": [
+    "(Inciso com redação dada pela Lei nº 11.464, de 28/3/2007)",
+    "(Parágrafo com redação dada pela Lei nº 11.464, de 28/3/2007)",
+    "(Parágrafo acrescido pela Lei nº 11.464, de 28/3/2007, e revogado pela Lei nº 13.964, de 24/12/2019, publicada na Edição Extra do DOU de 24/12/2019, em vigor 30 dias após a publicação)",
+    "(Primitivo § 2º renumerado pela Lei nº 11.464, de 28/3/2007)",
+    "(Primitivo § 3º renumerado pela Lei nº 11.464, de 28/3/2007)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/06ffb217-b394-46ca-8de9-c22220b56ce1/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "LEI:10406:2002",
+   "article": "389",
+   "rule": "Correção pelo IPCA na falta de índice",
+   "expect": [
+    "Índice Nacional de Preços ao Consumidor Amplo"
+   ],
+   "text_hash": "c29053db7bdac494a944c0784f7b85df75f3d14f2b7276d48b0f1c7c57fdd910",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 14.905, de 28/6/2024, publicada no DOU de 1º/7/2024, em vigor 60 dias após a publicação)",
+    "(Parágrafo único acrescido pela Lei nº 14.905, de 28/6/2024, publicada no DOU de 1º/7/2024, em vigor 60 dias após a publicação)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "LEI:10406:2002",
+   "article": "406",
+   "rule": "Taxa legal: Selic menos IPCA, com piso zero",
+   "expect": [
+    "Selic",
+    "igual a 0 (zero)"
+   ],
+   "text_hash": "e835200f696383cc3e37c6bfc05cadbf66bef53059c8c3a47327e86a47587e51",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei nº 14.905, de 28/6/2024, publicada no DOU de 1º/7/2024, em vigor 60 dias após a publicação)",
+    "(Parágrafo acrescido pela Lei nº 14.905, de 28/6/2024, publicada no DOU de 1º/7/2024, em vigor 60 dias após a publicação)",
+    "(Parágrafo acrescido pela Lei nº 14.905, de 28/6/2024)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "LEI:10406:2002",
+   "article": "354",
+   "rule": "Imputação: juros antes do capital",
+   "expect": [
+    "juros vencidos"
+   ],
+   "text_hash": "bbbb1b7fafed701cd26bbbf205d2983166cae2e6d680c9622c18179c945a8935",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "LEI:13105:2015",
+   "article": "523",
+   "rule": "Multa e honorários de 10%",
+   "expect": [
+    "dez por cento"
+   ],
+   "text_hash": "302df26e234613269f81cb21be4138f8dd7cb212b3059a3a5a50191218f61b49",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "LEI:9494:1997",
+   "article": "1-F",
+   "rule": "Fazenda: índices da poupança",
+   "expect": [
+    "caderneta de poupança"
+   ],
+   "text_hash": "cf3c353749fff03289509248a6b7a56f41cbc7248b5ec74e9cac189dad703125",
+   "markers": [
+    "(Artigo acrescido pela Medida Provisória nº 2.180-35, de 24/8/2001, com nova redação dada pela Lei nº 11.960, de 29/6/2009)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/b1933aca-7eb4-47ed-bcb2-0286bd7849c5/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "EMC:113:2021",
+   "article": "3",
+   "rule": "SELIC única, com a redação da EC 136/2025",
+   "expect": [
+    "Selic"
+   ],
+   "text_hash": "c26800ba8d7d6e6074b8308519600a22dea8235e209e0d7c96a59d96fddc41ce",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/e75d7319-0f48-4ff5-a214-6dfb407697fe/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "EMC:136:2025",
+   "article": "3",
+   "rule": "Regra de transição do requisitório",
+   "expect": [
+    "requisitórios"
+   ],
+   "text_hash": "3bb74bc7119aa003a810ac0c983288b08feb2eafa20f0e8f14bee3896cc1d678",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/a7f37ece-5251-453d-8bc3-d15f825836d8/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "EMC:136:2025",
+   "article": "2",
+   "rule": "Requisitórios de Estados e Municípios: IPCA + 2% ao ano, com teto na Selic",
+   "expect": [
+    "1º de agosto de 2025",
+    "2% a.a. (dois por cento ao ano)"
+   ],
+   "text_hash": "f28a42b54959491bb1d6c5375ac2b86d850db4ebba3172856afc1218a062debd",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/a7f37ece-5251-453d-8bc3-d15f825836d8/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "ADCT",
+   "article": "97",
+   "rule": "IPCA + 2% ao ano, com teto na Selic",
+   "expect": [
+    "2% a.a. (dois por cento ao ano)",
+    "Selic"
+   ],
+   "text_hash": "983a9efcf553a4c234fc86f6c9b62c3a02978437d9d7e61a0cd02789fb8be899",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/0bb572a8-746c-428a-be45-6f6a393c96b6/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "CF",
+   "article": "100",
+   "rule": "Prazo de pagamento dos requisitórios",
+   "expect": [
+    "1º de fevereiro"
+   ],
+   "text_hash": "1f3af4f2b902e9c868679a33a3a98b50a4afeecfc0067c52ce6a5dd92ae190d0",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/8524fdb6-b103-4866-927a-9856c584e734/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "LEI:8036:1990",
+   "article": "13",
+   "rule": "FGTS: TR + 3% ao ano",
+   "expect": [
+    "(três) por cento ao ano"
+   ],
+   "text_hash": "152bc105ad70032edb3c4a660fe78b553af41deaa339de2390f398c56c102412",
+   "markers": [
+    "(Parágrafo com redação dada pela Lei nº 14.438, de 24/8/2022, produzindo efeitos a partir da data de início da arrecadação por meio da prestação dos serviços digitais de geração de guias, a que se refere o inciso II do “caput” do art. 17 da Lei nº 8.036, de 11/5/1990, para fatos geradores ocorridos a partir da referida data)",
+    "(Parágrafo acrescido pela Medida Provisória nº 1.107, de 17/3/2022, convertida na Lei nº 14.438, de 24/8/2022, produzindo efeitos a partir da data de início da arrecadação por meio da prestação dos serviços digitais de geração de guias, a que se refere o inciso II do “caput” do art. 17 da Lei nº 8.036, de 11/5/1990, para fatos geradores ocorridos a partir da referida data)",
+    "(Parágrafo com redação dada pela Medida Provisória nº 1.107, de 17/3/2022, convertida na Lei nº 14.438, de 24/8/2022, produzindo efeitos a partir da data de início da arrecadação por meio da prestação dos serviços digitais de geração de guias, a que se refere o inciso II do “caput” do art. 17 da Lei nº 8.036, de 11/5/1990, para fatos geradores ocorridos a partir da referida data)",
+    "(Inciso acrescido pela Medida Provisória nº 1.107, de 17/3/2022, convertida e com redação dada pela Lei nº 14.438, de 24/8/2022, produzindo efeitos a partir da data de início da arrecadação por meio da prestação dos serviços digitais de geração de guias, a que se refere o inciso II do “caput” do art. 17 da Lei nº 8.036, de 11/5/1990, para fatos geradores ocorridos a partir da referida data)",
+    "(Inciso acrescido pela Medida Provisória nº 1.107, de 17/3/2022, convertida na Lei nº 14.438, de 24/8/2022, produzindo efeitos a partir da data de início da arrecadação por meio da prestação dos serviços digitais de geração de guias, a que se refere o inciso II do “caput” do art. 17 da Lei nº 8.036, de 11/5/1990, para fatos geradores ocorridos a partir da referida data)",
+    "(Parágrafo acrescido pela Medida Provisória nº 763, de 22/12/2016, convertida na Lei nº 13.446, de 25/5/2017)",
+    "(Inciso acrescido pela Medida Provisória nº 763, de 22/12/2016, convertida na Lei nº 13.446, de 25/5/2017)",
+    "(Inciso acrescido pela Medida Provisória nº 763, de 22/12/2016, convertida na Lei nº 13.446, de 25/5/2017, e revogado pela Medida Provisória nº 889, de 24/7/2019, convertida na Lei nº 13.932, de 11/12/2019)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/49329391-9379-4fe2-b11b-88027d9c9c72/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "LEI:9250:1995",
+   "article": "39",
+   "rule": "Restituição tributária: SELIC",
+   "expect": [
+    "SELIC"
+   ],
+   "text_hash": "31dcdb0c9235d0faf05fb21345f8f765f9e7b43a84c92285e6c55d7a2d3c72c0",
+   "markers": [],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/54078700-5f3d-4d94-82e9-f520d2c47f85/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "civil_monetary_engine",
+   "act": "LEI:5172:1966",
+   "article": "161",
+   "rule": "Juros de 1% ao mês, se a lei não dispuser",
+   "expect": [
+    "1% (um por cento) ao mês"
+   ],
+   "text_hash": "1325107f5cb5fac73d879faaeaebc1d50999edb7697cd7119f9572fedbe4240c",
+   "markers": [
+    "(Parágrafo acrescido pela Lei Complementar nº 236, de 4/9/2026)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/ef1d040f-caf4-4afc-b17d-f0348291549e/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "LEI:8213:1991",
+   "article": "25",
+   "rule": "Carência",
+   "expect": [
+    "180 contribuições"
+   ],
+   "text_hash": "6936dc7906e24c5f1e6c660416d4aa512090d3507504cece4f4eb1ca2a88e9ae",
+   "markers": [
+    "(Inciso com redação dada pela Lei n° 8.870, de 15/4/1994)",
+    "(Inciso acrescido pela Lei nº 9.876, de 26/11/1999, com redação dada pela Medida Provisória nº 871, de 18/1/2019, convertida na Lei nº 13.846, de 18/6/2019)",
+    "(Inciso acrescido pela Medida Provisória nº 871, de 18/1/2019, convertida na Lei nº 13.846, de 18/6/2019)",
+    "(Parágrafo único acrescido pela Lei nº 9.876, de 26/11/1999)",
+    "(VETADO na Lei nº 13.183, de 4/11/2015)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "LEI:8213:1991",
+   "article": "57",
+   "rule": "Aposentadoria especial",
+   "expect": [
+    "15 (quinze), 20 (vinte) ou 25 (vinte e cinco) anos"
+   ],
+   "text_hash": "f7512897247cae9836449031f1750ac104b32103174e8299b13686b05b7ccea4",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Lei n° 9.032, de 28/4/1995)",
+    "(Parágrafo com redação dada pela Lei n° 9.032, de 28/4/1995)",
+    "(Parágrafo acrescido pela Lei n° 9.032, de 28/4/1995)",
+    "(Parágrafo acrescido pela Lei n° 9.032, de 28/4/1995 e com nova redação dada pela Lei nº 9.732, de 11/12/1998)",
+    "(Parágrafo acrescido pela Lei nº 9.732, de 11/12/1998)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "LEI:8213:1991",
+   "article": "103",
+   "rule": "Decadência de 10 anos e prescrição de 5",
+   "expect": [
+    "10 (dez) anos",
+    "cinco anos"
+   ],
+   "text_hash": "052528bde0ea4198a2287050aa04b0b97a8e24755a942b375fa4139e876c0060",
+   "markers": [
+    "(“Caput” do artigo com redação dada pela Medida Provisória nº 871, de 18/1/2019, convertida na Lei nº 13.846, de 18/6/2019)",
+    "(Art. 24 da Lei nº 13.486, de 18/6/2019, no que deu nova redação ao art. 103 da Lei n 8.213, de 24/7/1991, declarado inconstitucional, em controle concentrado, pelo Supremo Tribunal Federal, pela ADI nº 6.096, publicada no DOU de 26/10/2020)",
+    "(Inciso acrescido pela Medida Provisória nº 871, de 18/1/2019, convertida na Lei nº 13.846, de 18/6/2019)",
+    "(Parágrafo acrescido pela Lei nº 9.528, de 10/12/1997)"
+   ],
+   "text_version": "Current",
+   "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "EMC:103:2019",
+   "article": "3",
+   "rule": "Direito adquirido até 13/11/2019",
+   "expect": [
+    "até a data de entrada em vigor"
+   ],
+   "text_hash": "8f8bf87407d1431e7b13feedd391e775a574262e15a0d5f72a8f67929a7f8aa9",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/bdd8157f-34a5-43c9-a42d-232bf90ecfd9/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "EMC:103:2019",
+   "article": "15",
+   "rule": "Pontos",
+   "expect": [
+    "86 (oitenta e seis) pontos",
+    "105 (cento e cinco) pontos"
+   ],
+   "text_hash": "dfa09ed991586b271083982243902ac85a8ff49df4e0bed66b1ffb2a64f04b50",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/bdd8157f-34a5-43c9-a42d-232bf90ecfd9/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "EMC:103:2019",
+   "article": "16",
+   "rule": "Idade mínima progressiva",
+   "expect": [
+    "62 (sessenta e dois)"
+   ],
+   "text_hash": "3d1dea507b3bd1bb382e4a214406d2db6c63506b6db8c737d941a56bcf3f2b94",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/bdd8157f-34a5-43c9-a42d-232bf90ecfd9/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "EMC:103:2019",
+   "article": "17",
+   "rule": "Pedágio de 50%",
+   "expect": [
+    "50% (cinquenta por cento)"
+   ],
+   "text_hash": "35d9a80cdc92f2a1c7a8310c220ec86f1e55f65a13f1272f1902a42b6a87ed07",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/bdd8157f-34a5-43c9-a42d-232bf90ecfd9/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "EMC:103:2019",
+   "article": "18",
+   "rule": "Idade da mulher e carência de 15 anos",
+   "expect": [
+    "62 (sessenta e dois)",
+    "15 (quinze) anos"
+   ],
+   "text_hash": "5d7b76c7ba474f2f8e6a23cf672f1f27fe19ddd12da218890c3a768df4d7bec2",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/bdd8157f-34a5-43c9-a42d-232bf90ecfd9/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "EMC:103:2019",
+   "article": "19",
+   "rule": "Regra permanente",
+   "expect": [
+    "20 (vinte) anos"
+   ],
+   "text_hash": "9c2525ec5f7b460d2a64c805c495933e0123e9d7f3e57311ddf2fca834677f53",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/bdd8157f-34a5-43c9-a42d-232bf90ecfd9/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "EMC:103:2019",
+   "article": "20",
+   "rule": "Pedágio de 100%",
+   "expect": [
+    "57 (cinquenta e sete)",
+    "60 (sessenta)"
+   ],
+   "text_hash": "b250d9d20e84d90ebca5313a231f21b76a7c6f73dadc90565179f24a002fe7c1",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/bdd8157f-34a5-43c9-a42d-232bf90ecfd9/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "EMC:103:2019",
+   "article": "21",
+   "rule": "Especial: pontos",
+   "expect": [
+    "86 (oitenta e seis)"
+   ],
+   "text_hash": "202f5b44725480ec034cbfe0088316f5bdea189eac4e0f176bdd12e03b91f69e",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/bdd8157f-34a5-43c9-a42d-232bf90ecfd9/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "social_security_calc",
+   "act": "EMC:103:2019",
+   "article": "25",
+   "rule": "Conversão do tempo especial só até a emenda",
+   "expect": [
+    "conversão"
+   ],
+   "text_hash": "929715e595f29016c9e3ef7d58b1e814475920a4017950207dec79c0ea764824",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/bdd8157f-34a5-43c9-a42d-232bf90ecfd9/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "DEC:20910:1932",
+   "article": "8",
+   "rule": "Dívida da Fazenda: interrupção uma única vez",
+   "expect": [
+    "uma vez"
+   ],
+   "text_hash": "8972372f5778418b94ba1b3216ea20490dda69e0e07035680a0871402969792c",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/f511d5d2-dd7c-4ba5-9563-14479cbdf013/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:15040:2024",
+   "article": "126",
+   "rule": "Seguro: 1 ano da ciência da recusa; 3 anos para beneficiário e terceiro",
+   "expect": [
+    "1 (um) ano, contado da ciência da recepção da recusa",
+    "3 (três) anos"
+   ],
+   "text_hash": "a29970657c73dea5010fb5e8912b3d73134c51c83b9a8ab6ff4c9ab68324dbf4",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/30cb1120-b2c9-4a47-923d-08408bd11e15/texto",
+   "read_on": "2026-12-22"
+  },
+  {
+   "engine": "limitation_checker",
+   "act": "LEI:15040:2024",
+   "article": "127",
+   "rule": "Suspensão única no pedido de reconsideração",
+   "expect": [
+    "suspensa uma única vez"
+   ],
+   "text_hash": "a1e5c8b7a531939e77a5c3186e86cbe7ded47b4ca5806e4c09e0fa2f295ec134",
+   "markers": [],
+   "text_version": "Original",
+   "source_url": "https://normas.leg.br/api/public/binario/30cb1120-b2c9-4a47-923d-08408bd11e15/texto",
+   "read_on": "2026-12-22"
+  }
+ ]
+}

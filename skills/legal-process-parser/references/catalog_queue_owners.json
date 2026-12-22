@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "meaning": "Responsável e prazo por rota da fila de conferência do catálogo. Use funções ou nomes da equipe; o prazo conta da data do relatório, salvo vencimento anterior.",
+  "routes": {
+    "captura_automatica": {"owner": "responsável pela automação do catálogo", "sla_days": 7,
+      "how": "catalog_recheck.py / legislation_lookup.py com recibo do texto oficial"},
+    "navegador": {"owner": "responsável pela conferência manual nos portais", "sla_days": 14,
+      "how": "abrir o portal oficial no navegador (TST, STF, TSE e outros que recusam robôs) e registrar a leitura"},
+    "revisao_juridica": {"owner": "revisor(a) jurídico(a)", "sla_days": 30,
+      "how": "avaliar o impacto de tema/ação de controle sem tese firmada nas teses que o citam"}
+  },
+  "retry_days": 7
+}

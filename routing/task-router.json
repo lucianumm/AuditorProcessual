@@ -1,0 +1,457 @@
+{
+  "schema_version": "2.0",
+  "default_task": "ingest",
+  "load_order": [
+    "AI_ENTRYPOINT.md",
+    "the_current_platform_adapter",
+    "skills/legal-process-parser/SKILL.md",
+    "routing/task-router.json",
+    "selected_references_and_triggered_conditionals",
+    "corpus_read_in_complete_bounded_batches"
+  ],
+  "policy": "Não ler instruções de outras plataformas. O orçamento limita instruções e lotes, nunca a cobertura dos autos. Gatilhos são constatados pelo agente, não palavras obrigatórias do usuário.",
+  "tasks": {
+    "ingest": {
+      "description": "Preservação, conversão e localização integral.",
+      "references": [
+        "skills/legal-process-parser/references/extraction_rules.md"
+      ],
+      "artifacts": [
+        "processo_completo.md",
+        "relatorio_processual.md",
+        "memoria_processual.md",
+        "indice_juridico.md",
+        "case_memory.json"
+      ]
+    },
+    "analyze": {
+      "description": "Análise das questões e próximos passos solicitados.",
+      "references": [
+        "skills/legal-process-parser/references/precision_review_rules.md",
+        "skills/legal-process-parser/references/procedural_analysis_rules.md"
+      ],
+      "automatic_triggers": [
+        "official_research",
+        "source_verification",
+        "response_research",
+        "request_cycle"
+      ],
+      "artifacts": [
+        "analise_juridica.md",
+        "fundamentacao_estrategica.md",
+        "indice_juridico.md",
+        "legal_review_validation.json"
+      ]
+    },
+    "petition": {
+      "description": "Escolha fundamentada e minuta da peça solicitada.",
+      "references": [
+        "skills/legal-process-parser/references/precision_review_rules.md",
+        "skills/legal-process-parser/references/pleading_generation_rules.md"
+      ],
+      "automatic_triggers": [
+        "official_research",
+        "source_verification",
+        "measure",
+        "incremental_petition",
+        "response_research",
+        "request_cycle",
+        "request_cycle_details"
+      ],
+      "artifacts": [
+        "minuta_peca.md",
+        "fundamentacao_estrategica.md",
+        "indice_juridico.md",
+        "legal_review_validation.json",
+        "mapa_teses.md",
+        "teses/",
+        "peticao_consolidada.md"
+      ]
+    },
+    "deadlines": {
+      "description": "Marcos e calendário conferidos, sem prazo inventado.",
+      "references": [
+        "skills/legal-process-parser/references/procedural_progression_rules.md"
+      ],
+      "artifacts": [
+        "pendencias_e_prazos.md"
+      ],
+      "automatic_triggers": [
+        "official_research",
+        "source_verification",
+        "response_research"
+      ]
+    },
+    "evidence": {
+      "description": "Provas, fontes contrárias e lacunas.",
+      "references": [
+        "skills/legal-process-parser/references/precision_review_rules.md",
+        "skills/legal-process-parser/references/evidence_coverage_rules.md"
+      ],
+      "artifacts": [
+        "mapa_provas.md",
+        "indice_juridico.md",
+        "matriz_cobertura_probatoria.md"
+      ],
+      "automatic_triggers": [
+        "official_research",
+        "source_verification",
+        "response_research",
+        "request_cycle"
+      ]
+    },
+    "audit": {
+      "description": "Revisão integral quando pedida; não cria petição automaticamente.",
+      "references": [
+        "skills/legal-process-parser/references/precision_review_rules.md",
+        "skills/legal-process-parser/references/procedural_analysis_rules.md",
+        "skills/legal-process-parser/references/extraction_rules.md",
+        "skills/legal-process-parser/references/evidence_coverage_rules.md"
+      ],
+      "automatic_triggers": [
+        "official_research",
+        "source_verification",
+        "response_research",
+        "request_cycle"
+      ],
+      "artifacts": [
+        "all_requested_artifacts",
+        "matriz_cobertura_probatoria.md"
+      ]
+    }
+  },
+  "conditional_references": [
+    {
+      "trigger": "labor_intake",
+      "references": [
+        "skills/legal-process-parser/references/labor_intake_rules.md"
+      ],
+      "when": "Atendimento com relato e poucos ou nenhum documento; perguntar apenas sobre dados materiais ausentes."
+    },
+    {
+      "trigger": "labor_development",
+      "references": [
+        "skills/legal-process-parser/references/labor_development_rules.md"
+      ],
+      "when": "Desenvolver pretensões, conciliar fontes, preparar prova, comparar períodos ou escolher roteiro setorial."
+    },
+    {
+      "trigger": "labor_workflow_schema",
+      "references": [
+        "skills/legal-process-parser/schemas/labor_workflow.schema.json"
+      ],
+      "when": "Preencher o workflow estruturado; automático com local_contract e desenvolvimento trabalhista."
+    },
+    {
+      "trigger": "labor",
+      "references": [
+        "skills/legal-process-parser/references/labor_core_rules.md",
+        "skills/legal-process-parser/references/labor_topics.json",
+        "skills/legal-process-parser/references/labor_claims_index.md"
+      ],
+      "when": "Questão trabalhista confirmada em análise, prova, prazo, auditoria ou peça; selecionar somente temas pertinentes."
+    },
+    {
+      "trigger": "labor_collective",
+      "references": [
+        "skills/legal-process-parser/references/labor_collective_rules.md"
+      ],
+      "when": "Enquadramento sindical, instrumento coletivo ou cláusula interfere na questão."
+    },
+    {
+      "trigger": "labor_calculation",
+      "references": [
+        "skills/legal-process-parser/references/labor_calculation_rules.md",
+        "skills/legal-process-parser/schemas/labor_calculation.schema.json"
+      ],
+      "when": "Preparar cálculo trabalhista executável ou conciliação por parcela; não carregar o schema só por haver salário nos autos."
+    },
+    {
+      "trigger": "labor_procedure",
+      "references": [
+        "skills/legal-process-parser/references/labor_procedure_rules.md"
+      ],
+      "when": "Escolher peça/recurso trabalhista, planejar instrução, conferir prazo, liquidação ou execução."
+    },
+    {
+      "trigger": "labor_health",
+      "references": [
+        "skills/legal-process-parser/references/labor_health_rules.md"
+      ],
+      "when": "Saúde ocupacional, exposição, perícia, assédio ou discriminação são pertinentes."
+    },
+    {
+      "trigger": "labor_contract_schema",
+      "references": [
+        "skills/legal-process-parser/schemas/labor_review.schema.json"
+      ],
+      "when": "Preencher o JSON v4 de análise trabalhista; automático com labor e local_contract."
+    },
+    {
+      "trigger": "visual",
+      "references": [
+        "skills/legal-process-parser/references/visual_description_rules.md",
+        "skills/legal-process-parser/references/vision_processing_rules.md"
+      ],
+      "when": "Há conteúdo visual, digitalização, OCR duvidoso ou revisão de imagem necessária."
+    },
+    {
+      "trigger": "evidence_coverage",
+      "references": [
+        "skills/legal-process-parser/references/evidence_coverage_rules.md"
+      ],
+      "when": "Obrigatório em audit e evidence. Em análise ou peça, sempre que o corpus tiver áudio, vídeo, imagem, digitalização, anexo embutido, prova citada não recebida ou página sem exame visual: inventário, exame por camada, escada finita e matriz; omissão não é estado de entrega (resumo no núcleo SKILL.md)."
+    },
+    {
+      "trigger": "bulk_intake",
+      "references": [
+        "skills/legal-process-parser/references/bulk_intake_rules.md"
+      ],
+      "when": "Mais de cinco arquivos, pasta, pacote ZIP/RAR/7z ou e-mails com anexos: recibo numerado antes da análise, modo de acesso por arquivo (integral, só busca, não aberto), ondas e ingest_batch.py com código."
+    },
+    {
+      "trigger": "media_transcript_contract",
+      "references": [
+        "skills/legal-process-parser/schemas/media_transcript.schema.json"
+      ],
+      "when": "Registrar transcrição de áudio/vídeo para --media-transcripts; não carregar só por existir mídia."
+    },
+    {
+      "trigger": "update",
+      "references": [
+        "skills/legal-process-parser/references/context_memory_rules.md"
+      ],
+      "when": "Novos envios, relações entre versões ou revisão de fonte jurídica."
+    },
+    {
+      "trigger": "official_research",
+      "references": [
+        "skills/legal-process-parser/references/official_research_rules.md",
+        "skills/legal-process-parser/references/source_policy.md"
+      ],
+      "when": "Usar ou conferir fundamento jurídico; obrigatório para analyze, petition e audit."
+    },
+    {
+      "trigger": "source_verification",
+      "references": [
+        "skills/legal-process-parser/references/citation_verification_rules.md"
+      ],
+      "when": "Toda resposta que cite artigo, súmula, OJ, Tema, ação de controle, NR ou IN; automática em analyze, petition, deadlines, evidence e audit."
+    },
+    {
+      "trigger": "source_registry",
+      "references": [
+        "skills/legal-process-parser/references/official_source_registry.json"
+      ],
+      "when": "Escolher portal e via de acesso por tipo de fonte; automático com local_contract."
+    },
+    {
+      "trigger": "measure",
+      "references": [
+        "skills/legal-process-parser/references/procedural_fit_and_piece_rules.md",
+        "skills/legal-process-parser/references/procedural_catalog_index.md"
+      ],
+      "when": "Escolher ou avaliar uma medida; obrigatório na criação de peça. Carrega o índice leve; a entrada completa da peça escolhida vem do gatilho procedural_catalog_entry ou de procedural_catalog.py."
+    },
+    {
+      "trigger": "procedural_catalog_entry",
+      "references": [
+        "skills/legal-process-parser/references/procedural_catalog.json"
+      ],
+      "when": "Conferir a entrada completa (checks, alternativas, fundamentos) da peça já escolhida no índice; abrir só essa entrada. Com código, procedural_catalog.py --domain/--phase ou MCP list_procedural_pieces. Não carregar o catálogo inteiro por padrão."
+    },
+    {
+      "trigger": "integration",
+      "references": [
+        "skills/legal-process-parser/references/norm_integration_rules.md"
+      ],
+      "when": "Analogia, aplicação subsidiária/supletiva, remissão ou regimes concorrentes."
+    },
+    {
+      "trigger": "initial",
+      "references": [
+        "skills/legal-process-parser/references/initial_petition_rules.md"
+      ],
+      "when": "A peça escolhida ou pedida é inicial."
+    },
+    {
+      "trigger": "recovery",
+      "references": [
+        "skills/legal-process-parser/references/readiness_and_recovery_rules.md"
+      ],
+      "when": "Pendência, falha, conflito ou questão potencialmente inconclusiva."
+    },
+    {
+      "trigger": "semantic_conflict",
+      "references": [
+        "skills/legal-process-parser/references/semantic_crosscheck_rules.md"
+      ],
+      "when": "Contradição, inferência decisiva ou suporte de uma afirmação exige revisão aprofundada."
+    },
+    {
+      "trigger": "local_contract",
+      "references": [
+        "skills/legal-process-parser/schemas/legal_review.schema.json"
+      ],
+      "when": "Preencher ou validar a revisão JSON v4; não carregar o schema inteiro só para consulta breve."
+    },
+    {
+      "trigger": "legacy_review",
+      "references": [
+        "skills/legal-process-parser/references/legal_review_rules.md"
+      ],
+      "when": "Migrar ou compreender revisão v1/v2/v3 existente."
+    },
+    {
+      "trigger": "unclear_scope",
+      "references": [
+        "skills/legal-process-parser/references/request_intake_rules.md"
+      ],
+      "when": "Escopo materialmente incerto depois da busca nos autos e no pedido."
+    },
+    {
+      "trigger": "chronology",
+      "references": [
+        "skills/legal-process-parser/references/procedural_progression_rules.md"
+      ],
+      "when": "Andamento, cronologia ou prazo fazem parte da entrega."
+    },
+    {
+      "trigger": "incremental_petition",
+      "references": [
+        "skills/legal-process-parser/references/incremental_petition_rules.md"
+      ],
+      "when": "Análise-base e elaboração da peça por tese, continuidade de capítulo ou consolidação solicitada."
+    },
+    {
+      "trigger": "petition_chapter_contract",
+      "references": [
+        "skills/legal-process-parser/schemas/petition_chapter.schema.json"
+      ],
+      "when": "Preencher o JSON de um capítulo; não carregar na simples análise ou conversa."
+    },
+    {
+      "trigger": "response_research",
+      "references": [
+        "skills/legal-process-parser/references/response_research_rules.md"
+      ],
+      "when": "Antes de toda resposta jurídica substancial; consulta nova, fundamento, causa de pedir, parâmetro e efeito."
+    },
+    {
+      "trigger": "response_contract",
+      "references": [
+        "skills/legal-process-parser/schemas/response_research.schema.json",
+        "skills/legal-process-parser/references/local_response_workflow.md"
+      ],
+      "when": "Preencher o contrato local de pesquisa da resposta; não carregar o schema na simples consulta."
+    },
+    {
+      "trigger": "parameter_contract",
+      "references": [
+        "skills/legal-process-parser/schemas/labor_parameters.schema.json"
+      ],
+      "when": "Conferir origens e transformações de parâmetros do cálculo vinculado à resposta."
+    },
+    {
+      "trigger": "thesis_construction",
+      "references": [
+        "skills/legal-process-parser/references/legal_analysis_rules.md"
+      ],
+      "when": "Montar mapa de teses, teses alternativas/subsidiárias e argumento adverso por controvérsia."
+    },
+    {
+      "trigger": "domain_catalog",
+      "references": [
+        "skills/legal-process-parser/references/specialist_regimes.md"
+      ],
+      "when": "Questão fora do trabalhista confirmada; o roteador acrescenta o guia e o índice do ramo (domain_catalogs/<ramo>_index.md); abrir só as pretensões escolhidas (domain_catalog.py --claim ID)."
+    },
+    {
+      "trigger": "domain_catalog_contract",
+      "references": [
+        "skills/legal-process-parser/schemas/domain_catalog.schema.json"
+      ],
+      "when": "Editar ou validar catálogos de ramo."
+    },
+    {
+      "trigger": "legislation_lookup",
+      "references": [
+        "skills/legal-process-parser/references/official_research_rules.md"
+      ],
+      "when": "Planalto indisponível ou norma a localizar por tipo, número e ano; usar legislation_lookup.py (normas.leg.br) e registrar a vigência informada pelo portal."
+    },
+    {
+      "trigger": "domain_index",
+      "references": [
+        "skills/legal-process-parser/references/domain_claims_index.md"
+      ],
+      "when": "Ramo ainda não confirmado; escolher o ramo e as pretensões pelo índice geral."
+    },
+    {
+      "trigger": "defense_contestacao",
+      "references": [
+        "skills/legal-process-parser/references/defense_contestacao_rules.md"
+      ],
+      "when": "A medida escolhida ou solicitada é contestação, impugnação ao cumprimento, embargos à execução ou defesa administrativa."
+    },
+    {
+      "trigger": "appellate_practice",
+      "references": [
+        "skills/legal-process-parser/references/appellate_practice_rules.md"
+      ],
+      "when": "A medida escolhida ou solicitada é recurso, contrarrazões, agravo ou peça em tribunal/instância superior."
+    },
+    {
+      "trigger": "judicial_decision",
+      "references": [
+        "skills/legal-process-parser/references/judicial_decision_and_opinion_rules.md"
+      ],
+      "when": "A entrega solicitada é minuta de decisão interlocutória, sentença, voto/acórdão (apoio de gabinete) ou parecer jurídico consultivo."
+    },
+    {
+      "trigger": "request_cycle",
+      "references": [
+        "skills/legal-process-parser/references/request_cycle_rules.md"
+      ],
+      "when": "Toda solicitação substantiva de análise, prova, auditoria, capítulo, revisão ou consolidação: reanálise integral por pedido (P0–P7), Ficha de Pedido e bloco \"Reconferência deste pedido\"; automático em analyze, petition, evidence e audit."
+    },
+    {
+      "trigger": "request_cycle_details",
+      "references": [
+        "skills/legal-process-parser/references/request_cycle_details.md"
+      ],
+      "when": "Redigir, revisar ou consolidar peça, ou executar o ciclo localmente: Ficha de Pedido, gatilhos de reabertura, orçamento de releitura, checklist e comandos; automático em petition."
+    }
+  ],
+  "specializations": "skills/legal-process-parser/references/legal_specializations.json",
+  "labor_topics": "skills/legal-process-parser/references/labor_topics.json",
+  "labor_claims": "skills/legal-process-parser/references/labor_claims.json",
+  "labor_sectors": "skills/legal-process-parser/references/labor_sectors.json",
+  "context_budget": {
+    "mandatory_reference_max_chars": 16000,
+    "batch_default_max_chars": 12000,
+    "meaning": "Contagem de caracteres, não previsão de tokens nem teto da análise. Recursos condicionais só quando pertinentes. resolved_max_chars limita as referências após o resolvedor somar gatilhos automáticos e condicionais padrão da tarefa.",
+    "resolved_max_chars": 52000
+  },
+  "platforms": {
+    "manus": "SKILL.md",
+    "gemini_cli": "GEMINI.md",
+    "gemini_gem": "adapters/gemini/GEM_INSTRUCTIONS.md",
+    "grok": "adapters/grok/SYSTEM_INSTRUCTIONS.md",
+    "chatgpt": "adapters/chatgpt/INSTRUCTIONS.md",
+    "claude": "adapters/claude/CLAUDE_INSTRUCTIONS.md",
+    "antigravity": "adapters/antigravity/INSTRUCTIONS.md"
+  },
+  "never_load_by_default": [
+    "adapters/other_platforms",
+    "tests/",
+    "build/",
+    "CHANGELOG.md",
+    "LICENSE",
+    "*.zip",
+    "*.skill",
+    "*.whl"
+  ],
+  "domain_catalogs": "skills/legal-process-parser/references/domain_catalogs",
+  "domain_authorities": "skills/legal-process-parser/references/domain_authorities.json"
+}
