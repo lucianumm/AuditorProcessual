@@ -14,16 +14,29 @@ from pathlib import Path
 
 try:
     from .official_indices import _competence_key
+    from .spec_fields import iso_date, reject_unknown, reject_unknown_items, require
 except ImportError:
     from official_indices import _competence_key
+    from spec_fields import iso_date, reject_unknown, reject_unknown_items, require
 
 LEI_14905_BOUNDARY = date(2024, 8, 30)
 EC_113_BOUNDARY = date(2021, 12, 9)
 ADI_5090_BOUNDARY = date(2024, 6, 17)
+# Requisitórios: União desde a publicação da EC 136/2025 (DOU 10/09/2025); Estados, DF e Municípios desde 01/08/2025 (ADCT, art. 97, § 16).
+EC_136_START = {"federal": date(2025, 9, 10), "estadual_municipal": date(2025, 8, 1)}
+
+SPEC_FIELDS = {"regime", "principal", "start_date", "end_date", "fixed_monthly_interest_pct", "index_points", "ipca_points", "selic_points",
+               "phases", "partial_payments", "imputation", "honorarios_sucumbencia_pct", "art523_cpc", "requisition_date", "debtor"}
+PHASE_FIELDS = {"name", "mode", "start_date", "end_date", "start_competence", "end_competence", "fixed_monthly_interest_pct", "index_points",
+                "ipca_points", "selic_points", "normative_basis"}
+
+# 2% ao ano, juros simples: 1/6 de ponto percentual por mês.
+EC_136_MONTHLY_PCT = Decimal(1) / Decimal(6)
 
 SUPPORTED_REGIMES = {
     "civil_lei_14905",
     "fazenda_ec113",
+    "fazenda_ec136",
     "tributario_selic",
     "fgts_adi5090",
     "custom",
@@ -146,21 +159,27 @@ def _build_preset_phases(spec: dict, start_d: date, end_d: date) -> tuple[list[d
 
     if regime == "civil_lei_14905":
         fixed_pre = spec.get("fixed_monthly_interest_pct")
+        pre_mode, pre_basis = "index_plus_fixed_interest", "Juros fixos do título ou da coisa julgada e índice contratado (CC, arts. 389 e 406, redação anterior à Lei 14.905/2024)"
         if fixed_pre is None and start_d < LEI_14905_BOUNDARY:
-            fixed_pre = "1.0"
+            pre_mode, pre_basis = "selic_unica", "CC, art. 406 (redação original) — SELIC única; STJ, Tema 1368 (REsp 2.199.164/PR)"
             warnings.append(
-                "Fase pré-30/08/2024: adotado fixed_monthly_interest_pct='1.0' (% a.m., CC art. 406 c/c CTN art. 161 §1º); "
-                "conferir tese da SELIC pré-vigência (STJ, Corte Especial, REsp 1.795.982 / Tema 1368)."
+                "Fase anterior a 30/08/2024: SELIC única, sem outro índice de correção (STJ, Tema 1368). Ela corre desde a mora; se a correção "
+                "começa antes da mora, calcular esse trecho à parte só com o índice (regime 'custom', modo 'index_only')."
+            )
+        elif start_d < LEI_14905_BOUNDARY:
+            warnings.append(
+                f"Juros fixos de {fixed_pre}% ao mês antes de 30/08/2024 só com título ou coisa julgada que os fixe; sem isso, a taxa é a SELIC "
+                "(STJ, Tema 1368): omitir fixed_monthly_interest_pct."
             )
         if end_d < LEI_14905_BOUNDARY:
             return [{
                 "name": "pre_lei_14905",
-                "mode": "index_plus_fixed_interest",
+                "mode": pre_mode,
                 "start_date": start_d.isoformat(),
                 "end_date": end_d.isoformat(),
                 "competences": _month_range(start_ym, end_ym),
                 "fixed_monthly_interest_pct": fixed_pre,
-                "normative_basis": "CC, arts. 389 e 406 (redação anterior à Lei 14.905/2024)",
+                "normative_basis": pre_basis,
             }], warnings
         if start_d >= LEI_14905_BOUNDARY:
             return [{
@@ -177,12 +196,12 @@ def _build_preset_phases(spec: dict, start_d: date, end_d: date) -> tuple[list[d
         return [
             {
                 "name": "pre_lei_14905",
-                "mode": "index_plus_fixed_interest",
+                "mode": pre_mode,
                 "start_date": start_d.isoformat(),
                 "end_date": "2024-08-29",
                 "competences": pre_comps,
                 "fixed_monthly_interest_pct": fixed_pre,
-                "normative_basis": "CC, arts. 389 e 406 (fatos/meses anteriores a 30/08/2024)",
+                "normative_basis": pre_basis,
             },
             {
                 "name": "post_lei_14905",
@@ -194,7 +213,37 @@ def _build_preset_phases(spec: dict, start_d: date, end_d: date) -> tuple[list[d
             },
         ], warnings
 
+    if regime == "fazenda_ec136":
+        debtor = spec.get("debtor")
+        if debtor not in EC_136_START:
+            raise ValueError("Regime 'fazenda_ec136' exige debtor: 'federal' ou 'estadual_municipal'")
+        if not spec.get("requisition_date"):
+            raise ValueError("Regime 'fazenda_ec136' exige requisition_date (expedição do precatório ou da RPV)")
+        switch = max(iso_date(spec["requisition_date"], "requisition_date"), EC_136_START[debtor])
+        if start_d < EC_113_BOUNDARY:
+            raise ValueError("Regime 'fazenda_ec136' parte de 09/12/2021; calcular o período anterior com 'fazenda_ec113'")
+        if end_d < switch:
+            raise ValueError(f"end_date anterior ao início do critério da EC 136/2025 no caso ({switch.isoformat()}); usar 'fazenda_ec113'")
+        basis = ("EC 113/2021, art. 3º, redação da EC 136/2025" if debtor == "federal" else "ADCT, art. 97, §§ 16 e 16-A, redação da EC 136/2025")
+        warnings.append("Requisitório de natureza tributária segue o critério do crédito tributário (EC 113/2021, art. 3º, § 2º): usar 'tributario_selic'.")
+        warnings.append("Sem juros de mora no período de graça do art. 100, § 5º, da CF, se pago nele (EC 113/2021, art. 3º, § 3º; Súmula Vinculante 17): "
+                        "calcular esse trecho em 'custom', modo 'index_only'.")
+        built = []
+        switch_ym = f"{switch.year:04d}-{switch.month:02d}"
+        if start_d < switch:
+            warnings.append("Período anterior à expedição do requisitório calculado pela SELIC (EC 113/2021, redação original). O índice depois da EC 136/2025 "
+                            "é discutido no STF: conferir a tese vigente antes de usar o valor.")
+            if start_ym < switch_ym:
+                built.append({"name": "pre_requisitorio_selic", "mode": "selic_unica", "start_date": start_d.isoformat(), "end_date": switch.isoformat(),
+                              "competences": _month_range(start_ym, _prev_ym(switch_ym)), "normative_basis": "EC 113/2021, art. 3º, redação original"})
+        built.append({"name": "requisitorio_ec136", "mode": "ipca_2aa_cap_selic", "start_date": max(start_d, switch).isoformat(), "end_date": end_d.isoformat(),
+                      "competences": _month_range(max(start_ym, switch_ym), end_ym), "normative_basis": basis + " — IPCA + 2% a.a. simples, limitado à SELIC"})
+        return built, warnings
+
     if regime == "fazenda_ec113":
+        if end_d >= EC_136_START["estadual_municipal"]:
+            warnings.append("O período alcança a EC 136/2025: requisitório já expedido usa IPCA + 2% a.a. limitado à SELIC (União desde 10/09/2025; "
+                            "Estados, DF e Municípios desde 01/08/2025). Usar 'fazenda_ec136' com requisition_date. Antes da expedição, o índice é discutido no STF.")
         fixed_pre = spec.get("fixed_monthly_interest_pct")
         if fixed_pre is None and start_d < EC_113_BOUNDARY:
             fixed_pre = "0.5"
@@ -301,6 +350,14 @@ def calculate_monetary_update(spec: dict) -> dict:
     """Atualiza crédito com fases temporais, imputação parcial (CC art. 354), CPC art. 523 e honorários."""
     if not isinstance(spec, dict):
         raise ValueError("Especificação do cálculo deve ser um dicionário JSON")
+    where = "Atualização monetária"
+    reject_unknown(spec, SPEC_FIELDS, where)
+    require(spec, ("principal", "start_date", "end_date"), where)
+    for name in ("index_points", "ipca_points", "selic_points"):
+        reject_unknown_items(spec.get(name), {"date", "value"}, name)
+    reject_unknown_items(spec.get("partial_payments"), {"date", "amount", "imputation"}, "partial_payments")
+    reject_unknown_items(spec.get("phases"), PHASE_FIELDS, "phases")
+    reject_unknown(spec.get("art523_cpc") or {}, {"multa_10", "honorarios_10"}, "art523_cpc")
     principal_orig = _dec(spec.get("principal"), "principal")
     if principal_orig < Decimal("0"):
         raise ValueError("principal não pode ser negativo")
@@ -367,7 +424,10 @@ def calculate_monetary_update(spec: dict) -> dict:
             elif p_mode == "fgts_adi5090_floor" and comps:
                 _require_competences(p_index, comps, "index_points (TR)", p_name)
                 _require_competences(p_ipca, comps, "ipca_points", p_name)
-            elif p_mode not in {"index_plus_fixed_interest", "index_only", "lei_14905", "selic_unica", "fgts_adi5090_floor"}:
+            elif p_mode == "ipca_2aa_cap_selic" and comps:
+                _require_competences(p_ipca, comps, "ipca_points", p_name)
+                _require_competences(p_selic, comps, "selic_points", p_name)
+            elif p_mode not in {"index_plus_fixed_interest", "index_only", "lei_14905", "selic_unica", "fgts_adi5090_floor", "ipca_2aa_cap_selic"}:
                 raise ValueError(f"Modo de fase desconhecido: {p_mode!r}")
 
             fixed_rate_pct = (
@@ -376,8 +436,24 @@ def calculate_monetary_update(spec: dict) -> dict:
                 else Decimal("0")
             )
 
+            effective_mode = p_mode
+            if p_mode == "ipca_2aa_cap_selic" and comps:
+                # O teto compara os dois critérios no período inteiro, não mês a mês (EC 113, art. 3º, § 1º; ADCT, art. 97, § 16-A).
+                ipca_factor = Decimal("1")
+                for comp in comps:
+                    ipca_factor *= Decimal("1") + p_ipca[comp] / Decimal("100")
+                own_pct = (ipca_factor * (Decimal("1") + EC_136_MONTHLY_PCT * len(comps) / Decimal("100")) - Decimal("1")) * Decimal("100")
+                selic_pct = sum((p_selic[comp] for comp in comps), Decimal("0"))
+                capped = own_pct > selic_pct
+                effective_mode = "selic_unica" if capped else "ipca_2aa"
+                warnings.append(f"Requisitório: IPCA + 2% a.a. no período = {_rate_str(own_pct, '0.0001')}%; SELIC = {_rate_str(selic_pct, '0.0001')}%. "
+                                f"Aplicado: {'SELIC (teto)' if capped else 'IPCA + 2% a.a.'}.")
+
             for comp in comps:
-                if p_mode == "index_only":
+                if effective_mode == "ipca_2aa":
+                    corr_pct = p_ipca[comp]
+                    int_pct = EC_136_MONTHLY_PCT
+                elif p_mode == "index_only":
                     corr_pct = p_index[comp]
                     int_pct = Decimal("0")
                 elif p_mode == "index_plus_fixed_interest":
@@ -387,7 +463,7 @@ def calculate_monetary_update(spec: dict) -> dict:
                     corr_pct = p_ipca[comp]
                     raw_diff = p_selic[comp] - p_ipca[comp]
                     int_pct = raw_diff if raw_diff > Decimal("0") else Decimal("0")
-                elif p_mode == "selic_unica":
+                elif effective_mode == "selic_unica":
                     corr_pct = Decimal("0")
                     int_pct = p_selic[comp]
                 else:  # fgts_adi5090_floor

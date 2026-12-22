@@ -21,6 +21,8 @@ from scripts.corpus_reports import report_omissions  # noqa: E402
 from scripts.intake_ledger import unaccounted  # noqa: E402
 from scripts.global_consistency import check_consistency  # noqa: E402
 from scripts.injection import detect_injection  # noqa: E402
+from scripts.mcp_server import MCPServer  # noqa: E402
+from scripts.timesheet import clt_rule  # noqa: E402
 from scripts.prose_review import prose_errors  # noqa: E402
 from scripts.report_check import check_matrix, check_report  # noqa: E402
 
@@ -72,6 +74,15 @@ def detected(case: dict) -> bool:
         return any(case["expect"] in error for error in check_report(case["text"])["errors"])
     if control == "delivered_matrix":
         return any(case["expect"] in error for error in check_matrix(case["text"])["errors"])
+    if control == "engine_input":
+        reply = MCPServer().handle_request({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                            "params": {"name": case["tool"], "arguments": case["spec"]}})["result"]
+        payload = json.loads(reply["content"][0]["text"])
+        if "expect_error" in case:
+            return reply["isError"] and case["expect_error"] in payload["error"]
+        return payload.get(case["field"]) == case["expect"] != case["planted"]
+    if control == "timesheet_rule":
+        return clt_rule()["weekly_phases"][0] == case["expect"]
     raise ValueError("controle desconhecido: " + control)
 
 

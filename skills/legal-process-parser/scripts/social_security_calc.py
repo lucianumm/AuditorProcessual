@@ -13,6 +13,15 @@ from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from pathlib import Path
 
+try:
+    from .spec_fields import reject_unknown, reject_unknown_items, require
+except ImportError:
+    from spec_fields import reject_unknown, reject_unknown_items, require
+
+SPEC_FIELDS = {"sex", "birth_date", "der", "periods", "affiliation_date", "carencia_months", "carencia_at_ec103", "first_benefit_payment_date",
+               "revision_claim_date", "administrative_denial_date"}
+PERIOD_FIELDS = {"start", "end", "is_special", "special_years", "risk_years", "label", "employer", "source", "id"}
+
 EC103_DATE = date(2019, 11, 13)
 DAYS_PER_YEAR = Decimal("365")
 
@@ -161,6 +170,8 @@ def _non_overlapping_Factor_slices(periods: list[dict], sex: str, cap_date: date
             e = min(e, cap_date)
 
         is_special = bool(item.get("is_special", False) or item.get("special_years") is not None)
+        if item.get("risk_years") is not None and not is_special:
+            raise ValueError(f"Período #{idx}: risk_years sem is_special=true; para tempo especial informe special_years (15, 20 ou 25)")
         risk_years = int(item.get("special_years") or item.get("risk_years") or 25)
         if is_special and risk_years not in SPECIAL_FACTORS[sex]:
             raise ValueError(f"Grau de risco especial inválido ({risk_years}): use 15, 20 ou 25 anos")
@@ -318,6 +329,9 @@ def evaluate_rgps_eligibility(spec: dict) -> dict:
     """Avalia direito adquirido até 13/11/2019 e regras de transição e permanentes da EC 103/2019 na DER."""
     if not isinstance(spec, dict):
         raise ValueError("Especificação deve ser dicionário JSON")
+    reject_unknown(spec, SPEC_FIELDS, "Tempo de contribuição")
+    require(spec, ("sex", "birth_date", "der"), "Tempo de contribuição")
+    reject_unknown_items(spec.get("periods"), PERIOD_FIELDS, "periods")
     sex = _normalize_sex(spec["sex"])
     birth_d = date.fromisoformat(str(spec["birth_date"]))
     der_d = date.fromisoformat(str(spec["der"]))

@@ -197,7 +197,7 @@ class RequestCycle(unittest.TestCase):
 
         def call(name, **arguments):
             reply = server.handle_request({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                                           "params": {"name": name, "arguments": dict(arguments, output_dir=str(self.output))}})
+                                           "params": {"name": name, "arguments": arguments if name == "catalog_freshness" else dict(arguments, output_dir=str(self.output))}})
             self.assertFalse(reply["result"]["isError"], reply["result"]["content"][0]["text"])
             return json.loads(reply["result"]["content"][0]["text"])
 

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import inspect
 import io
 import json
 import re
@@ -30,6 +29,8 @@ if str(SKILL_ROOT) not in sys.path:
     sys.path.insert(0, str(SKILL_ROOT))
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+
+from spec_fields import reject_unknown  # noqa: E402  (scripts/ is on sys.path, see above)
 
 SUPPORTED_PROTOCOL_VERSIONS = ("2025-03-26", "2024-11-05")
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
@@ -89,86 +90,8 @@ def _load_script_module(module_name: str) -> Any:
         return importlib.import_module(module_name)
 
 
-def _call_dynamic_function(
-    module_name: str,
-    candidate_functions: tuple[str, ...],
-    arguments: dict[str, Any],
-    aliases: dict[str, tuple[str, ...]] | None = None,
-) -> Any:
-    try:
-        mod = _load_script_module(module_name)
-    except ImportError as exc:
-        raise RuntimeError(f"Módulo '{module_name}' indisponível no momento: {exc}") from exc
-
-    fn: Callable[..., Any] | None = None
-    for name in candidate_functions:
-        attr = getattr(mod, name, None)
-        if callable(attr):
-            fn = attr
-            break
-    if fn is None:
-        for name, attr in vars(mod).items():
-            if (
-                callable(attr)
-                and not name.startswith("_")
-                and getattr(attr, "__module__", "") == mod.__name__
-                and name.startswith(("calculate_", "compute_", "evaluate_", "check_", "pseudonymize_", "redact_"))
-            ):
-                fn = attr
-                break
-    if fn is None:
-        raise RuntimeError(f"Nenhuma função pública compatível localizada em '{module_name}'")
-
-    sig = inspect.signature(fn)
-    explicit_params = [
-        p for p in sig.parameters.values()
-        if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
-    ]
-    if len(explicit_params) == 1 and explicit_params[0].name in {"spec", "payload", "data", "config", "request", "input_data"}:
-        pname = explicit_params[0].name
-        spec_val = dict(arguments[pname]) if isinstance(arguments.get(pname), dict) else dict(arguments)
-        if aliases:
-            for canonical_param, alt_names in aliases.items():
-                if canonical_param not in spec_val:
-                    for alt in alt_names:
-                        if alt in spec_val:
-                            spec_val[canonical_param] = spec_val[alt]
-                            break
-        result = fn(spec_val)
-        return {"result": result[0], "metadata": result[1]} if isinstance(result, tuple) and len(result) == 2 else result
-
-    accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
-    normalized_args = dict(arguments)
-    if aliases:
-        for canonical_param, alt_names in aliases.items():
-            if canonical_param not in normalized_args and canonical_param in sig.parameters:
-                for alt in alt_names:
-                    if alt in normalized_args:
-                        normalized_args[canonical_param] = normalized_args.pop(alt)
-                        break
-
-    call_kwargs: dict[str, Any] = {}
-    for pname, param in sig.parameters.items():
-        if param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
-            continue
-        if pname in normalized_args:
-            val = normalized_args[pname]
-            ann = str(param.annotation)
-            if isinstance(val, str) and "Path" in ann:
-                val = _safe_path(val)
-            elif isinstance(val, (int, float, str)) and "Decimal" in ann:
-                val = Decimal(str(val))
-            call_kwargs[pname] = val
-
-    if accepts_var_kw:
-        for k, v in normalized_args.items():
-            if k not in call_kwargs:
-                call_kwargs[k] = v
-
-    result = fn(**call_kwargs)
-    if isinstance(result, tuple) and len(result) == 2:
-        return {"result": result[0], "metadata": result[1]}
-    return result
+ENGINE_INPUTS: dict[str, dict[str, Any]] = json.loads(
+    (Path(__file__).resolve().parents[1] / "schemas" / "engine_inputs.schema.json").read_text(encoding="utf-8"))["$defs"]
 
 
 # --- Handlers das ferramentas determinísticas ---
@@ -443,55 +366,11 @@ def _tool_export_forensic_docx(args: dict[str, Any]) -> dict[str, Any]:
     )
 
 
-def _tool_calculate_procedural_deadline(args: dict[str, Any]) -> Any:
-    return _call_dynamic_function(
-        "deadline_calculator",
-        ("calculate_deadline", "compute_deadline", "evaluate_deadline"),
-        args,
-        aliases={
-            "base_date": ("start_date", "publication_date", "availability_date", "intimation_date"),
-            "publication_date": ("base_date", "start_date"),
-            "start_date": ("base_date", "publication_date"),
-            "days": ("deadline_days", "term_days"),
-            "deadline_days": ("days", "term_days"),
-        },
-    )
-
-
-def _tool_calculate_monetary_update(args: dict[str, Any]) -> Any:
-    return _call_dynamic_function(
-        "civil_monetary_engine",
-        ("calculate_monetary_update", "compute_monetary_update", "update_amount"),
-        args,
-        aliases={
-            "principal": ("amount", "value"),
-            "amount": ("principal", "value"),
-        },
-    )
-
-
-def _tool_calculate_social_security_time(args: dict[str, Any]) -> Any:
-    return _call_dynamic_function(
-        "social_security_calc",
-        ("evaluate_rgps_eligibility", "calculate_contribution_time", "calculate_social_security_time"),
-        args,
-    )
-
-
-def _tool_calculate_penal_dosimetry(args: dict[str, Any]) -> Any:
-    return _call_dynamic_function(
-        "penal_dosimetry",
-        ("calculate_dosimetry", "calculate_penal_dosimetry", "compute_dosimetry", "evaluate_dosimetry"),
-        args,
-    )
-
-
-def _tool_check_limitation_timeline(args: dict[str, Any]) -> Any:
-    return _call_dynamic_function(
-        "limitation_checker",
-        ("check_limitation", "check_limitation_timeline", "evaluate_limitation", "calculate_limitation"),
-        args,
-    )
+def _engine_handler(module: str, function: str) -> Callable[[dict[str, Any]], Any]:
+    """Handler dos motores: os argumentos seguem inteiros; o motor recusa campo desconhecido, inclusive nos objetos internos."""
+    def _handler(args: dict[str, Any]) -> Any:
+        return getattr(_load_script_module(module), function)(args)
+    return _handler
 
 
 def _tool_pseudonymize_lgpd(args: dict[str, Any]) -> Any:
@@ -795,6 +674,10 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
                 "date_from": {"type": "string", "description": "Data ISO YYYY-MM-DD"},
                 "date_to": {"type": "string", "description": "Data ISO YYYY-MM-DD"},
                 "entity_type": {"type": "string", "enum": ["money", "date", "cnj", "cpf_cnpj", "citation", "all"]},
+                "document_id": {"type": "string", "description": "Restringe a um documento do caso"},
+                "document": {"type": "string", "description": "Nome ou trecho do nome do documento"},
+                "source_sha256": {"type": "string", "description": "Restringe ao arquivo de origem"},
+                "context_chars": {"type": "integer", "default": 500, "description": "Caracteres de contexto por resultado"},
                 "context_window": {"type": "integer", "default": 0, "minimum": 0, "maximum": 5},
                 "include_full_pages": {"type": "boolean", "default": False},
                 "client_accounts": {"type": "boolean", "default": False},
@@ -916,81 +799,45 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "calculate_procedural_deadline",
-        "description": "Calcula prazos processuais (CPC, CLT, CPP, JEC/JEF) considerando dias úteis/corridos, recesso forense (art. 220 CPC), feriados e prerrogativas de prazo em dobro.",
-        "inputSchema": {
-            "type": "object",
-            "additionalProperties": True,
-            "properties": {
-                "base_date": {"type": "string", "description": "Data base ISO YYYY-MM-DD (disponibilização DJe, remessa portal ou ciência)"},
-                "days": {"type": "integer", "description": "Quantidade de dias do prazo"},
-                "rito": {"type": "string", "description": "civel, trabalhista, jec, jef, penal, execucao_penal, recuperacao_judicial, eleitoral"},
-                "intimation_mode": {"type": "string", "enum": ["dje", "portal_eletronico", "djen_citacao", "in_person_or_hearing", "juntada"], "default": "dje"},
-            },
-            "required": ["days"],
-        },
-        "handler": _tool_calculate_procedural_deadline,
+        "description": "Calcula prazos processuais por rito, com recesso, feriados e prerrogativas. dies_ad_quem é a data segura (a menor); alternatives traz datas maiores, com o fundamento e a prova exigida.",
+        "inputSchema": ENGINE_INPUTS["deadline"],
+        "handler": _engine_handler("deadline_calculator", "calculate_deadline"),
     },
     {
         "name": "calculate_monetary_update",
-        "description": "Executa atualização monetária e juros cíveis/públicos por fases temporais (EC 113/2021, Lei 14.905/2024, condenações da Fazenda Pública).",
-        "inputSchema": {
-            "type": "object",
-            "additionalProperties": True,
-            "properties": {
-                "principal": {"type": "string", "description": "Valor principal em string decimal exata (ex.: '1000.00')"},
-                "start_date": {"type": "string", "description": "Data inicial ISO YYYY-MM-DD"},
-                "end_date": {"type": "string", "description": "Data final ISO YYYY-MM-DD"},
-                "regime": {"type": "string", "description": "civil_lei_14905, fazenda_ec113, tributario_selic, fgts_adi5090, custom"},
-            },
-        },
-        "handler": _tool_calculate_monetary_update,
+        "description": "Atualização monetária e juros por fases (civil com Tema 1368/STJ e Lei 14.905/2024; Fazenda com EC 113 e EC 136; tributário; FGTS). As séries mensais são obrigatórias: obter em lookup_official_indices.",
+        "inputSchema": ENGINE_INPUTS["monetary"],
+        "handler": _engine_handler("civil_monetary_engine", "calculate_monetary_update"),
     },
     {
         "name": "calculate_social_security_time",
-        "description": "Soma vínculos contributivos (CNIS) sem dupla contagem em concomitância e avalia elegibilidade e regras de transição da EC 103/2019 no RGPS.",
-        "inputSchema": {
-            "type": "object",
-            "additionalProperties": True,
-            "properties": {
-                "periods": {"type": "array", "items": {"type": "object"}, "description": "Períodos contributivos {start, end, special_grade}"},
-                "sex": {"type": "string", "enum": ["M", "F"]},
-                "birth_date": {"type": "string", "description": "Data de nascimento ISO YYYY-MM-DD"},
-                "reference_date": {"type": "string", "description": "Data de referência/DER ISO YYYY-MM-DD"},
-                "car_months": {"type": "integer", "description": "Meses de carência cumpridos"},
-            },
-        },
-        "handler": _tool_calculate_social_security_time,
+        "description": "Soma vínculos do CNIS sem dupla contagem, converte tempo especial até 13/11/2019 e avalia as regras da EC 103/2019.",
+        "inputSchema": ENGINE_INPUTS["social_security"],
+        "handler": _engine_handler("social_security_calc", "evaluate_rgps_eligibility"),
     },
     {
         "name": "calculate_penal_dosimetry",
-        "description": "Calcula dosimetria trifásica da pena (CP, art. 68), frações, regime inicial (art. 33), substituição por PRD (art. 44) e progressão de regime (Lei 7.210/1984).",
-        "inputSchema": {
-            "type": "object",
-            "additionalProperties": True,
-            "properties": {
-                "min_penalty": {"type": ["object", "integer"], "description": "Pena mínima abstrata (ex.: {'years': 1, 'months': 0})"},
-                "max_penalty": {"type": ["object", "integer"], "description": "Pena máxima abstrata (ex.: {'years': 4, 'months': 0})"},
-                "unfavorable_circumstances_count": {"type": "integer", "default": 0},
-            },
-        },
-        "handler": _tool_calculate_penal_dosimetry,
+        "description": "Dosimetria trifásica (CP, art. 68), concurso, detração, regime inicial (art. 33) e substituição (art. 44).",
+        "inputSchema": ENGINE_INPUTS["dosimetry"],
+        "handler": _engine_handler("penal_dosimetry", "calculate_dosimetry"),
+    },
+    {
+        "name": "check_penal_prescription",
+        "description": "Prescrição penal (CP, arts. 109 a 117), com a redução do art. 115 e a exceção da Lei 15.160/2025.",
+        "inputSchema": ENGINE_INPUTS["penal_prescription"],
+        "handler": _engine_handler("penal_dosimetry", "calculate_penal_prescription"),
+    },
+    {
+        "name": "calculate_sentence_progression",
+        "description": "Progressão de regime (LEP, art. 112) pela lei do fato, com as Leis 15.358/2026 e 15.402/2026 e comparação entre leis.",
+        "inputSchema": ENGINE_INPUTS["sentence_progression"],
+        "handler": _engine_handler("penal_dosimetry", "calculate_lep_progression"),
     },
     {
         "name": "check_limitation_timeline",
-        "description": "Avalia marcos de prescrição, decadência e prescrição intercorrente (CC, CDC, CLT, CTN/LEF, Fazenda Pública e Improbidade).",
-        "inputSchema": {
-            "type": "object",
-            "additionalProperties": True,
-            "properties": {
-                "profile": {"type": "string", "description": "Perfil legal (ex.: cpc_art921_intercorrente, lef_art40_intercorrente_1mais5, trabalhista)"},
-                "termination_date": {"type": "string", "description": "trabalhista: data de saída; aviso projetado por notice_days, admission_date (Lei 12.506) ou projected_end_date"},
-                "claims": {"type": "array", "items": {"type": "string"}, "description": "trabalhista: pedidos desta ação"},
-                "prior_actions": {"type": "array", "items": {"type": "object"}, "description": "trabalhista: [{case, filing_date, end_date, claims}] — interrompe só pedido idêntico (Súmula 268)"},
-                "start_date": {"type": "string", "description": "Termo inicial ISO YYYY-MM-DD"},
-                "reference_date": {"type": "string", "description": "Data de referência/ajuizamento ISO YYYY-MM-DD"},
-            },
-        },
-        "handler": _tool_check_limitation_timeline,
+        "description": "Prescrição e decadência (civil, consumidor, trabalhista, Fazenda, tributário, improbidade e intercorrente), com a suspensão da Lei 14.010/2020.",
+        "inputSchema": ENGINE_INPUTS["limitation"],
+        "handler": _engine_handler("limitation_checker", "check_limitation"),
     },
     {
         "name": "pseudonymize_lgpd",
@@ -1191,7 +1038,7 @@ class MCPServer:
             {
                 "name": spec["name"],
                 "description": spec["description"],
-                "inputSchema": spec["inputSchema"],
+                "inputSchema": {**spec["inputSchema"], "additionalProperties": False},
             }
             for spec in TOOL_SPECS
         ]
@@ -1285,6 +1132,7 @@ class MCPServer:
                     "isError": True,
                 })
             try:
+                reject_unknown(tool_args, spec["inputSchema"].get("properties", {}), tool_name)
                 payload = spec["handler"](tool_args)
                 return self._ok(req_id, {
                     "content": [{"type": "text", "text": _dumps(payload)}],

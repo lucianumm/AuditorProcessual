@@ -39,6 +39,14 @@
   - **Prescrição trabalhista:** perfil `trabalhista` em `limitation_checker.py`: biênio do fim do aviso projetado (OJ 83, Lei 12.506, Súmula 380), quinquênio, interrupção só para pedidos idênticos e uma vez (Súmula 268, CLT art. 11, § 3º), sem encurtar o biênio quando a ação anterior terminou durante o contrato.
   - **Não feito por decisão do usuário:** mascaramento de CPF e nomes de terceiros nos relatórios.
   - **Erros plantados E34–E37:** 37 de 37 detectados. 662 testes.
+- **Auditoria geral de 22/12/2026 (AG-01 a AG-30; plano em `docs/PLANO_AUDITORIA_GERAL_2026-12-22.md`).**
+  - **Campo desconhecido é erro (AG-07, AG-08; mudança incompatível):** os motores e as ferramentas MCP recusam campo não declarado, inclusive nos objetos internos, e sugerem o nome mais próximo. Antes, um nome errado era ignorado e o cálculo saía sem ele. O contrato único fica em `schemas/engine_inputs.schema.json`, conferido contra os motores nos testes.
+  - **Prazos (AG-02):** `dies_ad_quem` passa a ser a data segura (a menor); as maiores saem em `alternatives`, com fundamento e prova exigida. Dobra só onde o rito a admite (não há em JEC, JEF e juizado da Fazenda); Corpus Christi deixa de ser presumido; o recesso suspende a contagem, não a publicação; prazo eleitoral contínuo.
+  - **Prescrição (AG-03):** suspensão de 12/06 a 30/10/2020 (Lei 14.010/2020) em relação privada e trabalhista, com a data sem ela ao lado; contrato em curso; menor de 18; suspensões trabalhistas; próximo dia útil para ajuizar. Corrigida a suspensão que terminava depois do prazo e era somada só em parte.
+  - **Jornada (AG-04):** EC 141/2026: 42 horas desde 16/12/2026 e 40 desde 16/12/2027, dois descansos semanais e semana de transição com os dois valores.
+  - **Execução penal (AG-05):** progressão pela lei do fato, com as Leis 14.994/2024, 15.358/2026 e 15.402/2026, comparação entre leis e retroação só da mais favorável; exceção da Lei 15.160/2025 ao art. 115 do CP.
+  - **Atualização monetária (AG-06):** civil antes de 30/08/2024 pela SELIC (STJ, Tema 1368), e juros fixos só com título ou coisa julgada; regime `fazenda_ec136` para requisitórios (IPCA + 2% ao ano, com teto na SELIC).
+  - **MCP com 35 ferramentas:** novas `check_penal_prescription` e `calculate_sentence_progression`. Erros plantados E38–E45.
 
 ## 1.1.0 — 2026-11-27
 

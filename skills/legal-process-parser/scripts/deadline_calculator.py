@@ -4,6 +4,9 @@ Inclui Páscoa gregoriana exata, feriados nacionais (inclusive 20/11 — Lei 14.
 recesso forense (CPC art. 220 / CLT art. 775-A), DJe, portal eletrônico (Lei 11.419/2006), citação no
 Domicílio Judicial Eletrônico (Res. CNJ 455/2022 / art. 246 CPC), vedação da dobra em autos eletrônicos
 (CPC art. 229 § 2º) e prorrogação por indisponibilidade do sistema (Lei 11.419 art. 10 § 2º / Lei 14.939/2024).
+
+Onde a contagem é controvertida ou depende de prova, a data principal é a menor (safe_deadline = dies_ad_quem) e as
+demais saem em alternatives, cada uma com o fundamento e o que precisa ser comprovado.
 """
 from __future__ import annotations
 
@@ -12,6 +15,11 @@ import json
 import sys
 from datetime import date, timedelta
 from pathlib import Path
+
+try:
+    from .spec_fields import iso_date, reject_unknown, reject_unknown_items, require
+except ImportError:
+    from spec_fields import iso_date, reject_unknown, reject_unknown_items, require
 
 WEEKDAY_NAMES_PT = (
     "segunda-feira",
@@ -27,6 +35,47 @@ BUSINESS_DAY_RITOS = {"civel", "trabalhista", "jec", "jef"}
 CALENDAR_DAY_RITOS = {"penal", "execucao_penal", "recuperacao_judicial", "eleitoral", "material_decadencial"}
 SUPPORTED_RITOS = BUSINESS_DAY_RITOS | CALENDAR_DAY_RITOS
 SUPPORTED_INTIMATION_MODES = {"dje", "portal_eletronico", "djen_citacao", "in_person_or_hearing", "juntada"}
+PREROGATIVES = {"fazenda_publica", "ministerio_publico", "defensoria_publica"}
+
+SPEC_FIELDS = {
+    "days", "base_date", "rito", "counting_mode", "intimation_mode", "process_medium", "multiplier", "prerogative",
+    "own_statutory_deadline", "litisconsortes_dobra", "recipient_kind", "consultation_date", "confirmation_date",
+    "djen_confirmed_start_rule", "local_holidays", "suspensions", "system_outage_on_start_or_end", "recesso_suspends",
+    "court_calendar", "include_carnaval", "include_corpus_christi", "include_quinta_feira_santa",
+    "include_dia_da_justica", "prorrogate_start", "electoral_period",
+}
+CALENDAR_FIELDS = {"include_carnaval", "include_corpus_christi", "include_quinta_feira_santa", "include_dia_da_justica"}
+
+# Dobra por prerrogativa: só onde há previsão. "no" = vedada ou sem base; "disputed" = controvertida (fica fora da data
+# principal e sai como alternativa). Par ausente da tabela = dobra prevista (CPC, arts. 180, 183 e 186; LC 80/1994).
+PREROGATIVE_RULES: dict[tuple[str, str], tuple[str, str]] = {
+    ("jef", "fazenda_publica"): ("no", "Lei 10.259/2001, art. 9º: sem prazo diferenciado para pessoa jurídica de direito público"),
+    ("jec", "fazenda_publica"): ("no", "Lei 12.153/2009, art. 7º: sem prazo diferenciado para pessoa jurídica de direito público"),
+    ("jef", "ministerio_publico"): ("disputed", "Juizado: aplicação da dobra do CPC, art. 180, é controvertida"),
+    ("jec", "ministerio_publico"): ("disputed", "Juizado: aplicação da dobra do CPC, art. 180, é controvertida"),
+    ("jef", "defensoria_publica"): ("disputed", "Juizado: dobra da LC 80/1994 (arts. 44, I, 89, I e 128, I) é controvertida nas Turmas Recursais"),
+    ("jec", "defensoria_publica"): ("disputed", "Juizado: dobra da LC 80/1994 (arts. 44, I, 89, I e 128, I) é controvertida nas Turmas Recursais"),
+    ("penal", "ministerio_publico"): ("no", "Matéria penal: o Ministério Público não tem prazo em dobro (CPC, art. 180, inaplicável)"),
+    ("execucao_penal", "ministerio_publico"): ("no", "Matéria penal: o Ministério Público não tem prazo em dobro (CPC, art. 180, inaplicável)"),
+    ("penal", "fazenda_publica"): ("no", "Matéria penal: CPC, art. 183, sem aplicação"),
+    ("execucao_penal", "fazenda_publica"): ("no", "Matéria penal: CPC, art. 183, sem aplicação"),
+    ("eleitoral", "ministerio_publico"): ("disputed", "Rito eleitoral: prazos próprios; a dobra do CPC é controvertida"),
+    ("eleitoral", "fazenda_publica"): ("disputed", "Rito eleitoral: prazos próprios; a dobra do CPC é controvertida"),
+    ("eleitoral", "defensoria_publica"): ("disputed", "Rito eleitoral: prazos próprios; conferir a dobra da LC 80/1994"),
+    ("material_decadencial", "ministerio_publico"): ("no", "Prazo de direito material não se dobra por prerrogativa processual"),
+    ("material_decadencial", "fazenda_publica"): ("no", "Prazo de direito material não se dobra por prerrogativa processual"),
+    ("material_decadencial", "defensoria_publica"): ("no", "Prazo de direito material não se dobra por prerrogativa processual"),
+}
+# Litisconsortes com procuradores distintos em autos físicos (CPC, art. 229): ritos em que a dobra não se aplica.
+LITISCONSORTES_NO_DOUBLE = {
+    "trabalhista": "OJ 310 da SBDI-1/TST: a dobra do art. 229 do CPC não se aplica ao processo do trabalho",
+    "jec": "Juizados: a dobra do art. 229 do CPC não se aplica (Enunciado 164 do FONAJE)",
+    "jef": "Juizados: a dobra do art. 229 do CPC não se aplica ao rito",
+    "penal": "Matéria penal: CPC, art. 229, sem aplicação",
+    "execucao_penal": "Matéria penal: CPC, art. 229, sem aplicação",
+    "eleitoral": "Rito eleitoral: prazos próprios; CPC, art. 229, sem aplicação",
+    "material_decadencial": "Prazo de direito material não se dobra",
+}
 
 
 def easter_sunday(year: int) -> date:
@@ -56,7 +105,7 @@ def national_holidays(
     include_dia_da_justica: bool = False,
     include_quinta_feira_santa: bool = False,
     include_carnaval: bool = False,
-    include_corpus_christi: bool = True,
+    include_corpus_christi: bool = False,
 ) -> dict[date, str]:
     """Feriados nacionais brasileiros e pontos forenses opcionais para o ano indicado."""
     easter = easter_sunday(year)
@@ -72,7 +121,7 @@ def national_holidays(
         date(year, 12, 25): "Natal (Lei 662/1949)",
     }
     if include_corpus_christi:
-        holidays[easter + timedelta(days=60)] = "Corpus Christi (calendário forense / ponto facultativo nacional)"
+        holidays[easter + timedelta(days=60)] = "Corpus Christi (feriado local: comprovar o ato do tribunal)"
     if year >= 2024:
         holidays[date(year, 11, 20)] = "Dia Nacional de Zumbi e da Consciência Negra (Lei 14.759/2023)"
     if include_dia_da_justica:
@@ -85,6 +134,30 @@ def national_holidays(
     return dict(sorted(holidays.items()))
 
 
+def proof_dependent_days(year: int) -> dict[date, str]:
+    """Dias sem expediente em muitos tribunais que não são feriado nacional: só contam com prova do ato local.
+
+    STJ, AgInt no AREsp 2.245.430/SP e AgInt no AREsp 3.184.600/MG; CPC, art. 1.003, § 6º. Na Justiça Federal,
+    a Lei 5.010/1966, art. 62, prevê parte deles.
+    """
+    easter = easter_sunday(year)
+    return {
+        easter - timedelta(days=48): "Segunda-feira de Carnaval",
+        easter - timedelta(days=47): "Terça-feira de Carnaval",
+        easter - timedelta(days=46): "Quarta-feira de Cinzas",
+        easter - timedelta(days=4): "Quarta-feira Santa",
+        easter - timedelta(days=3): "Quinta-feira Santa",
+        easter + timedelta(days=60): "Corpus Christi",
+        date(year, 10, 28): "Dia do Servidor Público",
+        date(year, 12, 8): "Dia da Justiça",
+    }
+
+
+def _in_electoral_period(day: date) -> bool:
+    """Do fim do prazo de registro (15/08) à diplomação (até 19/12) em ano de eleição (anos pares)."""
+    return day.year % 2 == 0 and date(day.year, 8, 15) <= day <= date(day.year, 12, 19)
+
+
 def _is_recesso_date(day: date) -> bool:
     return (day.month == 12 and day.day >= 20) or (day.month == 1 and day.day <= 20)
 
@@ -94,15 +167,98 @@ def _is_forensic_recess_expediente_closed(day: date) -> bool:
     return (day.month == 12 and day.day >= 20) or (day.month == 1 and day.day <= 6)
 
 
+def _resolve_multiplier(spec: dict, rito: str, warnings: list[str]) -> tuple[int, tuple[int, str] | None]:
+    """Multiplicador da data principal e, se controvertido, o multiplicador alternativo com o fundamento."""
+    multiplier = spec.get("multiplier", 1)
+    if multiplier not in {1, 2} or isinstance(multiplier, bool):
+        raise ValueError("multiplier deve ser 1 ou 2")
+    alternative = None
+    if spec.get("litisconsortes_dobra"):
+        blocked = LITISCONSORTES_NO_DOUBLE.get(rito)
+        if blocked:
+            warnings.append(f"Dobra por litisconsortes não aplicada. {blocked}.")
+        else:
+            multiplier = 2
+    prerogative = spec.get("prerogative")
+    if prerogative is not None and prerogative not in PREROGATIVES:
+        raise ValueError(f"prerogative inválida: {prerogative!r}. Opções: {sorted(PREROGATIVES)}")
+    if prerogative and spec.get("own_statutory_deadline"):
+        warnings.append("Prazo próprio do ente (CPC, arts. 180, § 2º, 183, § 2º e 186, § 4º): sem dobra.")
+    elif prerogative:
+        status, basis = PREROGATIVE_RULES.get((rito, prerogative), ("yes", ""))
+        if status == "yes":
+            multiplier = 2
+        else:
+            warnings.append(f"Dobra por prerrogativa não aplicada à data principal. {basis}.")
+            if status == "disputed" and multiplier == 1:
+                alternative = (2, basis)
+            if rito in {"penal", "execucao_penal"} and prerogative == "ministerio_publico":
+                warnings.append("Agravo regimental no STJ: a Súmula 116/STJ prevê dobra para o Ministério Público, mas há decisões "
+                                "que a afastam em matéria penal; conferir antes de contar com o prazo maior.")
+    if spec.get("multiplier") == 2 and (PREROGATIVE_RULES.get((rito, prerogative or ""), ("", ""))[0] == "no" or rito == "material_decadencial"):
+        warnings.append("multiplier=2 informado em hipótese sem previsão de dobra: conferir o fundamento.")
+    return multiplier, alternative
+
+
 def calculate_deadline(spec: dict) -> dict:
-    """Calcula prazo processual com trilha diária auditável (audit_trail), dies a quo e dies ad quem."""
-    if not isinstance(spec, dict):
-        raise ValueError("Especificação de prazo deve ser um dicionário JSON")
+    """Prazo processual com trilha diária; a data principal é a menor e as controvertidas saem em alternatives."""
+    where = "Especificação de prazo"
+    reject_unknown(spec, SPEC_FIELDS, where)
+    require(spec, ("days", "base_date"), where)
+    reject_unknown_items(spec.get("local_holidays"), {"date", "name"}, "local_holidays")
+    reject_unknown_items(spec.get("suspensions"), {"start", "end", "reason"}, "suspensions")
+    if spec.get("court_calendar"):
+        reject_unknown(spec["court_calendar"], CALENDAR_FIELDS, "court_calendar")
+    result = _compute_deadline(spec, {})
+    if result["dies_ad_quem"] is None:
+        return result
+    notes = result.pop("_notes")
+    alternatives: list[dict] = []
+
+    def _alternative(options: dict, reason: str, requires: str) -> None:
+        other = _compute_deadline(spec, options)
+        if other["dies_ad_quem"] != result["dies_ad_quem"]:
+            alternatives.append({"date": other["dies_ad_quem"], "dies_a_quo": other["dies_a_quo"], "reason": reason, "requires": requires})
+
+    crossed = {day: name for day, name in notes["proof_dependent"].items()
+               if date.fromisoformat(result["base_date"]) <= day <= date.fromisoformat(result["dies_ad_quem"])}
+    if crossed:
+        listed = ", ".join(f"{name} ({day.isoformat()})" for day, name in sorted(crossed.items()))
+        result["warnings"].append(f"O prazo atravessa dia sem expediente em muitos tribunais, contado como útil por não ser feriado nacional: {listed}.")
+        _alternative({"extra_holidays": crossed}, f"Sem expediente em: {listed}",
+                     "Ato do tribunal de origem juntado na interposição (CPC, art. 1.003, § 6º, Lei 14.939/2024)")
+    if notes["multiplier_alternative"]:
+        factor, basis = notes["multiplier_alternative"]
+        _alternative({"multiplier": factor}, f"Prazo em dobro. {basis}", "Precedente da Turma ou do tribunal competente")
+    if notes["tacit_in_recess"]:
+        _alternative({"tacit_after_recess": True}, "Intimação tácita que cai no recesso considerada feita no primeiro dia útil após 20/01",
+                     "Precedente do tribunal: o decêndio da Lei 11.419/2006, art. 5º, § 3º, prorrogado pelo CPC, art. 220")
+    if notes["fifth_day_counted"]:
+        _alternative({"exclude_fifth_day": True}, "Quinto dia útil da citação eletrônica (CPC, art. 231, IX) como dia do começo, excluído pelo art. 224",
+                     "Conferir o entendimento do juízo antes de usar o dia a mais")
+    if notes["electoral_default"]:
+        _alternative({"electoral_continuous": False}, "Feito eleitoral fora da LC 64/1990, com prorrogação de fim de semana e feriado",
+                     "Confirmar que o rito e a resolução do TSE admitem a prorrogação")
+    if notes["recess_optional"]:
+        _alternative({"recesso_suspends": True}, "Suspensão de 20/12 a 20/01 (CPP, art. 798-A)",
+                     "Não ser hipótese excluída: réu preso, Lei Maria da Penha ou medida urgente reconhecida pelo juízo")
+    dates = [result["dies_ad_quem"], *[item["date"] for item in alternatives]]
+    result["safe_deadline"] = min(dates)
+    result["latest_arguable_deadline"] = max(dates)
+    result["alternatives"] = sorted(alternatives, key=lambda item: item["date"])
+    if alternatives:
+        result["warnings"].append(f"Datas divergentes: protocolar até {result['safe_deadline']}. A data {result['latest_arguable_deadline']} "
+                                  "depende do fundamento e da prova indicados em alternatives.")
+    return result
+
+
+def _compute_deadline(spec: dict, options: dict) -> dict:
+    """Uma contagem completa. options troca um critério controvertido por vez (ver calculate_deadline)."""
     base_days = spec.get("days")
     if not isinstance(base_days, int) or isinstance(base_days, bool) or base_days < 1:
         raise ValueError("days deve ser inteiro positivo (>= 1)")
 
-    base_date = date.fromisoformat(str(spec["base_date"]))
+    base_date = iso_date(spec["base_date"], "base_date")
     rito = str(spec.get("rito", "civel")).lower().strip()
     if rito not in SUPPORTED_RITOS:
         raise ValueError(f"rito não suportado: {rito!r}. Opções: {sorted(SUPPORTED_RITOS)}")
@@ -128,41 +284,44 @@ def calculate_deadline(spec: dict) -> dict:
                 "procuradores quando o processo tramitar em autos eletrônicos."
             )
 
-    multiplier = spec.get("multiplier", 1)
-    if spec.get("litisconsortes_dobra") and process_medium == "fisico" and multiplier == 1:
-        multiplier = 2
-    prerogative = spec.get("prerogative")
-    if prerogative in {"fazenda_publica", "ministerio_publico", "defensoria_publica"} and not spec.get("own_statutory_deadline"):
-        multiplier = 2
-    if multiplier not in {1, 2}:
-        raise ValueError("multiplier deve ser 1 ou 2")
+    warnings: list[str] = []
+    multiplier, multiplier_alternative = _resolve_multiplier(spec, rito, warnings)
+    multiplier = options.get("multiplier", multiplier)
     effective_days = base_days * multiplier
 
-    warnings: list[str] = []
+    electoral = spec.get("electoral_period")
+    electoral_default = electoral is None and rito == "eleitoral" and _in_electoral_period(base_date)
+    continuous = bool(options.get("electoral_continuous", electoral if electoral is not None else electoral_default)) and rito == "eleitoral"
+    if continuous:
+        warnings.append("Período eleitoral: prazo contínuo e peremptório, sem suspensão nem prorrogação em sábado, domingo e feriado "
+                        "(LC 64/1990, art. 16).")
     court_cal = spec.get("court_calendar") or {}
     inc_justica = bool(spec.get("include_dia_da_justica", court_cal.get("include_dia_da_justica", False)))
     inc_quinta = bool(spec.get("include_quinta_feira_santa", court_cal.get("include_quinta_feira_santa", False)))
     inc_carnaval = bool(spec.get("include_carnaval", court_cal.get("include_carnaval", False)))
-    inc_corpus = bool(spec.get("include_corpus_christi", court_cal.get("include_corpus_christi", True)))
+    inc_corpus = bool(spec.get("include_corpus_christi", court_cal.get("include_corpus_christi", False)))
 
-    recesso_suspends = spec.get("recesso_suspends")
+    recesso_suspends = options.get("recesso_suspends", spec.get("recesso_suspends"))
+    recess_optional = recesso_suspends is None and rito in {"penal", "execucao_penal"}
     if recesso_suspends is None:
         recesso_suspends = rito in BUSINESS_DAY_RITOS
-        if rito in {"penal", "execucao_penal"}:
+        if recess_optional:
             warnings.append(
                 "Rito penal: recesso_suspends=False por padrão (CPP, art. 798, caput — réu preso/urgentes); "
                 "para hipóteses abrangidas pelo art. 798-A do CPP (Lei 14.365/2022), defina recesso_suspends=True."
             )
 
-    local_holidays_map: dict[date, str] = {}
+    local_holidays_map: dict[date, str] = dict(options.get("extra_holidays") or {})
+    informed_local = False
     for item in spec.get("local_holidays") or []:
+        informed_local = True
         if isinstance(item, str):
             local_holidays_map[date.fromisoformat(item)] = "Feriado local informado"
         elif isinstance(item, dict) and "date" in item:
             local_holidays_map[date.fromisoformat(str(item["date"]))] = str(item.get("name", "Feriado local informado"))
         else:
             raise ValueError("Item inválido em local_holidays")
-    if local_holidays_map:
+    if informed_local or inc_corpus or inc_carnaval or inc_quinta:
         warnings.append(
             "Feriado local considerado: nos termos do art. 1.003, § 6º, do CPC (redação dada pela Lei 14.939/2024), "
             "comprovar o feriado local no ato da interposição, cabendo intimação para suprir eventual omissão antes de "
@@ -193,6 +352,8 @@ def calculate_deadline(spec: dict) -> dict:
         return holiday_cache[yr]
 
     def _day_non_working_reason(day: date, *, check_recesso_suspension: bool = True) -> str | None:
+        if continuous:
+            return None
         if day.weekday() >= 5:
             return f"Fim de semana ({WEEKDAY_NAMES_PT[day.weekday()]})"
         nat = _holidays_for_year(day.year).get(day)
@@ -208,8 +369,22 @@ def calculate_deadline(spec: dict) -> dict:
             return "Suspensão de prazos / recesso forense (20/12 a 20/01 — CPC, art. 220 / CLT, art. 775-A)"
         return None
 
+    def _is_publication_day(day: date) -> bool:
+        """Dia em que a publicação ou intimação produz efeito. O recesso suspende o prazo, não a publicação
+        (CPC, arts. 212, 216 e 220; STJ, AgInt no AREsp 2.498.962/BA e EDcl nos EDcl no AgInt no AREsp 1.754.744)."""
+        if not recesso_suspends:
+            return _is_expediente_day(day)
+        return _day_non_working_reason(day, check_recesso_suspension=False) is None
+
+    def _publication_same_or_next(day: date) -> date:
+        while not _is_publication_day(day):
+            day += timedelta(days=1)
+        return day
+
     def _is_expediente_day(day: date) -> bool:
-        """Dia útil forense para disponibilização/publicação/prorrogação de termo final."""
+        """Dia útil forense para início e prorrogação de termo final."""
+        if continuous:
+            return True
         if _day_non_working_reason(day, check_recesso_suspension=True) is not None:
             return False
         if not recesso_suspends and _is_forensic_recess_expediente_closed(day) and rito != "material_decadencial":
@@ -231,10 +406,12 @@ def calculate_deadline(spec: dict) -> dict:
     publication_or_intimation: date | None = None
     dies_a_quo: date | None = None
     outage_applied = False
+    tacit_in_recess = False
+    fifth_day_counted = False
 
     if intimation_mode == "dje":
         # Lei 11.419/2006, art. 4º, §§ 3º e 4º: disponibilização -> publicação no 1º dia útil seguinte -> início no 1º dia útil seguinte.
-        publication_or_intimation = _next_business_day_after(base_date, check_outage=False)
+        publication_or_intimation = _publication_same_or_next(base_date + timedelta(days=1))
         raw_start = _next_business_day_after(publication_or_intimation, check_outage=False)
         dies_a_quo = _same_or_next_business_day(raw_start, check_outage=True)
         if dies_a_quo != raw_start:
@@ -243,14 +420,20 @@ def calculate_deadline(spec: dict) -> dict:
     elif intimation_mode == "portal_eletronico":
         # Lei 11.419/2006, art. 5º, §§ 1º a 3º: até 10 dias corridos da remessa, prorrogando se cair em dia não útil.
         tacit_raw = base_date + timedelta(days=10)
-        tacit_date = _same_or_next_business_day(tacit_raw, check_outage=False)
+        tacit_date = _publication_same_or_next(tacit_raw)
+        if recesso_suspends and _is_recesso_date(tacit_date):
+            tacit_in_recess = not spec.get("consultation_date")
+            if options.get("tacit_after_recess"):
+                tacit_date = _same_or_next_business_day(tacit_raw, check_outage=False)
+        warnings.append("Portal eletrônico: se a lei não exige intimação pessoal, o prazo conta da publicação no DJEN, e não da consulta "
+                        "nem dos 10 dias (Res. CNJ 455/2022, art. 11, § 3º, com a Res. 569/2024). Conferir se houve publicação anterior.")
         consult_raw = spec.get("consultation_date")
         if consult_raw:
             consult_d = date.fromisoformat(str(consult_raw))
             if consult_d < base_date:
                 raise ValueError("consultation_date anterior à base_date")
             if consult_d <= tacit_date:
-                publication_or_intimation = _same_or_next_business_day(consult_d, check_outage=False)
+                publication_or_intimation = _publication_same_or_next(consult_d)
             else:
                 publication_or_intimation = tacit_date
                 warnings.append("Consulta posterior ao decêndio legal: considerada intimação tácita ao fim dos 10 dias corridos (Lei 11.419/2006, art. 5º, § 3º).")
@@ -292,7 +475,8 @@ def calculate_deadline(spec: dict) -> dict:
                     start_rule = spec.get("djen_confirmed_start_rule", "fifth_business_day_art231_ix")
                     if start_rule == "fifth_business_day_art231_ix":
                         cur_b = publication_or_intimation
-                        for _ in range(5):
+                        fifth_day_counted = True
+                        for _ in range(6 if options.get("exclude_fifth_day") else 5):
                             cur_b = _next_business_day_after(cur_b, check_outage=False)
                         raw_start = cur_b
                     elif start_rule == "next_business_day":
@@ -335,7 +519,7 @@ def calculate_deadline(spec: dict) -> dict:
             publication_or_intimation = base_date
             dies_a_quo = base_date + timedelta(days=1)
         else:
-            publication_or_intimation = _same_or_next_business_day(base_date, check_outage=False)
+            publication_or_intimation = _publication_same_or_next(base_date)
             raw_start = _next_business_day_after(publication_or_intimation, check_outage=False)
             dies_a_quo = _same_or_next_business_day(raw_start, check_outage=True)
             if dies_a_quo != raw_start:
@@ -462,6 +646,18 @@ def calculate_deadline(spec: dict) -> dict:
         "audit_trail": audit_trail,
         "warnings": warnings,
         "legal_status": "deterministic_deadline_calculation_verify_local_court_calendar",
+        "_notes": {
+            "proof_dependent": {} if continuous else {
+                day: name for year in range(base_date.year, dies_ad_quem.year + 1) for day, name in proof_dependent_days(year).items()
+                if day.weekday() < 5 and _day_non_working_reason(day) is None
+            },
+            "multiplier_alternative": multiplier_alternative,
+            "tacit_in_recess": tacit_in_recess,
+            "fifth_day_counted": fifth_day_counted,
+            "electoral_default": electoral_default,
+            "recess_optional": recess_optional and any(
+                _is_recesso_date(dies_a_quo + timedelta(days=offset)) for offset in range((dies_ad_quem - dies_a_quo).days + 1)),
+        },
     }
 
 

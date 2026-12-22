@@ -368,6 +368,9 @@ class MCPServerAndAdapterTests(unittest.TestCase):
             # v1.2: bulk intake with nothing silently dropped, and where reading stopped.
             "ingest_batch",
             "reading_progress",
+            # v1.2: criminal calculations that the dosimetry tool announced but did not expose.
+            "check_penal_prescription",
+            "calculate_sentence_progression",
         }
         self.assertEqual(tool_names, expected_tools)
 

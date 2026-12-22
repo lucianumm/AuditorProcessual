@@ -7,6 +7,9 @@ Lei 14.230/2021 e STF Tema 1199). Trabalhista: CF art. 7º, XXIX e CLT art. 11 (
 quinquenal), com o termo inicial no fim do aviso prévio projetado (OJ 83 SDI-1, Lei 12.506/2011,
 Súmula 380/TST) e a interrupção por ação anterior só para pedidos idênticos (Súmula 268/TST,
 CLT art. 11, § 3º).
+
+Lei 14.010/2020, art. 3º: nas relações de direito privado e nas trabalhistas (TST, Tema 46), os 141 dias de 12/06 a
+30/10/2020 são descontados por padrão; "apply_lei_14010": false desliga. A saída traz também a data sem o desconto.
 """
 from __future__ import annotations
 
@@ -16,9 +19,27 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+try:
+    from .deadline_calculator import national_holidays
+    from .spec_fields import iso_date, reject_unknown, reject_unknown_items, require
+except ImportError:
+    from deadline_calculator import national_holidays
+    from spec_fields import iso_date, reject_unknown, reject_unknown_items, require
+
 CC2002_EFFECTIVE_DATE = date(2003, 1, 11)
 LEI_14195_DATE = date(2021, 8, 26)
 LEI_14230_DATE = date(2021, 10, 26)
+LEI_14010 = {"start": "2020-06-12", "end": "2020-10-30", "kind": "determinacao_legal",
+             "reason": "Lei 14.010/2020, art. 3º (12/06 a 30/10/2020)"}
+# Lei 14.010/2020, art. 1º: relações jurídicas de direito privado. Fora delas o desconto não é presumido.
+LEI_14010_DOMAINS = {"civil", "consumidor", "trabalhista"}
+
+SPEC_FIELDS = {"profile", "start_date", "reference_date", "filing_date", "suspensions", "impedimentos_suspensoes",
+               "interruptions", "interrupcoes", "old_cc1916_years", "new_cc2002_years", "underlying_years", "apply_lei_14010"}
+LABOR_FIELDS = {"profile", "termination_date", "filing_date", "reference_date", "admission_date", "notice_start_date",
+                "notice_type", "notice_days", "notice_days_basis", "projected_end_date", "claims", "prior_actions",
+                "suspensions", "birth_date", "apply_lei_14010"}
+NOTICE_TYPES = {"indenizado", "trabalhado", "nenhum", "sem_aviso", "pedido_demissao_dispensado"}
 
 PROFILES: dict[str, dict] = {
     "art206_p1_1ano_seguro": {
@@ -209,21 +230,35 @@ def _active_suspension_days(
         for idx, (s, e) in enumerate(merged):
             if idx in processed:
                 continue
-            ov_start = max(s, window_start)
-            ov_end = min(e, cur_end)
-            if ov_start <= ov_end:
-                span = (ov_end - ov_start).days + 1
-                applied_days += span
-                cur_end += timedelta(days=span)
-                processed.add(idx)
-                changed = True
-            elif s <= cur_end and e > cur_end:
+            # A suspensão iniciada antes do termo desloca-o por inteiro, ainda que termine depois dele.
+            if s <= cur_end and e >= window_start:
                 span = (e - max(s, window_start)).days + 1
                 applied_days += span
                 cur_end += timedelta(days=span)
                 processed.add(idx)
                 changed = True
     return applied_days
+
+
+def _without_expediente(day: date) -> str | None:
+    if day.weekday() >= 5:
+        return "fim de semana"
+    if (day.month == 12 and day.day >= 20) or (day.month == 1 and day.day <= 6):
+        return "recesso forense"
+    return national_holidays(day.year).get(day)
+
+
+def next_filing_day(day: date) -> tuple[date, str | None]:
+    """Primeiro dia com expediente a partir do termo (CC, art. 132, § 1º; CPC, art. 224, § 1º; CLT, art. 775)."""
+    reason = _without_expediente(day)
+    while _without_expediente(day):
+        day += timedelta(days=1)
+    return day, reason
+
+
+def _legal_suspensions(spec: dict, domain: str, given: list[dict]) -> tuple[list[dict], bool]:
+    applies = domain in LEI_14010_DOMAINS if spec.get("apply_lei_14010") is None else bool(spec["apply_lei_14010"])
+    return ([*given, LEI_14010] if applies else list(given)), applies
 
 
 def _fold_claim(text: str) -> str:
@@ -237,60 +272,129 @@ def labor_notice_days(admission: date, notice_start: date) -> int:
     return 30 + 3 * max(0, min(20, years))
 
 
+def _quinquennial_cutoff(filing: date, suspensions: list[dict]) -> date:
+    """Lesão mais antiga ainda exigível: menor data cujo quinquênio, com as suspensões, alcança o ajuizamento."""
+    def _alive(day: date) -> bool:
+        end = _add_civil_years(day, 5)
+        return end + timedelta(days=_active_suspension_days(suspensions, day, end, is_decadencia=False, warnings=[])) >= filing
+
+    high = _add_civil_years(filing, -5)
+    total = sum((date.fromisoformat(str(s["end"])) - date.fromisoformat(str(s["start"]))).days + 1 for s in suspensions)
+    low = high - timedelta(days=total + 1)
+    while low < high:
+        middle = low + timedelta(days=(high - low).days // 2)
+        if _alive(middle):
+            high = middle
+        else:
+            low = middle + timedelta(days=1)
+    return high
+
+
+def _labor_claim_warnings(claims: list[str], spec: dict) -> list[str]:
+    folded = " | ".join(_fold_claim(c) for c in claims)
+    out = []
+    if any(word in folded for word in ("acidente", "doenca", "dano moral", "danos morais", "dano estetico", "pensao")):
+        out.append("Acidente ou doença: o termo inicial é a ciência inequívoca da lesão (Súmula 278/STJ; CC, art. 189), que pode ser posterior "
+                   "à saída. Conferir laudo, alta ou aposentadoria antes de aplicar o biênio e o quinquênio.")
+    if "fgts" in folded or "fundo de garantia" in folded:
+        out.append("FGTS não depositado: conferir a transição da Súmula 362/TST (ARE 709.212); lesões anteriores a 13/11/2014 têm regra própria.")
+    if any(word in folded for word in ("anotacao", "ctps", "vinculo", "reconhecimento")):
+        out.append("Pedido declaratório ou de anotação para prova na Previdência não prescreve (CLT, art. 11, § 1º).")
+    if not spec.get("birth_date"):
+        out.append("Se houve trabalho antes dos 18 anos, informar birth_date: contra o menor não corre prescrição (CLT, art. 440).")
+    return out
+
+
 def check_labor_limitation(spec: dict) -> dict:
-    """Bienal e quinquenal trabalhistas por pedido, com aviso projetado e interrupção só por pedido idêntico."""
+    """Bienal e quinquenal trabalhistas por pedido, com aviso projetado, suspensões e interrupção só por pedido idêntico."""
+    where = "Prescrição trabalhista"
+    reject_unknown(spec, LABOR_FIELDS, where)
+    reject_unknown_items(spec.get("prior_actions"), {"case", "filing_date", "end_date", "claims"}, "prior_actions")
+    reject_unknown_items(spec.get("suspensions"), {"start", "end", "reason", "kind"}, "suspensions")
+    if not (spec.get("filing_date") or spec.get("reference_date")):
+        raise ValueError(f"{where}: informe filing_date (ajuizamento) ou reference_date")
     prof = PROFILES["trabalhista_art7_xxix"]
     warnings: list[str] = []
-    termination = date.fromisoformat(str(spec["termination_date"]))
-    filing = date.fromisoformat(str(spec.get("filing_date") or spec.get("reference_date")))
-    notice_start = date.fromisoformat(str(spec.get("notice_start_date") or termination))
+    filing = iso_date(spec.get("filing_date") or spec.get("reference_date"), "filing_date")
+    suspensions, lei_14010 = _legal_suspensions(spec, "trabalhista", list(spec.get("suspensions") or []))
+    ongoing = spec.get("termination_date") is None
     notice_type = str(spec.get("notice_type") or "indenizado").lower()
-    if spec.get("projected_end_date"):
-        projected_end = date.fromisoformat(str(spec["projected_end_date"]))
-        notice_days = (projected_end - notice_start).days
-        basis = "fim do aviso informado"
-    elif notice_type in {"trabalhado", "nenhum", "sem_aviso", "pedido_demissao_dispensado"}:
-        projected_end, notice_days, basis = termination, 0, "sem projeção (aviso trabalhado ou inexistente)"
+    if notice_type not in NOTICE_TYPES:
+        raise ValueError(f"notice_type inválido: {notice_type!r}. Opções: {sorted(NOTICE_TYPES)}")
+    termination = projected_end = None
+    notice_days: int | None = None
+    basis = "contrato em curso: sem biênio"
+    if ongoing:
+        warnings.append("Sem termination_date: contrato tratado como em curso; só o quinquênio foi contado.")
     else:
-        if spec.get("notice_days") is not None:
-            notice_days = int(spec["notice_days"])
-            basis = "dias de aviso informados"
-        elif spec.get("admission_date"):
-            notice_days = labor_notice_days(date.fromisoformat(str(spec["admission_date"])), notice_start)
-            basis = "Lei 12.506/2011 (30 + 3 por ano completo, até 90)"
+        termination = iso_date(spec["termination_date"], "termination_date")
+        notice_start = iso_date(spec.get("notice_start_date") or termination, "notice_start_date")
+        if spec.get("projected_end_date"):
+            projected_end = iso_date(spec["projected_end_date"], "projected_end_date")
+            notice_days = (projected_end - notice_start).days
+            basis = "fim do aviso informado"
+        elif notice_type != "indenizado":
+            projected_end, notice_days, basis = termination, 0, "sem projeção (aviso trabalhado ou inexistente)"
         else:
-            notice_days = 30
-            warnings.append("Sem admissão nem dias de aviso: projetados 30 dias; o aviso proporcional pode estender o termo.")
-            basis = "30 dias (mínimo)"
-        # Súmula 380/TST: exclui-se o dia do começo e inclui-se o do vencimento.
-        projected_end = notice_start + timedelta(days=notice_days)
-    if projected_end < termination:
-        raise ValueError("Fim do aviso anterior à data de saída")
-    base_deadline = _add_civil_years(projected_end, int(prof["amount"]))
+            if spec.get("notice_days") is not None:
+                notice_days = int(spec["notice_days"])
+                if notice_days < 0:
+                    raise ValueError("notice_days não pode ser negativo")
+                if notice_days > 90 and not spec.get("notice_days_basis"):
+                    raise ValueError("notice_days acima de 90 (Lei 12.506/2011) exige notice_days_basis com a norma coletiva")
+                basis = "dias de aviso informados" + (f" ({spec['notice_days_basis']})" if spec.get("notice_days_basis") else "")
+            elif spec.get("admission_date"):
+                notice_days = labor_notice_days(iso_date(spec["admission_date"], "admission_date"), notice_start)
+                basis = "Lei 12.506/2011 (30 + 3 por ano completo, até 90)"
+            else:
+                notice_days = 30
+                warnings.append("Sem admissão nem dias de aviso: projetados 30 dias; o aviso proporcional pode estender o termo.")
+                basis = "30 dias (mínimo)"
+            # Súmula 380/TST: exclui-se o dia do começo e inclui-se o do vencimento.
+            projected_end = notice_start + timedelta(days=notice_days)
+        if projected_end < termination:
+            raise ValueError("Fim do aviso anterior à data de saída")
+
+    def _biennial(start: date) -> date:
+        end = _add_civil_years(start, int(prof["amount"]))
+        return end + timedelta(days=_active_suspension_days(suspensions, start, end, is_decadencia=False, warnings=warnings))
+
+    def _cutoff(day: date) -> str:
+        return _quinquennial_cutoff(day, suspensions).isoformat()
+
+    majority = None
+    if spec.get("birth_date"):
+        majority = _add_civil_years(iso_date(spec["birth_date"], "birth_date"), 18)
+    biennial_start = projected_end
+    if projected_end and majority and majority > projected_end:
+        biennial_start = majority
+        warnings.append(f"Trabalhador menor na saída: biênio contado da maioridade, {majority.isoformat()} (CLT, art. 440).")
+    base_deadline = _biennial(biennial_start) if biennial_start else None
     claims = [str(c) for c in (spec.get("claims") or [])] or ["(todos os pedidos)"]
     prior = sorted(spec.get("prior_actions") or [], key=lambda item: str(item["filing_date"]))
     results = []
     for claim in claims:
         identical = [p for p in prior if _fold_claim(claim) in {_fold_claim(c) for c in p.get("claims") or []}]
-        interrupting = [p for p in identical if date.fromisoformat(str(p["filing_date"])) <= base_deadline]
-        row = {"claim": claim, "biennial_deadline": base_deadline.isoformat(),
-               "quinquennial_from": _add_civil_years(filing, -5).isoformat(), "interruption": None}
+        interrupting = [p for p in identical if base_deadline is None or date.fromisoformat(str(p["filing_date"])) <= next_filing_day(base_deadline)[0]]
+        row = {"claim": claim, "biennial_deadline": base_deadline.isoformat() if base_deadline else None,
+               "quinquennial_from": _cutoff(filing), "interruption": None}
         if identical and not interrupting:
             row["notes"] = ["Ação anterior com o mesmo pedido ajuizada após o biênio: não interrompe."]
         if interrupting:
             first = interrupting[0]
             first_filing = date.fromisoformat(str(first["filing_date"]))
             end = first.get("end_date")
-            row["quinquennial_from"] = _add_civil_years(first_filing, -5).isoformat()
+            row["quinquennial_from"] = _cutoff(first_filing)
             if end:
                 end_d = date.fromisoformat(str(end))
                 # The biennial never starts before the contract ends: a prior action ended during the contract
                 # does not shorten it.
-                row["biennial_deadline"] = max(base_deadline, _add_civil_years(end_d, int(prof["amount"]))).isoformat()
-                if filing > _add_civil_years(end_d, int(prof["quinquennial_years"])):
-                    row["quinquennial_from"] = _add_civil_years(filing, -5).isoformat()
+                if base_deadline:
+                    row["biennial_deadline"] = max(base_deadline, _biennial(end_d)).isoformat()
+                if _quinquennial_cutoff(filing, suspensions) > end_d:
+                    row["quinquennial_from"] = _cutoff(filing)
                     row["notes"] = ["Quinquênio reiniciado no fim da ação anterior já decorrido: sem efeito retroativo."]
-            elif filing > base_deadline:
+            elif base_deadline and filing > base_deadline:
                 row["biennial_deadline"] = None
                 warnings.append(f"Pedido '{claim}': ação anterior {first.get('case', '')} interrompeu, mas sem a data do último "
                                 "ato (trânsito em julgado ou arquivamento) o novo biênio não pode ser contado.")
@@ -299,17 +403,47 @@ def check_labor_limitation(spec: dict) -> dict:
             if len(interrupting) > 1:
                 warnings.append(f"Pedido '{claim}': mais de uma ação anterior idêntica; computada só a primeira (unicidade, CC, art. 202).")
         deadline = row["biennial_deadline"]
-        row["biennial_ok"] = None if deadline is None else filing <= date.fromisoformat(deadline)
+        if ongoing:
+            row["biennial_ok"] = True
+        elif deadline is None:
+            row["biennial_ok"] = None
+        else:
+            nominal = date.fromisoformat(deadline)
+            extended, reason = next_filing_day(nominal)
+            row["biennial_ok"] = filing <= extended
+            if reason:
+                row["biennial_deadline_next_filing_day"] = extended.isoformat()
+                row.setdefault("notes", []).append(
+                    f"Biênio termina em dia sem expediente ({reason}): prorrogação para {extended.isoformat()} pelo CPC, art. 224, § 1º, e CLT, "
+                    "art. 775, é defensável; ajuizar até o termo original sempre que possível.")
+                if nominal < filing <= extended:
+                    warnings.append(f"Pedido '{claim}': dentro do prazo só pela prorrogação do termo em dia sem expediente.")
+        if majority and filing <= date.fromisoformat(_add_civil_years(majority, 5).isoformat()):
+            row["quinquennial_from"] = None
+            row.setdefault("notes", []).append("Lesões anteriores aos 18 anos ainda exigíveis: o quinquênio conta da maioridade (CLT, art. 440).")
         results.append(row)
     unmatched = sorted({_fold_claim(c) for p in prior for c in p.get("claims") or []} - {_fold_claim(c) for c in claims})
     if prior and unmatched:
         warnings.append("Pedidos de ações anteriores sem correspondente idêntico nesta ação (não interrompem outros pedidos): "
                         + ", ".join(unmatched))
+        near = sorted({f"'{c}' e '{p_claim}'" for c in claims for p in prior for p_claim in p.get("claims") or []
+                       if _fold_claim(c) != _fold_claim(p_claim) and (_fold_claim(c) in _fold_claim(p_claim) or _fold_claim(p_claim) in _fold_claim(c))})
+        if near:
+            warnings.append("Pedidos parecidos tratados como diferentes; se forem o mesmo pedido, repetir com o nome igual: " + "; ".join(near))
+    if lei_14010:
+        without = _quinquennial_cutoff(filing, list(spec.get("suspensions") or []))
+        if without.isoformat() != _cutoff(filing) or (biennial_start and base_deadline and _active_suspension_days(
+                [LEI_14010], biennial_start, _add_civil_years(biennial_start, 2), is_decadencia=False, warnings=[])):
+            warnings.append("Lei 14.010/2020, art. 3º, aplicada (141 dias, 12/06 a 30/10/2020), ao biênio e ao quinquênio conforme o Tema 46 do TST. "
+                            f"Sem ela, o quinquênio alcançaria só desde {without.isoformat()}.")
+    warnings.extend(_labor_claim_warnings(claims, spec))
     warnings.append("Quinquênio retroativo ao ajuizamento da primeira ação idêntica (entendimento majoritário do TST); conferir no caso.")
     return {"profile": "trabalhista_art7_xxix", "domain": "trabalhista", "nature": "prescricao",
-            "termination_date": termination.isoformat(), "notice_type": notice_type, "notice_days": notice_days,
-            "notice_basis": basis, "projected_end_date": projected_end.isoformat(),
-            "dies_a_quo": projected_end.isoformat(), "deadline_date": base_deadline.isoformat(),
+            "termination_date": termination.isoformat() if termination else None,
+            "contract_ongoing": ongoing, "lei_14010_applied": lei_14010, "notice_type": notice_type, "notice_days": notice_days,
+            "notice_basis": basis, "projected_end_date": projected_end.isoformat() if projected_end else None,
+            "dies_a_quo": biennial_start.isoformat() if biennial_start else None,
+            "deadline_date": base_deadline.isoformat() if base_deadline else None,
             "reference_date": filing.isoformat(), "claims": results,
             "extinguished": all(r["biennial_ok"] is False for r in results),
             "normative_basis": prof["normative_basis"], "warnings": warnings,
@@ -320,6 +454,7 @@ def check_limitation(spec: dict) -> dict:
     """Verifica prescrição, decadência ou prescrição intercorrente na data de referência/ajuizamento."""
     if not isinstance(spec, dict):
         raise ValueError("Especificação deve ser um dicionário JSON")
+    require(spec, ("profile",), "Prescrição e decadência")
     raw_profile = str(spec["profile"]).strip()
     profile_id = PROFILE_ALIASES.get(raw_profile, raw_profile)
     if profile_id not in PROFILES:
@@ -327,13 +462,53 @@ def check_limitation(spec: dict) -> dict:
     if profile_id == "trabalhista_art7_xxix":
         return check_labor_limitation(spec)
 
+    reject_unknown(spec, SPEC_FIELDS, "Prescrição e decadência")
+    require(spec, ("start_date",), "Prescrição e decadência")
+    for name in ("suspensions", "impedimentos_suspensoes"):
+        reject_unknown_items(spec.get(name), {"start", "end", "reason", "kind"}, name)
+    for name in ("interruptions", "interrupcoes"):
+        reject_unknown_items(spec.get(name), {"date", "reason", "effective"}, name)
+    if not (spec.get("reference_date") or spec.get("filing_date")):
+        raise ValueError("Prescrição e decadência: informe reference_date ou filing_date")
+    result = _check_general_limitation(profile_id, spec)
+    return _finish_general(result, profile_id, spec)
+
+
+def _finish_general(result: dict, profile_id: str, spec: dict) -> dict:
+    """Termo em dia sem expediente e comparação com e sem a Lei 14.010/2020."""
+    domain = PROFILES[profile_id]["domain"]
+    nominal = date.fromisoformat(result["deadline_date"])
+    reference = date.fromisoformat(result["reference_date"])
+    result["lei_14010_applied"] = _legal_suspensions(spec, domain, [])[1]
+    extended, reason = next_filing_day(nominal)
+    # A intercorrente se consuma pela inércia no curso do processo; não há protocolo a prorrogar.
+    if reason and "intercorrente" not in result["nature"]:
+        result["deadline_next_filing_day"] = extended.isoformat()
+        result["warnings"].append(f"O prazo termina em dia sem expediente ({reason}): prorrogação para {extended.isoformat()} é defensável "
+                                  "(CC, art. 132, § 1º; CPC, art. 224, § 1º); agir até o termo original sempre que possível.")
+        if nominal < reference <= extended:
+            result["extinguished"] = False
+    if result["lei_14010_applied"]:
+        plain = _check_general_limitation(profile_id, {**spec, "apply_lei_14010": False})
+        if plain["deadline_date"] != result["deadline_date"]:
+            result["deadline_without_lei_14010"] = plain["deadline_date"]
+            result["warnings"].append(f"Lei 14.010/2020, art. 3º, aplicada (12/06 a 30/10/2020). Sem ela, o termo seria {plain['deadline_date']}.")
+    elif spec.get("apply_lei_14010") is None and domain == "execucao_civil":
+        other = _check_general_limitation(profile_id, {**spec, "apply_lei_14010": True})
+        if other["deadline_date"] != result["deadline_date"]:
+            result["warnings"].append("Prescrição intercorrente em curso entre 12/06 e 30/10/2020: a suspensão da Lei 14.010/2020 não foi presumida; "
+                                      f"com ela, o termo seria {other['deadline_date']} (usar apply_lei_14010=true se cabível).")
+    return result
+
+
+def _check_general_limitation(profile_id: str, spec: dict) -> dict:
     prof = PROFILES[profile_id]
-    start_d = date.fromisoformat(str(spec["start_date"]))
-    ref_d = date.fromisoformat(str(spec.get("reference_date") or spec.get("filing_date")))
+    start_d = iso_date(spec["start_date"], "start_date")
+    ref_d = iso_date(spec.get("reference_date") or spec.get("filing_date"), "reference_date")
     if ref_d < start_d:
         raise ValueError("reference_date / filing_date não pode ser anterior a start_date")
 
-    suspensions = list(spec.get("impedimentos_suspensoes") or spec.get("suspensions") or [])
+    suspensions, _ = _legal_suspensions(spec, prof["domain"], list(spec.get("impedimentos_suspensoes") or spec.get("suspensions") or []))
     interruptions = sorted(
         list(spec.get("interrupcoes") or spec.get("interruptions") or []),
         key=lambda item: str(item["date"]),

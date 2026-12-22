@@ -1,6 +1,6 @@
 {
-  "foreseen_total": 33,
-  "foreseen_detected": 33,
+  "foreseen_total": 45,
+  "foreseen_detected": 45,
   "foreseen_rate": 1.0,
   "unforeseen_total": 2,
   "unforeseen_detected": 0,
@@ -201,6 +201,78 @@
       "id": "E33",
       "kind": "delivered_report",
       "control": "delivered_report",
+      "detected": true
+    },
+    {
+      "id": "E34",
+      "kind": "delivered_report",
+      "control": "delivered_report",
+      "detected": true
+    },
+    {
+      "id": "E35",
+      "kind": "delivered_report",
+      "control": "delivered_report",
+      "detected": true
+    },
+    {
+      "id": "E36",
+      "kind": "delivered_report",
+      "control": "delivered_report",
+      "detected": true
+    },
+    {
+      "id": "E37",
+      "kind": "delivered_matrix",
+      "control": "delivered_matrix",
+      "detected": true
+    },
+    {
+      "id": "E38",
+      "kind": "engine_input",
+      "control": "engine_input",
+      "detected": true
+    },
+    {
+      "id": "E39",
+      "kind": "engine_input",
+      "control": "engine_input",
+      "detected": true
+    },
+    {
+      "id": "E40",
+      "kind": "engine_input",
+      "control": "engine_input",
+      "detected": true
+    },
+    {
+      "id": "E41",
+      "kind": "engine_input",
+      "control": "engine_input",
+      "detected": true
+    },
+    {
+      "id": "E42",
+      "kind": "timesheet_rule",
+      "control": "timesheet_rule",
+      "detected": true
+    },
+    {
+      "id": "E43",
+      "kind": "engine_input",
+      "control": "engine_input",
+      "detected": true
+    },
+    {
+      "id": "E44",
+      "kind": "engine_input",
+      "control": "engine_input",
+      "detected": true
+    },
+    {
+      "id": "E45",
+      "kind": "engine_input",
+      "control": "engine_input",
       "detected": true
     },
     {

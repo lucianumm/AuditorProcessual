@@ -178,7 +178,7 @@ Pacotes publicados ficam em [Releases](https://github.com/lucianumm/AuditorProce
 
 | Plataforma | Pacote / instruções |
 |---|---|
-| Antigravity / MCP (Claude Code, Cursor, IDEs) | `auditor-processual-antigravity.zip`, [`.mcp.json`](.mcp.json) (`mcp_server.py` com 33 ferramentas, inclusive o ciclo de reanálise, o workspace da peça, a matriz de cobertura probatória, o exame local de mídia e do WhatsApp, a apuração de ponto e a ingestão em lote) e [adaptador Antigravity](adapters/antigravity/README.md) |
+| Antigravity / MCP (Claude Code, Cursor, IDEs) | `auditor-processual-antigravity.zip`, [`.mcp.json`](.mcp.json) (`mcp_server.py` com 35 ferramentas, inclusive o ciclo de reanálise, o workspace da peça, a matriz de cobertura probatória, o exame local de mídia e do WhatsApp, a apuração de ponto e a ingestão em lote) e [adaptador Antigravity](adapters/antigravity/README.md) |
 | ChatGPT | `legal-process-parser-chatgpt.zip` (gerado pelo comando acima ou anexado a uma release), `.skill` equivalente e [guia de upload](CHATGPT_UPLOAD.md) |
 | Claude | `auditor-processual-claude.zip` e [adaptador Claude](adapters/claude/README.md) |
 | Manus | Importação do repositório, `.skill` ou ZIP; [adaptador Manus](adapters/manus/README.md) |

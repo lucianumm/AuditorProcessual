@@ -840,7 +840,8 @@ class LaborLimitationTests(unittest.TestCase):
         self.assertIsNone(extra["interruption"])
         self.assertEqual(unhealthy["biennial_deadline"], "2027-03-10")
         self.assertTrue(unhealthy["biennial_ok"])
-        self.assertEqual(unhealthy["quinquennial_from"], "2019-05-02")
+        # 02/05/2019 menos os 141 dias da Lei 14.010/2020 (TST, Tema 46).
+        self.assertEqual(unhealthy["quinquennial_from"], "2018-12-13")
         self.assertFalse(res["extinguished"])
         self.assertTrue(any("dano moral" in w for w in res["warnings"]))
 
