@@ -10,6 +10,7 @@ item está na seção "Situação da implementação" do próprio plano.
 | 04/12/2026 | [PLANO_MUITOS_DOCUMENTOS.md](PLANO_MUITOS_DOCUMENTOS.md) | Envio volumoso: nada some, relatórios do caso inteiro, escala linear, lote | Implementado (v1.2 em desenvolvimento) |
 | 06/12/2026 | [PLANO_REVISAO_2026-12-06.md](PLANO_REVISAO_2026-12-06.md) | Revisão técnica externa AP-01 a AP-13: contraprova, identidade de ZIP, raízes do MCP, cofre, pacotes, contexto, fila do catálogo, operação | P0 e P1 técnicos implementados; AP-08 e AP-11 pendentes; AP-12 e AP-13 parciais |
 | 10/12/2026 | [PLANO_TESTES_REAIS.md](PLANO_TESTES_REAIS.md) | Testes reais T2 e T3: conferidor do pacote, matriz fechada, andamento, WhatsApp, transcrição em lote, ponto, pré-petição, prescrição trabalhista | Implementado (v1.2 em desenvolvimento), exceto o item 12 (mascaramento), excluído por decisão do usuário |
+| 22/12/2026 | [PLANO_AUDITORIA_GERAL_2026-12-22.md](PLANO_AUDITORIA_GERAL_2026-12-22.md) | Auditoria geral AG-01 a AG-30: leitura na matriz, prazos, prescrição, EC 141, execução penal, monetário, MCP, concorrência, release | Proposto; aguarda aprovação |
 
 ## Entregue e em aberto
 
