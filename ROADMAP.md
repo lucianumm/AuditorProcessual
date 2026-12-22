@@ -1,4 +1,4 @@
-# Arquitetura e Plano Diretor — AuditorProcessual (`v1.1.0`)
+# Arquitetura e Plano Diretor — AuditorProcessual (`v1.2.0`)
 
 Este documento registra a arquitetura consolidada nas versões `1.0.0` e `1.1.0` do **AuditorProcessual (`legal-process-parser`)** e as diretrizes contínuas de evolução, verificação oficial e governança ética para análise de autos e elaboração de peças jurídicas rastreáveis no Direito brasileiro.
 
@@ -57,7 +57,7 @@ Este documento registra a arquitetura consolidada nas versões `1.0.0` e `1.1.0`
 * **Consolidação estruturada (`piece_assembly.py`):** numeração, Dos Pedidos com natureza e condição, valor da causa `[CONFIRMAR]` (principais calculados e estimativas registradas), provas, documentos referidos e matriz de rastreabilidade em anexo; inicial trabalhista sem indicação de valor é bloqueada no fluxo com ciclo; DOCX com sumário e anexo.
 * **Fontes:** validade (TTL) por tipo sobre `verified.on` (`catalog_status.py`), briefs anotados com `freshness`, reconferência das leis pendentes no texto oficial (`scripts/catalog_recheck.py`) e relatório mensal (`.github/workflows/catalog-freshness.yml`).
 * **Segurança e qualidade:** `injection.py` (PT/EN, marcas de papel, bidi/Unicode *tag*, texto espaçado) com corpus adversarial; ruff no CI; cobertura com piso de 75% nos motores e validadores; testes de propriedade com sementes fixas; `metrics.json` como fonte única das contagens; Dependabot.
-* **MCP:** 28 ferramentas na v1.1.0 (32 em desenvolvimento, com `evidence_coverage`, `media_tools`, `ingest_batch` e `reading_progress`), inclusive o ciclo, a coerência, o workspace da peça, a pesquisa por resposta, a revisão jurídica e a validade do catálogo.
+* **MCP:** 28 ferramentas na v1.1.0; 35 ferramentas na v1.2.0, com `evidence_coverage`, `media_tools`, `ingest_batch`, `reading_progress`, `labor_timesheet`, `check_penal_prescription` e `calculate_sentence_progression`, inclusive o ciclo, a coerência, o workspace da peça, a pesquisa por resposta, a revisão jurídica e a validade do catálogo.
 
 ### Deliberadamente adiado na `v1.1.0` (com motivo)
 
@@ -65,10 +65,10 @@ Este documento registra a arquitetura consolidada nas versões `1.0.0` e `1.1.0`
 * **Divisão do `helpers.py`:** feita de forma incremental (primeiro módulo extraído: `injection.py`); o restante segue um módulo por PR.
 * **`SKILL.md` ≤ 8 KB:** o ciclo obrigatório foi para o topo; reduzir o núcleo sem perder regras exige teste de importação real em cada plataforma, ainda não executado.
 * **Avaliação com casos reais e PJe-Calc:** dependem de autos autorizados e anonimizados e de arquivos `.PJC`; `evaluation/PROTOCOL.md` segue como roteiro. Os erros plantados (`evaluation/planted_errors.json`) medem regressão, não precisão em autos reais.
-* **Comparação OCR × visão × texto, extração de tabelas e transcrição de audiência:** exigem dependências opcionais e material real para calibrar. Em desenvolvimento para a v1.2: gate de cobertura probatória, registro auditável de transcrição e transcrição local opcional (`media_tools.py`); a calibração com material real continua pendente.
+* **Comparação OCR × visão × texto, extração de tabelas e transcrição de audiência:** exigem dependências opcionais e material real para calibrar. Entregue na v1.2.0: gate de cobertura probatória, registro auditável de transcrição e transcrição local opcional (`media_tools.py`); a calibração com material real continua pendente.
 * **Portais que bloqueiam robôs (TST, STF, TSE):** temas, ações de controle e súmulas desses portais continuam pendentes até leitura pelo navegador, listados no relatório mensal.
 
-## 3. Próximas Frentes Evolutivas (`v1.2+`)
+## 3. Próximas Frentes Evolutivas (`v1.3+`)
 
 1. **Validação criptográfica local ICP-Brasil (cadeia ITI/AC-Raiz):** verificação offline opcional de assinaturas `.p7s` e PDFs assinados (`PAdES`/`CAdES`) quando bibliotecas criptográficas forem autorizadas no ambiente.
 2. **Importação/comparação nativa de arquivos `.PJC` (PJe-Calc Cidadão):** parser dedicado para confronto parcela a parcela contra memórias exportadas do PJe-Calc.

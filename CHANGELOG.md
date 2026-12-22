@@ -1,6 +1,6 @@
 # Changelog
 
-## Não publicado — v1.2 em desenvolvimento
+## 1.2.0 — 2026-12-22
 
 - **Gate de cobertura probatória estrita.** Resposta a uma falha em uso real: auditoria de acidente de trabalho encerrada sem transcrever os áudios nem inspecionar visualmente todos os documentos. `references/evidence_coverage_rules.md` (obrigatória em `audit` e `evidence`, condicional em análise e peça, resumida no núcleo e em todos os adaptadores) separa processar de examinar, exige inventário de todos os itens, escada finita de tentativas (sessão, ferramenta local, usuário; via externa só com autorização expressa) e matriz de cobertura; omissão não é estado de entrega e "integral" só no estado COMPLETA. `evidence_coverage.py` gera `matriz_cobertura_probatoria.json/.md` a cada ingestão, ciclo e validação; `legal_review.py` recusa a entrega com omissão e transforma impossibilidade documentada em pendência que condiciona só as questões afetadas; `request_cycle.py` não fecha com omissão e escreve a linha `Cobertura:` no bloco de reconferência.
 - **Mídia resolvível.** Antes, todo áudio ficava pendente para sempre (não havia como registrar a transcrição). `ingest_document.py --media-transcripts` aceita transcrição auditável vinculada ao SHA-256 (`schemas/media_transcript.schema.json`, `media_evidence.py`): duração coberta sem lacunas, inaudíveis marcados, falantes neutros e identidade só com base declarada, quadros com instante no vídeo e marcação "não conferida" na transcrição automática. Nova camada de leitura `media` em lotes, recibos, busca e ciclo. Imagem avulsa passa a se resolver pela descrição semântica.
@@ -60,6 +60,8 @@
     - **Lei 15.579/2026:** perfil de 20 anos, a partir dos 18, para reparação de crime sexual contra criança ou adolescente.
   - **Catálogo (AG-20):** a reconferência semanal passa a incluir as vencidas, as que vencem em 45 dias e o catálogo trabalhista, até 200 por rodada, e acusa artigo alterado mesmo dentro da validade. O resultado vai para uma issue e as entradas renovadas, para um branch pronto para PR. Entraram EC 136/2025, ADCT art. 97, Leis 15.160, 15.358, 15.402 e 15.579, LC 236/2026 e, como pendentes de conferência, os Temas 1419 e 1484 do STF, 1368 do STJ, 46 do TST e a OJ 310.
   - **Texto oficial:** `legislation_lookup.py` aceita `ADCT` e não confunde mais a tradução publicada no portal com o texto em português.
+  - **Publicação (AG-11):** `release.yml` publica com um clique (Actions → release), só na `main`, só se a versão digitada for a do código e com todos os testes e pacotes conferidos; anexa pacotes, wheel e `SHA256SUMS.txt`, com as notas deste arquivo. `check_public_links.py` acusa release mais recente sem anexos ou sem notas.
+  - **Repositório e documentos (AG-29, AG-30):** Actions fixadas por hash de commit; `check_scheduled_runs.py` avisa quando uma verificação semanal deixa de rodar; versão e número de ferramentas conferidos contra o código; canal privado de segurança; instrução do MCP para Windows.
 
 ## 1.1.0 — 2026-11-27
 

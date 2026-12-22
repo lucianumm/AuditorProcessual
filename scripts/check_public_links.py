@@ -1,4 +1,5 @@
-"""Check that public links in the user-facing documents answer (no 404 after a release).
+"""Check that public links in the user-facing documents answer (no 404 after a release)
+and that the latest release carries the packages the documents tell people to download.
 
     python scripts/check_public_links.py [ARQUIVO.md ...]
 
@@ -7,6 +8,8 @@ from the repository or any case is sent. Exit 1 lists the links that failed.
 """
 from __future__ import annotations
 
+import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -18,6 +21,9 @@ DEFAULT_DOCS = ["README.md", "CHATGPT_UPLOAD.md", "docs/GUIA_USUARIO.md", "adapt
                 "adapters/claude/README.md", "adapters/gemini/README.md", "adapters/grok/README.md",
                 "adapters/manus/README.md", "adapters/antigravity/README.md"]
 REPOSITORY = "https://github.com/lucianumm/AuditorProcessual"
+LATEST_RELEASE = "https://api.github.com/repos/lucianumm/AuditorProcessual/releases/latest"
+REQUIRED_ASSETS = ("legal-process-parser.zip", "legal-process-parser-chatgpt.zip", "legal-process-parser-chatgpt.skill", "auditor-processual-claude.zip",
+                   "auditor-processual-gemini-cli.zip", "auditor-processual-grok.zip", "auditor-processual-manus.zip", "auditor-processual-antigravity.zip", "SHA256SUMS.txt")
 LINK_RE = re.compile(r"\]\((https?://[^)\s]+)\)|<(https?://[^>\s]+)>")
 
 
@@ -35,6 +41,30 @@ def status(url: str) -> int | str:
     return "sem resposta"
 
 
+def release_problems(release: dict) -> list[str]:
+    """What is missing from the latest release, given the GitHub API answer."""
+    names = {asset["name"] for asset in release.get("assets", [])}
+    tag = release.get("tag_name", "?")
+    missing = [name for name in REQUIRED_ASSETS if name not in names]
+    if not any(name.endswith(".whl") for name in names):
+        missing.append("wheel (.whl)")
+    problems = [f"release {tag} sem {name}" for name in missing]
+    if not (release.get("body") or "").strip():
+        problems.append(f"release {tag} sem notas")
+    return problems
+
+
+def latest_release() -> list[str]:
+    headers = {"User-Agent": "auditor-processual-link-check", "Accept": "application/vnd.github+json"}
+    if os.environ.get("GITHUB_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    try:
+        with urlopen(Request(LATEST_RELEASE, headers=headers), timeout=20) as response:
+            return release_problems(json.load(response))
+    except (URLError, TimeoutError, OSError, ValueError) as error:
+        return [f"release mais recente não consultada: {error}"]
+
+
 def main(argv: list[str]) -> int:
     docs = [Path(a) for a in argv] or [ROOT / d for d in DEFAULT_DOCS]
     urls = sorted({m.group(1) or m.group(2) for doc in docs if doc.is_file() for m in LINK_RE.finditer(doc.read_text(encoding="utf-8"))})
@@ -46,7 +76,9 @@ def main(argv: list[str]) -> int:
         # Installation links point to this repository; third-party sites (badges, social
         # profiles) may refuse automated clients and only produce a warning.
         (failed if url.startswith(REPOSITORY) else warnings).append(f"{code} {url}")
-    print(f"{len(urls)} links conferidos; {len(failed)} do repositório com falha; {len(warnings)} externos sem resposta")
+    if not argv:
+        failed += latest_release()
+    print(f"{len(urls)} links conferidos; {len(failed)} problemas no repositório; {len(warnings)} externos sem resposta")
     for line in failed:
         print("FALHA", line)
     for line in warnings:

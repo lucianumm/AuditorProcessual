@@ -20,3 +20,7 @@ são a pasta onde o servidor foi iniciado e a pasta temporária do sistema. Para
 com casos em outra pasta, inclua-a em `AUDITOR_PROCESSUAL_ROOTS` no bloco `env` do
 `.mcp.json` (caminhos separados por `:` no Linux/macOS e `;` no Windows). Pastas de
 credenciais e a pasta pessoal inteira são sempre recusadas.
+
+No Windows, o Python instalado pelo python.org não cria o comando `python3`. Se o servidor
+não iniciar, troque `"command": "python3"` por `"command": "python"` (ou `"py"`) no
+`.mcp.json` da sua cópia.

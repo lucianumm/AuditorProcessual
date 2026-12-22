@@ -334,3 +334,21 @@ geração dos pacotes; schemas, rotas e métricas.
 1. Publicar a v1.2.0 ao fim do lote 6 e o que fazer com a v1.1 vazia.
 2. Prazos com duas datas, a mais curta em destaque (recomendado).
 3. Proteger a `main` com CI obrigatório (configuração do repositório).
+
+## 10. Situação da implementação (22/12/2026)
+
+| Lote | Itens | Situação |
+|---|---|---|
+| 1 e 2 | AG-02 a AG-08 | Feito |
+| 3 | AG-01, AG-13, AG-14 | Feito, com limite medido: no conjunto final de 20 frases nunca usado para ajustar, o conferidor acertou 11 (nenhum alarme falso em 10 frases legítimas; 1 de 10 admissões detectada). As frases foram escritas pelo próprio autor, não por terceiro, como o plano pedia |
+| 4 | AG-09, AG-10, AG-17 | Feito; a trava é do sistema operacional, não um arquivo com PID e idade |
+| 5 | AG-12, AG-20 | Feito; o resultado semanal vai para uma issue e um branch pronto para PR |
+| 6 | AG-29, AG-30, AG-11 | Código, documentos e workflow de release prontos. Dependem do dono do repositório: publicar a v1.2.0, tratar a v1.1 vazia, proteger a `main`, ligar as atualizações de segurança do Dependabot e corrigir a descrição do GitHub (28 outros ramos) |
+| 7 e 8 | AG-15, AG-16, AG-18, AG-19, AG-21 a AG-28 | Não iniciados |
+
+O vigia de normas (AG-12) achou, no primeiro registro, três leis que esta auditoria não tinha
+visto: LC 236/2026 (CTN), a vigência da Lei 15.040/2024 (seguros) e a Lei 15.579/2026
+(CC, art. 206, § 6º). Foram incorporadas ao motor de prescrição.
+
+Seguem sem leitura do inteiro teor: Tema 46 e OJ 310 do TST, Tema 1368 do STJ, Temas 1419 e
+1484 do STF e Res. CNJ 455 e 569. Constam do catálogo ou dos avisos como pendentes de conferência.

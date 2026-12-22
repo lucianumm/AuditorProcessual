@@ -27,7 +27,9 @@ Reclamações, ideias, falhas encontradas ou sugestões: [contato@lumenaxis.dev.
 
 Skill para ler processos e anexos, organizar fatos e provas, pesquisar fundamentos e desenvolver análises e peças jurídicas rastreáveis.
 
-**Versão 1.1.0 — reanálise integral a cada pedido.** Cada solicitação substantiva passa pelo ciclo P0–P7: releitura das páginas dos fatos atingidos, varredura de prova contrária, reconferência dos fatos e de todas as citações do perímetro na fonte oficial, passe adversarial e coerência com todos os capítulos já escritos (salário, jornada, datas, partes, números de processo, pedidos e *bis in idem*). A consolidação gera "Dos pedidos", valor da causa `[CONFIRMAR]`, provas, rol de documentos e matriz de rastreabilidade, e é bloqueada quando há conflito entre capítulos. Toda resposta termina com o bloco "Reconferência deste pedido". Veja o [guia do advogado](docs/GUIA_USUARIO.md).
+**Versão 1.2.0 — cobertura probatória estrita.** Todo item recebido entra na matriz de cobertura e só conta como examinado depois da leitura registrada; áudio, vídeo e imagem precisam de transcrição ou exame visual. A entrega é conferida antes de sair, cada caso aceita um escritor por vez, e os motores de cálculo dizem até que data a lei aplicada foi conferida (`norma_conferida_em`).
+
+**Desde a 1.1.0 — reanálise integral a cada pedido.** Cada solicitação substantiva passa pelo ciclo P0–P7: releitura das páginas dos fatos atingidos, varredura de prova contrária, reconferência dos fatos e de todas as citações do perímetro na fonte oficial, passe adversarial e coerência com todos os capítulos já escritos (salário, jornada, datas, partes, números de processo, pedidos e *bis in idem*). A consolidação gera "Dos pedidos", valor da causa `[CONFIRMAR]`, provas, rol de documentos e matriz de rastreabilidade, e é bloqueada quando há conflito entre capítulos. Toda resposta termina com o bloco "Reconferência deste pedido". Veja o [guia do advogado](docs/GUIA_USUARIO.md).
 
 **Desde a 1.0.0 — 29 ramos especialistas (123 pretensões trabalhistas e 483 nos outros 28 ramos, somando 606 pretensões e 2.461 teses dos dois polos), ingestão nativa de PJe, eproc, e-SAJ, PROJUDI e SEI/NUP, seis novos motores determinísticos multirramo (prazos, atualização monetária/BCB, previdenciário, dosimetria penal, prescrição intercorrente e DataJud), servidor MCP nativo, exportador forense `.docx`, pseudonimização LGPD (Res. CNJ 615/2025) e busca BM25 com vocabulário coloquial.** Cada citação é localizada no texto oficial consultado na própria resposta, com redação do período, vigência informada pelo portal e situação atual do precedente. No trabalhista, atende também clientes com poucos ou nenhum documento, preservando relatos, retificações e prova futura.
 
@@ -62,7 +64,7 @@ Uma solicitação de peça completa também é atendida. O fluxo incremental aco
 
 As instruções detalhadas estão em [elaboração incremental](skills/legal-process-parser/references/incremental_petition_rules.md) e [pesquisa por resposta](skills/legal-process-parser/references/response_research_rules.md). Estados e hashes organizam o trabalho e identificam versões; não certificam interpretação ou mérito jurídico. Se faltar navegação ou a fonte não puder ser acessada, delimitar a conclusão afetada e continuar a leitura e questões independentes, sem fingir consulta.
 
-## Cobertura probatória estrita (em desenvolvimento para a v1.2)
+## Cobertura probatória estrita (v1.2)
 
 Processar não é examinar. Cada arquivo, página, imagem, áudio e vídeo recebido, cada
 item dentro de ZIP ou e-mail e cada prova citada nos autos mas não enviada entram na
@@ -79,7 +81,7 @@ offline com modelo já instalado, sem baixar pesos nem enviar autos. Regras em
 [`evidence_coverage_rules.md`](skills/legal-process-parser/references/evidence_coverage_rules.md);
 plano em [`docs/PLANO_COBERTURA_PROBATORIA.md`](docs/PLANO_COBERTURA_PROBATORIA.md).
 
-## Envio volumoso sem itens ignorados (em desenvolvimento para a v1.2)
+## Envio volumoso sem itens ignorados (v1.2)
 
 Com muitos arquivos, nada some sem registro. `ingest_batch.py PASTA_OU_PACOTE --output saida`
 ingere cada arquivo e registra em `recebimento.md` se foi aceito, duplicado (com todos os
@@ -94,7 +96,7 @@ crescem de forma linear. No chat, a IA entrega primeiro o recibo numerado do que
 pergunta se a contagem confere ([`bulk_intake_rules.md`](skills/legal-process-parser/references/bulk_intake_rules.md);
 diagnóstico em [`docs/PLANO_MUITOS_DOCUMENTOS.md`](docs/PLANO_MUITOS_DOCUMENTOS.md)).
 
-## Operação local, acesso e privacidade (em desenvolvimento para a v1.2)
+## Operação local, acesso e privacidade (v1.2)
 
 `python skills/legal-process-parser/scripts/auditor.py demo PASTA_VAZIA` (ou o comando
 instalado `auditor-processual`) cria e processa um caso sintético completo; `diagnostico`,
@@ -174,7 +176,7 @@ Fora do trabalhista, cada ramo tem guia bilateral próprio (polo ativo, defesa t
 
 ## Instalação, MCP e pacotes
 
-Pacotes publicados ficam em [Releases](https://github.com/lucianumm/AuditorProcessual/releases); a mais recente publicada é a v0.23.0, anterior à versão atual (1.1.0, com recursos da 1.2 em desenvolvimento). Para a versão atual, gere os pacotes a partir do repositório com `python scripts/build_platform_packages.py --output pacotes` e confira-os com `python scripts/verify_packages.py pacotes`. Use somente o pacote adequado ao seu produto e aos recursos disponíveis na conta.
+Pacotes publicados ficam em [Releases](https://github.com/lucianumm/AuditorProcessual/releases); baixe da [mais recente](https://github.com/lucianumm/AuditorProcessual/releases/latest), que traz os pacotes, o wheel e o `SHA256SUMS.txt` para conferência. Para gerar os pacotes a partir do repositório, use `python scripts/build_platform_packages.py --output pacotes` e confira-os com `python scripts/verify_packages.py pacotes`. Use somente o pacote adequado ao seu produto e aos recursos disponíveis na conta.
 
 | Plataforma | Pacote / instruções |
 |---|---|
@@ -185,7 +187,7 @@ Pacotes publicados ficam em [Releases](https://github.com/lucianumm/AuditorProce
 | Gemini | `auditor-processual-gemini-cli.zip` ou instruções do Gem; [adaptador Gemini](adapters/gemini/README.md) |
 | Grok | `auditor-processual-grok.zip` e [adaptador Grok](adapters/grok/README.md) |
 | Codex | Diretório `skills/legal-process-parser` ou `legal-process-parser.zip` |
-| Python | wheel `legal_process_parser-1.1.0-py3-none-any.whl` (38 comandos CLI instalados, entre eles `auditor-processual` com diagnóstico, recebimento, progresso, pendências, reconferência, exportação e demonstração) |
+| Python | wheel `legal_process_parser-1.2.0-py3-none-any.whl` (38 comandos CLI instalados, entre eles `auditor-processual` com diagnóstico, recebimento, progresso, pendências, reconferência, exportação e demonstração) |
 
 Um pacote não concede navegação, visão, execução de Python ou memória permanente. A disponibilidade de instalação e ferramentas depende da plataforma. Instruções/Knowledge de um assistente personalizado não equivalem automaticamente à execução local.
 

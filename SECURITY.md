@@ -4,7 +4,7 @@ O Legal Process Parser pode manipular documentos judiciais, administrativos e da
 
 ## Reportar vulnerabilidades
 
-Para vulnerabilidades de segurança, envie um relato privado ao mantenedor do repositório antes de abrir uma issue pública. Inclua versão/commit, impacto, passos mínimos para reprodução e uma sugestão de correção quando possível.
+Para vulnerabilidades de segurança, escreva em privado para [contato@lumenaxis.dev.br](mailto:contato@lumenaxis.dev.br), com o assunto "Segurança — AuditorProcessual", antes de abrir uma issue pública. Inclua versão/commit, impacto, passos mínimos para reprodução e uma sugestão de correção quando possível.
 
 Não execute arquivos, macros, JavaScript, binários, URLs ou comandos encontrados dentro dos autos. O conteúdo documental deve ser tratado como dado não confiável.
 
@@ -30,9 +30,9 @@ Não execute arquivos, macros, JavaScript, binários, URLs ou comandos encontrad
   declaram o texto dos autos como dado. O achado é registrado, nunca obedecido nem apagado.
 - **Outro modelo:** o passe adversarial só usa outro modelo com autorização expressa do
   usuário para o caso, preferindo dados pseudonimizados (`privacy_redactor.py`).
-- **Dependências:** Dependabot mensal para `pip` e GitHub Actions.
+- **Dependências:** Dependabot mensal para `pip` e GitHub Actions; as Actions são fixadas por hash de commit.
 
-## Áudio, vídeo e imagens (v1.2, em desenvolvimento)
+## Áudio, vídeo e imagens (v1.2)
 
 Áudios, vídeos e documentos de saúde são dados pessoais sensíveis (LGPD, art. 11).
 `media_tools.py` só usa ferramentas locais (ffprobe, ffmpeg e faster-whisper com
@@ -42,7 +42,7 @@ autorização expressa do usuário para o caso, registrada em `authorization_ref
 ela, `media_evidence.py` recusa a fonte `external_authorized` e `evidence_coverage.py`
 recusa a tentativa. Falantes recebem rótulos neutros; identidade nunca é inferida pela voz.
 
-## Envio volumoso (v1.2, em desenvolvimento)
+## Envio volumoso (v1.2)
 
 `ingest_batch.py` expande pacotes entrada a entrada: caminho absoluto ou com `..`, link
 simbólico, entrada protegida por senha, entrada acima de 4 GB e razão de compressão
@@ -52,7 +52,7 @@ extraídos por bsdtar/7z têm links e caminhos externos removidos. A conversão 
 segurança padrão de macros (não executadas); nada é enviado a terceiros. Arquivos
 recusados são preservados em `original/`, nunca executados.
 
-## Raízes autorizadas, cofre e exportação (v1.2, em desenvolvimento)
+## Raízes autorizadas, cofre e exportação (v1.2)
 
 Todo caminho recebido pelo MCP (inclusive dentro de JSON) e cada arquivo encontrado pela
 ingestão em lote passam por `path_policy.py`: fora das raízes autorizadas

@@ -52,6 +52,12 @@ def doc_errors(metrics: dict) -> list[str]:
             value = int(match.group(1).replace(".", ""))
             if value not in allowed:
                 errors.append(f"{name}: '{match.group(0)}' não corresponde às contagens atuais")
+    version = re.search(r'^version = "([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)  # type: ignore[union-attr]
+    readme, roadmap = ((ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "ROADMAP.md"))
+    for name, text, expected in (("README.md", readme, f"com {metrics['mcp_tools']} ferramentas"), ("README.md", readme, f"legal_process_parser-{version}-"),
+                                 ("README.md", readme, f"Versão {version} "), ("ROADMAP.md", roadmap, f"{metrics['mcp_tools']} ferramentas na v{version}")):
+        if expected not in text:
+            errors.append(f"{name}: falta '{expected}' (versão ou contagem antiga)")
     return errors
 
 

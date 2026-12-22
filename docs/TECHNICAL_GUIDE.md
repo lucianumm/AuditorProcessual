@@ -76,7 +76,7 @@ Skill e pipeline local para transformar autos judiciais ou administrativos em um
 
 ## O que está pronto
 
-Versão **1.1.0**: ciclo de reanálise por pedido, coerência entre capítulos, consolidação estruturada, TTL do catálogo e MCP completo. Na 1.0.0: 29 ramos especialistas (606 pretensões), motores determinísticos multirramo, ingestão PJe/eproc/e-SAJ/PROJUDI/SEI, multiformatos, LGPD/CNJ 615/2025, servidor MCP e exportador `.docx`. Na 0.23.0: catálogos ampliados com conferência de assunto no texto oficial, precedentes lidos nos portais e busca por fatos. Na 0.22.0: rota oficial alternativa de legislação (normas.leg.br), catálogos de 19 ramos, classificador com número CNJ e catálogo trabalhista aprofundado. Na 0.21.0: conferência estrutural de citações em fonte oficial (dispositivo,
+Versão **1.2.0**: matriz de cobertura com leitura registrada, livro de recebimento, ingestão em lote, mídia, conferência da entrega, motores com contrato único de entrada e vigia semanal das normas (`references/engine_norms.json`). Na 1.1.0: ciclo de reanálise por pedido, coerência entre capítulos, consolidação estruturada, TTL do catálogo e MCP completo. Na 1.0.0: 29 ramos especialistas (606 pretensões), motores determinísticos multirramo, ingestão PJe/eproc/e-SAJ/PROJUDI/SEI, multiformatos, LGPD/CNJ 615/2025, servidor MCP e exportador `.docx`. Na 0.23.0: catálogos ampliados com conferência de assunto no texto oficial, precedentes lidos nos portais e busca por fatos. Na 0.22.0: rota oficial alternativa de legislação (normas.leg.br), catálogos de 19 ramos, classificador com número CNJ e catálogo trabalhista aprofundado. Na 0.21.0: conferência estrutural de citações em fonte oficial (dispositivo,
 trecho, marcas de redação, situação de precedente), registro de portais por via de
 acesso, catálogo trabalhista v2 com teses dos dois polos e autoridades candidatas,
 além do atendimento com poucos documentos, desenvolvimento por pretensão,
@@ -519,7 +519,7 @@ diferenças, autorização ou lacuna, compatibilidade e limites específicos.
 Consulte [`procedural_fit_and_piece_rules.md`](../skills/legal-process-parser/references/procedural_fit_and_piece_rules.md)
 e [`norm_integration_rules.md`](../skills/legal-process-parser/references/norm_integration_rules.md).
 
-## Cobertura probatória estrita e mídia (v1.2, em desenvolvimento)
+## Cobertura probatória estrita e mídia (v1.2)
 
 `references/evidence_coverage_rules.md` (obrigatória em `audit` e `evidence`,
 condicional em análise e peça) separa processar de examinar. `evidence_coverage.py`
@@ -550,7 +550,7 @@ usa ffprobe/ffmpeg e faster-whisper com modelo já instalado (`pip install
 `video_frames` e `local_transcription`; com mídia no corpus, a revisão v4 declara
 `audio_transcription` (e `video_frames` no vídeo) em `execution_context`.
 
-## Envio volumoso (v1.2, em desenvolvimento)
+## Envio volumoso (v1.2)
 
 `ingest_batch.py PASTA_OU_PACOTE --output saida --task audit` (MCP `ingest_batch`) ingere
 cada arquivo com `run_ingest(..., defer_corpus=True, source_label=caminho_relativo)` e

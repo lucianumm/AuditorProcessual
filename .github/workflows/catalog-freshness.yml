@@ -22,9 +22,10 @@ jobs:
     permissions:
       contents: write
       issues: write
+      actions: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - run: python -m pip install jsonschema
@@ -42,7 +43,7 @@ jobs:
           python skills/legal-process-parser/scripts/catalog_status.py --queue > queue.json
           python skills/legal-process-parser/scripts/catalog_status.py --queue --markdown > queue.md
           for part in norms.md recheck.md queue.md; do [ -f "$part" ] && cat "$part" >> "$GITHUB_STEP_SUMMARY"; done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: catalog-freshness
@@ -83,6 +84,12 @@ jobs:
           title="Reconferência semanal das normas"
           number=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
           if [ -n "$number" ]; then gh issue edit "$number" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi
+      - name: The weekly checks keep running
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/check_scheduled_runs.py
       - name: Fail when a law applied by an engine changed or could not be read
         if: always() && steps.norms.outcome != 'success'
         run: |
