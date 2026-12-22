@@ -54,6 +54,12 @@
   - **Um escritor por caso (AG-10):** `case_lock.py` trava a pasta do caso durante ingestão, lote, vínculo e registros da matriz. O segundo comando espera até 120 s (`AUDITOR_PROCESSUAL_LOCK_WAIT`) e, se não conseguir, sai com mensagem que diz quem está usando o caso, sem gravar nada. A trava é do sistema operacional e some com o processo. Item do recebimento ausente da memória passa a ser omissão na matriz.
   - **DOCX (AG-09):** `*` entre números é conta, não itálico (`5*3=15 * 2` sai igual); `\*` e `\|` viram o próprio caractere.
   - **Word revisado e HTML (AG-17):** alterações controladas saem como `[inserido: …]` e `[excluído por …: …]`; HTML vira texto, sem etiquetas nem scripts, com o conteúdo oculto separado como achado (também no corpo de e-mail).
+  - **Vigia de normas (AG-12):** `references/engine_norms.json` registra 100 dispositivos aplicados pelos motores, com a regra, o trecho que a sustenta e o hash do artigo lido. `scripts/engine_norms_watch.py` compara com o texto oficial toda semana e falha se algo mudou ou não pôde ser lido. Todo resultado traz `norma_conferida_em`. Já no primeiro registro apareceram três leis que o motor de prescrição não conhecia:
+    - **LC 236/2026 (CTN):** novas causas de interrupção no art. 174. As interrupções tributárias agora reiniciam o prazo a cada causa; antes, o motor aplicava ao tributo a interrupção única do Código Civil.
+    - **Lei 15.040/2024 (seguros):** perfis próprios para o segurado (1 ano da recusa) e para o beneficiário ou terceiro (3 anos); o perfil antigo avisa que a regra foi revogada em 11/12/2025.
+    - **Lei 15.579/2026:** perfil de 20 anos, a partir dos 18, para reparação de crime sexual contra criança ou adolescente.
+  - **Catálogo (AG-20):** a reconferência semanal passa a incluir as vencidas, as que vencem em 45 dias e o catálogo trabalhista, até 200 por rodada, e acusa artigo alterado mesmo dentro da validade. O resultado vai para uma issue e as entradas renovadas, para um branch pronto para PR. Entraram EC 136/2025, ADCT art. 97, Leis 15.160, 15.358, 15.402 e 15.579, LC 236/2026 e, como pendentes de conferência, os Temas 1419 e 1484 do STF, 1368 do STJ, 46 do TST e a OJ 310.
+  - **Texto oficial:** `legislation_lookup.py` aceita `ADCT` e não confunde mais a tradução publicada no portal com o texto em português.
 
 ## 1.1.0 — 2026-11-27
 

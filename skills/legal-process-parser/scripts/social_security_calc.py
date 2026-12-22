@@ -14,8 +14,10 @@ from decimal import Decimal, ROUND_HALF_UP, localcontext
 from pathlib import Path
 
 try:
+    from .engine_norms import dated
     from .spec_fields import reject_unknown, reject_unknown_items, require
 except ImportError:
+    from engine_norms import dated
     from spec_fields import reject_unknown, reject_unknown_items, require
 
 SPEC_FIELDS = {"sex", "birth_date", "der", "periods", "affiliation_date", "carencia_months", "carencia_at_ec103", "first_benefit_payment_date",
@@ -325,6 +327,7 @@ def check_rgps_decadencia_prescricao(
     }
 
 
+@dated("social_security_calc")
 def evaluate_rgps_eligibility(spec: dict) -> dict:
     """Avalia direito adquirido até 13/11/2019 e regras de transição e permanentes da EC 103/2019 na DER."""
     if not isinstance(spec, dict):

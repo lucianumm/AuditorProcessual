@@ -21,13 +21,13 @@ Catálogo: `domain_catalogs/constitucional.json`.
 
 - **Observância estrita da Reserva de Plenário (SV 10):** órgão fracionário de tribunal não pode afastar incidência total ou parcial de lei vigente por fundamento constitucional sem incidente de arguição de inconstitucionalidade (CPC, arts. 948 a 950), salvo quando já houver pronunciamento do próprio plenário/órgão especial ou do Plenário do STF sobre a questão (parágrafo único do art. 949).
 - **Intervenção legítima em políticas públicas (Tema 698/STF):** ao acolher demanda estrutural, fixar a finalidade constitucional a ser atingida e determinar que o Poder Público apresente plano de execução com cronograma, metas e recursos, monitorando resultados sem microgerenciar escolhas técnicas exclusivas da Administração.
-- **Precatórios e finanças públicas (CF, art. 100):** assegurar a ordem cronológica estrita, a superpreferência de idosos/PCDs/portadores de doença grave (§ 2º), a distinção entre créditos principais vedados ao fracionamento (§ 8º) e honorários sucumbenciais autônomos (SV 47), e a atualização única pela SELIC (EC 113/2021).
+- **Precatórios e finanças públicas (CF, art. 100):** assegurar a ordem cronológica estrita, a superpreferência de idosos/PCDs/portadores de doença grave (§ 2º), a distinção entre créditos principais vedados ao fracionamento (§ 8º) e honorários sucumbenciais autônomos (SV 47), e a atualização do requisitório por IPCA + 2% a.a., limitada à SELIC (EC 136/2025; antes, SELIC única da EC 113/2021).
 
 ## 5. Marcos intertemporais e motores
 
 - **30/12/2004 — EC 45/2004:** institui a no Recurso Extraordinário (CF, art. 102, § 3º) e as SVs (art. 103-A).
 - **18/03/2016 — Vigência do CPC/2015 (arts. 927 e 988) e 23/06/2016 — Lei 13.300/2016:** sistematiza o sistema de precedentes obrigatórios, a reclamação constitucional e a eficácia concretista geral/individual do mandado de injunção.
-- **09/12/2021 e Julgamento das ADIs 7047/7064 (STF):** regime da taxa SELIC única na Fazenda Pública (EC 113/2021) e inconstitucionalidade do subteto limitador do pagamento de precatórios federais.
+- **09/12/2021 e Julgamento das ADIs 7047/7064 (STF):** regime da taxa SELIC única na Fazenda Pública (EC 113/2021, alterada pela EC 136/2025 desde 10/09/2025) e inconstitucionalidade do subteto limitador do pagamento de precatórios federais.
 
 ### Integração com os motores
 Use `deadline_calculator.py`, `civil_monetary_engine.py`, `limitation_checker.py`, `domain_catalog.py`, `legislation_lookup.py`, `citation_check.py` com parâmetros atribuídos aos autos.

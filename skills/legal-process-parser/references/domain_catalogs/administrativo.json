@@ -1439,7 +1439,7 @@
   },
   {
    "id": "adm_fazenda_monetary_ec113",
-   "label": "Atualização monetária e juros nas condenações da Fazenda Pública: Tema 810 STF, Tema 905 STJ e EC 113/2021 (SELIC única)",
+   "label": "Atualização monetária e juros nas condenações da Fazenda Pública: Tema 810 STF, Tema 905 STJ, EC 113/2021 (SELIC única) e EC 136/2025 (requisitórios)",
    "requirements": [
     "natureza_relacao_nao_tributaria_previdenciaria_tributaria",
     "corte_temporal_09_12_2021_ec113",
@@ -1449,11 +1449,14 @@
    "claimant_theses": [
     {
      "id": "adm_fazenda_monetary_ec113.c1",
-     "label": "Para o período anterior a 09/12/2021 nas condenações não tributárias e previdenciárias contra a Fazenda Pública, afasta-se a TR (inconstitucional no Tema 810 do STF), aplicando-se IPCA-E (ou INPC nos benefícios previdenciários — Tema Repetitivo 905 do STJ) acrescido dos juros moratórios da poupança, passando a incidir exclusivamente a SELIC apenas a partir da vigência da EC 113/2021",
+     "label": "Para o período anterior a 09/12/2021 nas condenações não tributárias e previdenciárias contra a Fazenda Pública, afasta-se a TR (inconstitucional no Tema 810 do STF), aplicando-se IPCA-E (ou INPC nos benefícios previdenciários — Tema Repetitivo 905 do STJ) acrescido dos juros moratórios da poupança, passando a incidir exclusivamente a SELIC apenas a partir da vigência da EC 113/2021; desde a EC 136/2025, o requisitório segue por IPCA mais 2% a.a., limitado à SELIC, e o índice anterior à expedição está em discussão (Tema 1484 do STF)",
      "authority_ids": [
       "tema_stf_810",
       "tema_stj_905",
       "ec113_art3",
+      "ec136_art2",
+      "ec136_art3",
+      "tema_stf_1484",
       "l9494_art1f"
      ]
     }
@@ -1461,9 +1464,11 @@
    "defense_theses": [
     {
      "id": "adm_fazenda_monetary_ec113.d1",
-     "label": "A partir de 09/12/2021 (EC 113/2021, art. 3º), em todas as discussões e condenações que envolvam a Fazenda Pública, independentemente de sua natureza, incide uma única vez para atualização monetária, remuneração do capital e compensação da mora o índice da taxa SELIC acumulado mensalmente, sendo vedada qualquer cumulação com IPCA-E, INPC ou juros da poupança no mesmo período",
+     "label": "A partir de 09/12/2021 (EC 113/2021, art. 3º), em todas as discussões e condenações que envolvam a Fazenda Pública, independentemente de sua natureza, incide uma única vez para atualização monetária, remuneração do capital e compensação da mora o índice da taxa SELIC acumulado mensalmente, sendo vedada qualquer cumulação com IPCA-E, INPC ou juros da poupança no mesmo período; a tese do Tema 1419 do STF vale para a redação original do art. 3º, anterior à EC 136/2025, e o requisitório expedido segue a regra nova",
      "authority_ids": [
       "ec113_art3",
+      "ec136_art3",
+      "tema_stf_1419",
       "l9494_art1f"
      ]
     },

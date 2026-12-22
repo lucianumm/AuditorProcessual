@@ -16,5 +16,5 @@ Catálogo: `domain_catalogs/tributario.json`.
 - Observar a extinção de execuções fiscais de pequeno valor sem movimentação útil conforme o **Tema 1184 do STF e a Resolução CNJ 547/2024** (protesto prévio e tentativa concisa de conciliação/localização patrimonial), e limitar índices locais de correção e mora tributária ao teto da taxa SELIC federal (**Tema 1062 STF**).
 
 ## 5. Marcos intertemporais e motores
-- **09/06/2005 (LC 118/2005 — prescrição quinquenal da repetição)** · **15/03/2017 (Modulação Tema 69 STF)** · **20/09/2023 (Lei 14.689/2023 — CARF)** · **20/12/2023 e 16/01/2025 (EC 132/2023 e LC 214/2025 — Reforma Tributária do Consumo: transição 2026–2033)**.
+- **09/06/2005 (LC 118/2005 — prescrição quinquenal da repetição)** · **15/03/2017 (Modulação Tema 69 STF)** · **20/09/2023 (Lei 14.689/2023 — CARF)** · **20/12/2023 e 16/01/2025 (EC 132/2023 e LC 214/2025 — Reforma Tributária do Consumo: transição 2026–2033)** · **04/09/2026 (LC 236/2026 — CTN: novas causas de suspensão e de interrupção, arts. 151 e 174, § 1º; decadência, art. 150, §§ 5º e 6º; processo administrativo fiscal, arts. 208-A a 208-J)**.
 - Motores: `limitation_checker.py` (`ctn_art150_p4`, `ctn_art173_i`, `ctn_art174`, `lef_art40_intercorrente_1mais5`), `civil_monetary_engine.py` (`tributario_selic`), `deadline_calculator.py` e `domain_catalog.py`.

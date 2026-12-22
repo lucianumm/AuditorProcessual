@@ -17,8 +17,10 @@ from fractions import Fraction
 from pathlib import Path
 
 try:
+    from .engine_norms import dated
     from .spec_fields import iso_date, reject_unknown, reject_unknown_items, require
 except ImportError:
+    from engine_norms import dated
     from spec_fields import iso_date, reject_unknown, reject_unknown_items, require
 
 LEI_12234_DATE = date(2010, 5, 6)
@@ -166,6 +168,7 @@ def _default_concurso_fraction(kind: str, count: int) -> Fraction:
     return mapping_cont.get(count, Fraction(2, 3))
 
 
+@dated("penal_dosimetry")
 def calculate_dosimetry(spec: dict) -> dict:
     """Executa dosimetria trifásica (CP art. 68), concurso de crimes, detração, regime inicial e substituição (art. 44)."""
     if not isinstance(spec, dict):
@@ -416,6 +419,7 @@ def _art109_years(penalty_days: int, fact_date: date | None) -> tuple[int, str]:
     return 20, "CP, art. 109, I"
 
 
+@dated("penal_dosimetry")
 def calculate_penal_prescription(spec: dict) -> dict:
     """Calcula prescrição penal (CP arts. 109–117), redução etária (art. 115) e marcos interruptivos."""
     if not isinstance(spec, dict):
@@ -567,6 +571,7 @@ PROGRESSION_LAWS = (("13964", PACOTE_ANTICRIME_DATE, "Lei 13.964/2019"), ("14994
                     ("15358", LEI_15358_DATE, "Lei 15.358/2026"), ("15402", LEI_15402_DATE, "Lei 15.402/2026"))
 
 
+@dated("penal_dosimetry")
 def calculate_lep_progression(spec: dict) -> dict:
     """Calcula fração/percentual de progressão de regime (LEP, art. 112) conforme a data do fato e natureza do delito."""
     if not isinstance(spec, dict):

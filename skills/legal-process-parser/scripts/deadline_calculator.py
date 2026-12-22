@@ -17,8 +17,10 @@ from datetime import date, timedelta
 from pathlib import Path
 
 try:
+    from .engine_norms import dated
     from .spec_fields import iso_date, reject_unknown, reject_unknown_items, require
 except ImportError:
+    from engine_norms import dated
     from spec_fields import iso_date, reject_unknown, reject_unknown_items, require
 
 WEEKDAY_NAMES_PT = (
@@ -200,6 +202,7 @@ def _resolve_multiplier(spec: dict, rito: str, warnings: list[str]) -> tuple[int
     return multiplier, alternative
 
 
+@dated("deadline_calculator")
 def calculate_deadline(spec: dict) -> dict:
     """Prazo processual com trilha diária; a data principal é a menor e as controvertidas saem em alternatives."""
     where = "Especificação de prazo"

@@ -35,6 +35,8 @@ except ImportError:
 SENADO_LIST = "https://legis.senado.leg.br/dadosabertos/legislacao/lista?tipo={kind}&numero={number}&ano={year}"
 SENADO_CONSTITUTION = "https://legis.senado.leg.br/dadosabertos/legislacao/lista?tipo=CON&ano=1988"
 NORMAS_DETAIL = "https://normas.leg.br/api/public/normas?urn={urn}&tipo_documento=maior-detalhe"
+# Documento separado da Constituição no portal; a lista do Senado não o resolve.
+ADCT_URN = "urn:lex:br:federal:ato.disposicoes.constitucionais.transitorias:1988-10-05;1988"
 NORMAS_PAGE = "https://normas.leg.br/?urn={urn}"
 # Siglas do Senado → tipo LexML.
 KINDS = {"LEI": "lei", "LCP": "lei.complementar", "DEL": "decreto.lei", "DEC": "decreto",
@@ -95,6 +97,8 @@ def parse_act(value: str) -> tuple[str, str, str]:
     """'LEI:14647:2023', 'LC:150:2015' ou 'CF'."""
     if value.strip().upper() in {"CF", "CON", "CF/1988"}:
         return "CON", "", "1988"
+    if value.strip().upper() == "ADCT":
+        return "ADCT", "", "1988"
     parts = [part.strip() for part in value.split(":")]
     if len(parts) != 3 or not parts[1].isdigit() or not re.fullmatch(r"\d{4}", parts[2]):
         raise ValueError("Ato no formato TIPO:NUMERO:ANO (ex.: LEI:14647:2023) ou CF")
@@ -106,6 +110,8 @@ def parse_act(value: str) -> tuple[str, str, str]:
 
 def resolve(kind: str, number: str, year: str) -> dict:
     """Tipo, número e ano → data de assinatura e URN, pelos dados abertos do Senado."""
+    if kind == "ADCT":
+        return {"urn": ADCT_URN, "signed_on": "1988-10-05"}
     url = SENADO_CONSTITUTION if kind == "CON" else SENADO_LIST.format(kind=kind, number=number, year=year)
     payload = _get_json(url)
     docs = payload.get("ListaDocumento", {}).get("documentos", {}).get("documento", [])
@@ -130,7 +136,8 @@ def detail(urn: str) -> dict:
     payload = _get_json(NORMAS_DETAIL.format(urn=quote(urn, safe=":;-.")), timeout=120)
     encodings = payload.get("encoding") or []
     encodings = [encodings] if isinstance(encodings, dict) else [item for item in encodings if isinstance(item, dict)]
-    with_text = [item for item in encodings if item.get("contentUrl")]
+    # O portal também publica traduções marcadas como "Current" (ex.: ADCT em inglês e francês).
+    with_text = [item for item in encodings if item.get("contentUrl") and str(item.get("inLanguage") or "pt").lower().startswith("pt")]
     current = next((item for item in with_text if item.get("version") == "Current"), None)
     original = next((item for item in with_text if item.get("version") == "Original"), None)
     chosen = current or original or (with_text[0] if with_text else None)

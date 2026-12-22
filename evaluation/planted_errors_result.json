@@ -1,6 +1,6 @@
 {
-  "foreseen_total": 55,
-  "foreseen_detected": 55,
+  "foreseen_total": 57,
+  "foreseen_detected": 57,
   "foreseen_rate": 1.0,
   "unforeseen_total": 2,
   "unforeseen_detected": 0,
@@ -333,6 +333,18 @@
       "id": "E55",
       "kind": "bulk_intake",
       "control": "evidence_coverage",
+      "detected": true
+    },
+    {
+      "id": "E56",
+      "kind": "engine_input",
+      "control": "engine_input",
+      "detected": true
+    },
+    {
+      "id": "E57",
+      "kind": "engine_input",
+      "control": "engine_input",
       "detected": true
     },
     {

@@ -1,8 +1,9 @@
 name: catalog-freshness
 
-# Weekly queue of expired, expiring and never-verified catalogue authorities, by route
-# (automatic capture, browser check, legal review), owner, deadline and next attempt.
-# Some entries are valid for only 15 days, so a monthly report surfaced them too late.
+# Weekly: (1) compares every article applied by the calculation engines with the official text and
+# fails if one changed; (2) renews expired catalogue checks, a limited number per round; (3) pushes
+# the renewed catalogues to a branch and reports everything in one issue, so nobody has to open
+# an artifact to find out that a law changed.
 on:
   schedule:
     - cron: "17 9 * * 1"
@@ -11,40 +12,79 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: catalog-freshness
+
 jobs:
   report:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Freshness report (TTL by source type)
-        run: |
-          python skills/legal-process-parser/scripts/catalog_status.py --pending --by-usage --limit 200 > freshness.json
-          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json
-          data = json.load(open("freshness.json"))
-          print("## Validade das conferências do catálogo")
-          for name, row in data["summary"].items():
-              print(f"- {name}: {row['fresh']} válidas, {row['expired']} vencidas, {row['never_verified']} nunca conferidas de {row['total']}")
-          browser = [r["id"] for r in data["authorities"] if r["kind"] in {"tema_stf", "adi", "adc", "adpf", "sumula_tst", "oj_tst", "sumula_tse"}]
-          print("\n### Conferência manual pelo navegador (portais que bloqueiam robôs)")
-          print(", ".join(browser[:80]) or "nenhuma")
-          PY
+      - run: python -m pip install jsonschema
+      - name: Norms applied by the calculation engines
+        id: norms
+        continue-on-error: true
+        run: python scripts/engine_norms_watch.py --cache .intake-cache --report norms.json --markdown norms.md
+      - name: Recheck expired, expiring and pending legislation in the official text (normas.leg.br)
+        id: recheck
+        continue-on-error: true
+        run: python scripts/catalog_recheck.py --cache .intake-cache --report recheck.json --markdown recheck.md --limit 200 --scan-changes --apply
       - name: Operational queue (route, owner, deadline, next attempt)
         run: |
+          python skills/legal-process-parser/scripts/catalog_status.py --pending --by-usage --limit 200 > freshness.json
           python skills/legal-process-parser/scripts/catalog_status.py --queue > queue.json
-          python skills/legal-process-parser/scripts/catalog_status.py --queue --markdown >> "$GITHUB_STEP_SUMMARY"
-      - name: Recheck pending legislation in the official text (normas.leg.br)
-        continue-on-error: true
-        run: |
-          python -m pip install jsonschema
-          python scripts/catalog_recheck.py --cache .intake-cache --report recheck.json --limit 120
+          python skills/legal-process-parser/scripts/catalog_status.py --queue --markdown > queue.md
+          for part in norms.md recheck.md queue.md; do [ -f "$part" ] && cat "$part" >> "$GITHUB_STEP_SUMMARY"; done
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: catalog-freshness
           path: |
+            norms.json
+            recheck.json
             freshness.json
             queue.json
-            recheck.json
+      - name: Push the renewed catalogues to a branch
+        id: branch
+        if: github.ref_name == github.event.repository.default_branch && steps.recheck.outcome == 'success'
+        env:
+          BRANCH: catalog-recheck-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if git diff --quiet -- skills/legal-process-parser/references; then exit 0; fi
+          python scripts/metrics.py > /dev/null
+          python scripts/verify_repository.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add skills/legal-process-parser/references metrics.json
+          git commit -m "Reconferência semanal do catálogo no texto oficial"
+          git push origin "$BRANCH"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: One issue with the result
+        if: always() && github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUSHED: ${{ steps.branch.outputs.pushed }}
+          COMPARE: ${{ github.server_url }}/${{ github.repository }}/compare/${{ github.event.repository.default_branch }}...catalog-recheck-${{ github.run_id }}-${{ github.run_attempt }}?expand=1
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            [ "$PUSHED" = "true" ] && echo "Catálogo reconferido pronto para PR: $COMPARE" && echo
+            for part in norms.md recheck.md; do [ -f "$part" ] && cat "$part" && echo; done
+            echo "Execução: $RUN"
+          } | head -c 60000 > body.md
+          title="Reconferência semanal das normas"
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi
+      - name: Fail when a law applied by an engine changed or could not be read
+        if: always() && steps.norms.outcome != 'success'
+        run: |
+          cat norms.md || true
+          exit 1

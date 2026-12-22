@@ -20,9 +20,11 @@ from datetime import date, timedelta
 from pathlib import Path
 
 try:
+    from .engine_norms import dated
     from .deadline_calculator import national_holidays
     from .spec_fields import iso_date, reject_unknown, reject_unknown_items, require
 except ImportError:
+    from engine_norms import dated
     from deadline_calculator import national_holidays
     from spec_fields import iso_date, reject_unknown, reject_unknown_items, require
 
@@ -39,6 +41,8 @@ SPEC_FIELDS = {"profile", "start_date", "reference_date", "filing_date", "suspen
 LABOR_FIELDS = {"profile", "termination_date", "filing_date", "reference_date", "admission_date", "notice_start_date",
                 "notice_type", "notice_days", "notice_days_basis", "projected_end_date", "claims", "prior_actions",
                 "suspensions", "birth_date", "apply_lei_14010"}
+# Vigência: DOU de 10/12/2024 mais 1 ano; DOU de 10/12/2026; DOU de 04/09/2026.
+LEI_15040_START, LEI_15579_START, LC_236_START = date(2025, 12, 11), date(2026, 12, 10), date(2026, 9, 4)
 NOTICE_TYPES = {"indenizado", "trabalhado", "nenhum", "sem_aviso", "pedido_demissao_dispensado"}
 
 PROFILES: dict[str, dict] = {
@@ -48,6 +52,27 @@ PROFILES: dict[str, dict] = {
         "unit": "years",
         "amount": 1,
         "normative_basis": "CC, art. 206, § 1º, II (segurado vs. segurador; Súmula 229/STJ suspende durante regulação do sinistro)",
+    },
+    "l15040_art126_ii_1ano_segurado": {
+        "domain": "civil",
+        "nature": "prescricao",
+        "unit": "years",
+        "amount": 1,
+        "normative_basis": "Lei 15.040/2024, art. 126, II (segurado contra seguradora: 1 ano da ciência da recusa expressa e motivada; art. 127 suspende uma vez no pedido de reconsideração)",
+    },
+    "l15040_art126_iii_3anos_beneficiario_terceiro": {
+        "domain": "civil",
+        "nature": "prescricao",
+        "unit": "years",
+        "amount": 3,
+        "normative_basis": "Lei 15.040/2024, art. 126, III (beneficiário ou terceiro prejudicado contra seguradora: 3 anos da ciência do fato gerador)",
+    },
+    "art206_p6_20anos_crime_sexual_crianca_adolescente": {
+        "domain": "civil",
+        "nature": "prescricao",
+        "unit": "years",
+        "amount": 20,
+        "normative_basis": "CC, art. 206, § 6º (Lei 15.579/2026: 20 anos a partir da data em que a vítima completar 18 anos)",
     },
     "art206_p3_3anos_reparacao_civil_enriquecimento": {
         "domain": "civil",
@@ -124,7 +149,7 @@ PROFILES: dict[str, dict] = {
         "nature": "prescricao",
         "unit": "years",
         "amount": 5,
-        "normative_basis": "CTN, art. 174, caput e parágrafo único; Súmula 622/STJ",
+        "normative_basis": "CTN, art. 174, caput e §§ 1º e 3º (redação da LC 236/2026); Súmula 622/STJ",
     },
     "lef_art40_intercorrente_1mais5": {
         "domain": "tributario",
@@ -305,6 +330,7 @@ def _labor_claim_warnings(claims: list[str], spec: dict) -> list[str]:
     return out
 
 
+@dated("limitation_checker")
 def check_labor_limitation(spec: dict) -> dict:
     """Bienal e quinquenal trabalhistas por pedido, com aviso projetado, suspensões e interrupção só por pedido idêntico."""
     where = "Prescrição trabalhista"
@@ -450,6 +476,7 @@ def check_labor_limitation(spec: dict) -> dict:
             "legal_status": "deterministic_limitation_calculation"}
 
 
+@dated("limitation_checker")
 def check_limitation(spec: dict) -> dict:
     """Verifica prescrição, decadência ou prescrição intercorrente na data de referência/ajuizamento."""
     if not isinstance(spec, dict):
@@ -474,8 +501,33 @@ def check_limitation(spec: dict) -> dict:
     return _finish_general(result, profile_id, spec)
 
 
+def _recent_law_warnings(profile_id: str, start: date, reference: date) -> list[str]:
+    """Leis recentes que mudam o prazo ou o marco inicial do perfil escolhido."""
+    if profile_id == "art206_p1_1ano_seguro" and reference >= LEI_15040_START:
+        return ["CC, art. 206, § 1º, II, revogado pela Lei 15.040/2024 desde 11/12/2025. Na lei nova o prazo do segurado conta da ciência da recusa expressa "
+                "e motivada (art. 126, II) e o do beneficiário ou terceiro é de 3 anos (art. 126, III). Conferir a data do contrato e do sinistro e "
+                "comparar com os perfis l15040_art126_ii_1ano_segurado e l15040_art126_iii_3anos_beneficiario_terceiro."]
+    if profile_id.startswith("l15040_") and start < LEI_15040_START:
+        return ["Marco inicial anterior a 11/12/2025, vigência da Lei 15.040/2024: a aplicação a contrato ou sinistro anterior é discutível; comparar com o CC, "
+                "art. 206, § 1º, II, e agir pelo termo mais curto."]
+    if profile_id == "art206_p3_3anos_reparacao_civil_enriquecimento" and reference >= LEI_15579_START:
+        return ["Se a vítima era criança ou adolescente e o fato é crime contra a dignidade sexual, o prazo é de 20 anos a partir dos 18 anos "
+                "(CC, art. 206, § 6º, Lei 15.579/2026): usar art206_p6_20anos_crime_sexual_crianca_adolescente."]
+    if profile_id == "art206_p6_20anos_crime_sexual_crianca_adolescente":
+        return ["start_date deve ser a data em que a vítima completou 18 anos. A Lei 15.579/2026 vigora desde 10/12/2026: a pretensão já prescrita antes dela "
+                "não renasce sem discussão, e o prazo então em curso exige análise intertemporal."]
+    if profile_id == "ctn_art150_p4_decadencia":
+        return ["LC 236/2026 (04/09/2026), art. 150, §§ 5º e 6º: com dolo, fraude ou simulação o prazo é o do art. 173, I; com pagamento parcial, conta do fato gerador."]
+    if profile_id == "ctn_art174_prescricao" and reference >= LC_236_START:
+        return ["LC 236/2026 (vigente desde 04/09/2026) incluiu causas de interrupção no art. 174, § 1º: protesto extrajudicial da CDA, mediação, arbitragem tributária, "
+                "extinção da execução sem localizar devedor ou bens, informação do crédito na falência e ato inicial da execução extrajudicial. "
+                "Atos anteriores a essa data seguem a redação antiga."]
+    return []
+
+
 def _finish_general(result: dict, profile_id: str, spec: dict) -> dict:
-    """Termo em dia sem expediente e comparação com e sem a Lei 14.010/2020."""
+    """Termo em dia sem expediente, leis recentes e comparação com e sem a Lei 14.010/2020."""
+    result["warnings"].extend(_recent_law_warnings(profile_id, iso_date(spec["start_date"], "start_date"), date.fromisoformat(result["reference_date"])))
     domain = PROFILES[profile_id]["domain"]
     nominal = date.fromisoformat(result["deadline_date"])
     reference = date.fromisoformat(result["reference_date"])
@@ -498,6 +550,35 @@ def _finish_general(result: dict, profile_id: str, spec: dict) -> dict:
         if other["deadline_date"] != result["deadline_date"]:
             result["warnings"].append("Prescrição intercorrente em curso entre 12/06 e 30/10/2020: a suspensão da Lei 14.010/2020 não foi presumida; "
                                       f"com ela, o termo seria {other['deadline_date']} (usar apply_lei_14010=true se cabível).")
+    return result
+
+
+def _tax_interruptions(profile_id: str, prof: dict, spec: dict, interruptions: list[dict], suspensions: list[dict], warnings: list[str],
+                       start: date, base_end: date, susp_days: int, reference: date) -> dict:
+    """CTN, art. 174: cada causa reinicia os 5 anos; a interrupção única do CC, art. 202, não consta do CTN."""
+    deadline = first_only = base_end + timedelta(days=susp_days)
+    applied: list[dict] = []
+    for item in interruptions:
+        moment = iso_date(item["date"], "interruptions.date")
+        if moment > deadline:
+            warnings.append(f"Ato interruptivo em {moment.isoformat()} posterior à consumação da prescrição ({deadline.isoformat()}); "
+                            "o crédito já extinto não se restaura (CTN, art. 156, V).")
+            break
+        restarted = _add_civil_years(moment, int(prof["amount"]))
+        deadline = restarted + timedelta(days=_active_suspension_days(suspensions, moment, restarted, is_decadencia=False, warnings=warnings))
+        applied.append({"date": moment.isoformat(), "reason": item.get("reason", "ato interruptivo (CTN, art. 174, § 1º)"),
+                        "rule": "CTN, art. 174, §§ 1º e 3º (reinício integral a cada causa)", "new_deadline": deadline.isoformat()})
+        if len(applied) == 1:
+            first_only = deadline
+    result = {"profile": profile_id, "domain": prof["domain"], "nature": "prescricao", "dies_a_quo": start.isoformat(),
+              "initial_uninterrupted_deadline": base_end.isoformat(), "suspension_days_added_initial": susp_days,
+              "interruption_applied": applied[-1] if applied else None, "interruptions_trace": applied, "deadline_date": deadline.isoformat(),
+              "reference_date": reference.isoformat(), "extinguished": reference > deadline, "normative_basis": prof["normative_basis"],
+              "warnings": warnings, "legal_status": "deterministic_limitation_calculation"}
+    if len(applied) > 1:
+        result["deadline_first_interruption_only"] = first_only.isoformat()
+        warnings.append(f"{len(applied)} causas de interrupção computadas. Quem sustenta interrupção única (CC, art. 202) chega a {first_only.isoformat()}: "
+                        "conferir a jurisprudência atual.")
     return result
 
 
@@ -680,6 +761,8 @@ def _check_general_limitation(profile_id: str, spec: dict) -> dict:
         if is_dec:
             warnings.append("Prazo decadencial não se sujeita a interrupção (CC, art. 207); interrupções informadas ignoradas.")
         else:
+            if prof["domain"] == "tributario":
+                return _tax_interruptions(profile_id, prof, spec, interruptions, suspensions, warnings, dies_a_quo, base_end, susp_days, ref_d)
             first_int = interruptions[0]
             int_d = date.fromisoformat(str(first_int["date"]))
             if len(interruptions) > 1:

@@ -35,8 +35,10 @@ from pathlib import Path
 from typing import Any
 
 try:
+    from .engine_norms import dated
     from .labor_ledger import apportion_workdays
 except ImportError:
+    from engine_norms import dated
     from labor_ledger import apportion_workdays
 
 WEEKDAYS = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")
@@ -195,6 +197,7 @@ def _ec141_findings(days: list[dict[str, Any]], transitions: list[dict[str, Any]
     return both, short, notes
 
 
+@dated("timesheet")
 def apportion(rows: list[dict[str, Any]], rule: dict[str, Any]) -> dict[str, Any]:
     offset = rule.get("workplace_utc_offset") or "-03:00"
     first, last = min(r["date"] for r in rows), max(r["date"] for r in rows)

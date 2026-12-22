@@ -13,9 +13,11 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
 from pathlib import Path
 
 try:
+    from .engine_norms import dated
     from .official_indices import _competence_key
     from .spec_fields import iso_date, reject_unknown, reject_unknown_items, require
 except ImportError:
+    from engine_norms import dated
     from official_indices import _competence_key
     from spec_fields import iso_date, reject_unknown, reject_unknown_items, require
 
@@ -243,7 +245,7 @@ def _build_preset_phases(spec: dict, start_d: date, end_d: date) -> tuple[list[d
     if regime == "fazenda_ec113":
         if end_d >= EC_136_START["estadual_municipal"]:
             warnings.append("O período alcança a EC 136/2025: requisitório já expedido usa IPCA + 2% a.a. limitado à SELIC (União desde 10/09/2025; "
-                            "Estados, DF e Municípios desde 01/08/2025). Usar 'fazenda_ec136' com requisition_date. Antes da expedição, o índice é discutido no STF.")
+                            "Estados, DF e Municípios desde 01/08/2025). Usar 'fazenda_ec136' com requisition_date. Antes da expedição, o índice é discutido no STF (Tema 1484).")
         fixed_pre = spec.get("fixed_monthly_interest_pct")
         if fixed_pre is None and start_d < EC_113_BOUNDARY:
             fixed_pre = "0.5"
@@ -346,6 +348,7 @@ def _build_preset_phases(spec: dict, start_d: date, end_d: date) -> tuple[list[d
     ], warnings
 
 
+@dated("civil_monetary_engine")
 def calculate_monetary_update(spec: dict) -> dict:
     """Atualiza crédito com fases temporais, imputação parcial (CC art. 354), CPC art. 523 e honorários."""
     if not isinstance(spec, dict):
