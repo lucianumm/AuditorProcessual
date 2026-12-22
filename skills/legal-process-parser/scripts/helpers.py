@@ -244,6 +244,13 @@ def extract_pages(path: Path) -> tuple[list[str], list[str]]:
             return [], ["PDF sem extrator disponível; instale pypdf ou PyPDF2."]
         return pages, []
     text = read_text_lossless(path)
+    if path.suffix.lower() in {".html", ".htm"}:
+        try:
+            from .document_formats import extract_html
+        except ImportError:
+            from document_formats import extract_html
+        text, warnings = extract_html(text)
+        return [text], warnings
     # Form feed is a portable page separator for fixtures and exported text.
     pages = text.split("\f") if "\f" in text else [text]
     return pages, []
@@ -1997,7 +2004,7 @@ def write_process_bundle(output: Path, destination: Path | None = None) -> Path:
             vault_like = (name == "privacy_vault.json" or name.endswith(".vault.json")
                           or re.fullmatch(r"vault-[0-9a-f]{16}\.json", name) is not None)
             if (not path.is_file() or path.is_symlink() or path.resolve() == destination.resolve()
-                    or path.name == "processo_completo.zip" or vault_like
+                    or path.name in {"processo_completo.zip", ".caso.lock"} or vault_like
                     or any(part in {".cache", ".staging"} for part in relative.parts)):
                 continue  # a pseudonymization vault never enters any bundle
             archive.write(path, relative.as_posix(),

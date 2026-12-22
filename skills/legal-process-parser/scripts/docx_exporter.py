@@ -61,14 +61,17 @@ _BULLET_RE = re.compile(r"^\s*[-*+]\s+(.*)$")
 _NUMBERED_RE = re.compile(r"^\s*(\d+)[.)]\s+(.*)$")
 _HR_RE = re.compile(r"^\s*(?:---+|\*\*\*+|___+)\s*$")
 _TABLE_SEP_CELL_RE = re.compile(r"^:?-{2,}:?$")
+# Emphasis only when the marker touches the text it marks and nothing like an operand stands outside it:
+# "5*3=15 * 2" is arithmetic and must reach the document as typed.
+_OPEN, _CLOSE = r"(?<![\w*)\]%])", r"(?![\w*(])"
 _INLINE_TOKEN_RE = re.compile(
     r"(`[^`\n]+`"
-    r"|\*\*\*[^*\n]+\*\*\*"
-    r"|___[^_\n]+___"
-    r"|\*\*[^*\n]+\*\*"
-    r"|__[^_\n]+__"
-    r"|\*[^*\n]+\*"
-    r"|(?<!\w)_[^_\n]+_(?!\w)"
+    r"|" + _OPEN + r"\*\*\*(?=[^\s*])[^*\n]*(?<=[^\s*])\*\*\*" + _CLOSE +
+    r"|(?<!\w)___(?=[^\s_])[^_\n]*(?<=[^\s_])___(?!\w)"
+    r"|(?<![\d*)\]%])\*\*(?=[^\s*])(?:[^*\n]|\*(?!\*))*?(?<=\S)\*\*(?![\d*(])"
+    r"|(?<!\w)__(?=[^\s_])[^_\n]*(?<=[^\s_])__(?!\w)"
+    r"|" + _OPEN + r"\*(?=[^\s*])[^*\n]*(?<=[^\s*])\*" + _CLOSE +
+    r"|(?<!\w)_(?=[^\s_])[^_\n]*(?<=[^\s_])_(?!\w)"
     r"|\[[^\]]+\]\([^)]+\))"
 )
 
@@ -128,7 +131,7 @@ def _append_text_run(
     size_half_pts: str | None = None,
     color: str | None = None,
 ) -> None:
-    clean = _clean_xml_text(text)
+    clean = _clean_xml_text(re.sub("[\ue000-\ue07f]", lambda m: chr(ord(m.group(0)) - 0xE000), text))
     if not clean:
         return
     r = ET.SubElement(p, _w("r"))
@@ -148,6 +151,8 @@ def _append_inline_runs(
     size_half_pts: str | None = None,
     color: str | None = None,
 ) -> None:
+    # An escaped marker is the character itself; the private-use stand-in keeps it out of the emphasis pattern.
+    text = re.sub(r"\\([\\`*_|\[\]#>~-])", lambda m: chr(0xE000 + ord(m.group(1))), text)
     pos = 0
     for match in _INLINE_TOKEN_RE.finditer(text):
         if match.start() > pos:

@@ -51,6 +51,9 @@
   - **Conferidor (AG-13, AG-14):** decide por frase quem examinou e o que foi negado (`coverage_language.py`): "Os áudios não foram ouvidos" reprova; "a perícia foi por amostragem" não. A linha `Cobertura:` aceita negrito, milhar, singular e outros separadores. A matriz é achada pelo cabeçalho e conferida linha a linha: camada exigida e não concluída, faixa de páginas incompleta, tentativa "n/a", item repetido, "examinado" com exame por fazer. Ficha de pré-petição com o texto do modelo é recusada.
   - **Limite medido do conferidor:** em 20 frases escritas depois das regras prontas, nenhum alarme falso nas 10 legítimas, mas só 1 das 10 admissões de omissão foi pega (`evaluation/coverage_phrases.json`). Aprovação do conferidor não prova exame completo; o controle forte é o recibo de leitura.
   - **Desempenho:** o resumo processual deixou de reprocessar a página a cada data (conversa de 3.000 mensagens: 21 s para 4 s). Erros plantados E46–E52.
+  - **Um escritor por caso (AG-10):** `case_lock.py` trava a pasta do caso durante ingestão, lote, vínculo e registros da matriz. O segundo comando espera até 120 s (`AUDITOR_PROCESSUAL_LOCK_WAIT`) e, se não conseguir, sai com mensagem que diz quem está usando o caso, sem gravar nada. A trava é do sistema operacional e some com o processo. Item do recebimento ausente da memória passa a ser omissão na matriz.
+  - **DOCX (AG-09):** `*` entre números é conta, não itálico (`5*3=15 * 2` sai igual); `\*` e `\|` viram o próprio caractere.
+  - **Word revisado e HTML (AG-17):** alterações controladas saem como `[inserido: …]` e `[excluído por …: …]`; HTML vira texto, sem etiquetas nem scripts, com o conteúdo oculto separado como achado (também no corpo de e-mail).
 
 ## 1.1.0 — 2026-11-27
 

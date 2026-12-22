@@ -1,6 +1,6 @@
 {
-  "foreseen_total": 52,
-  "foreseen_detected": 52,
+  "foreseen_total": 55,
+  "foreseen_detected": 55,
   "foreseen_rate": 1.0,
   "unforeseen_total": 2,
   "unforeseen_detected": 0,
@@ -315,6 +315,24 @@
       "id": "E52",
       "kind": "delivered_matrix",
       "control": "delivered_matrix",
+      "detected": true
+    },
+    {
+      "id": "E53",
+      "kind": "docx_text",
+      "control": "docx_text",
+      "detected": true
+    },
+    {
+      "id": "E54",
+      "kind": "extracted_text",
+      "control": "extracted_text",
+      "detected": true
+    },
+    {
+      "id": "E55",
+      "kind": "bulk_intake",
+      "control": "evidence_coverage",
       "detected": true
     },
     {

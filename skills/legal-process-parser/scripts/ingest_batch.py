@@ -29,12 +29,14 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 try:
+    from .case_lock import case_lock
     from .case_memory import identity
     from .document_formats import LEGACY_OLE_FORMATS, OTHER_ARCHIVE_FORMATS
     from .ingest_document import finalize_corpus, run_ingest
     from .intake_ledger import is_system_file, record as record_intake, record_entry, summary as ledger_summary, load_ledger
     from .path_policy import ancestor_reason, sensitive_reason
 except ImportError:
+    from case_lock import case_lock
     from case_memory import identity
     from document_formats import LEGACY_OLE_FORMATS, OTHER_ARCHIVE_FORMATS
     from ingest_document import finalize_corpus, run_ingest
@@ -291,6 +293,12 @@ def ingest_batch(input_path: Path, output: Path, *, task: str = "ingest", max_de
         raise ValueError(refused_root)
     # Without an explicit guard (CLI use), sensitive descendants are still refused before reading.
     path_guard = path_guard or sensitive_reason
+    with case_lock(output, "ingestão em lote"):
+        return _ingest_inventory(input_path, output, task=task, max_depth=max_depth, convert=convert, budget=budget, path_guard=path_guard)
+
+
+def _ingest_inventory(input_path: Path, output: Path, *, task: str, max_depth: int, convert: bool, budget: BatchBudget,
+                      path_guard: Any) -> dict[str, Any]:
     staging = output / ".staging"
     queue: list[tuple[Path, str, str | None, int]] = [(p, label, None, 0) for p, label in _inventory(input_path)]
     relations: list[dict[str, str]] = []

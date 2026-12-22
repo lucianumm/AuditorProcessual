@@ -10,6 +10,7 @@ import email
 import email.policy
 import hashlib
 import html
+import html.parser
 import math
 import re
 import struct
@@ -235,9 +236,14 @@ def _check_archive(archive: zipfile.ZipFile, *, check_macros: bool = True, total
     return names
 
 
+REVISIONS = {W + "ins": "inserido", W + "del": "excluído", W + "moveTo": "movido para cá", W + "moveFrom": "movido daqui"}
+
+
 def _word_text(element: ET.Element) -> str:
+    """Text of a Word element, with tracked changes marked: both wordings are evidence, joined they are neither."""
     values: list[str] = []
-    for node in element.iter():
+
+    def walk(node: ET.Element) -> None:
         if node.tag == W + "p" and values:
             values.append("\n")
         elif node.tag in {W + "t", W + "delText"}:
@@ -246,6 +252,17 @@ def _word_text(element: ET.Element) -> str:
             values.append("\t")
         elif node.tag == W + "br":
             values.append("\n")
+        label = REVISIONS.get(node.tag)
+        start = len(values)
+        for child in node:
+            walk(child)
+        if label and "".join(values[start:]).strip():
+            author = node.attrib.get(W + "author", "").strip()
+            when = node.attrib.get(W + "date", "")[:10]
+            origin = ", ".join(part for part in (author, when) if part)
+            values[start:] = [f"[{label}{' por ' + origin if origin else ''}: " + "".join(values[start:]) + "]"]
+
+    walk(element)
     return "".join(values)
 
 
@@ -509,8 +526,8 @@ def extract_office(path: Path) -> tuple[list[str], list[str]]:
             for name in names:
                 if name.startswith("word/") and name.endswith(".xml") and Path(name).name.startswith(("header", "footer", "footnotes", "endnotes", "comments")):
                     lines.append(f"[Parte {name}] " + _word_text(_xml(archive, name)))
-            if any(n.tag in {W + "ins", W + "del"} for n in body.iter()):
-                warnings.append("Revisões controladas presentes: texto inserido/excluído permanece na extração; conferir visualmente antes de escolher uma redação.")
+            if any(n.tag in REVISIONS for n in body.iter()):
+                warnings.append("Revisões controladas presentes: marcadas no texto como [inserido: …] e [excluído: …]; conferir no original qual redação prevalece.")
             return ["\n".join(lines)], warnings
 
         shared = []
@@ -724,15 +741,80 @@ def extract_rtf(path: Path) -> tuple[list[str], list[str]]:
     return [text], list(dict.fromkeys(warnings))
 
 
-def _strip_html_safely(raw_html: str) -> str:
-    cleaned = re.sub(r"(?is)<(script|style)\b[^>]*>.*?</\1>", " ", raw_html)
-    cleaned = re.sub(r"(?i)<br\s*/?>", "\n", cleaned)
-    cleaned = re.sub(r"(?i)</(p|div|tr|li|h[1-6])>", "\n", cleaned)
-    cleaned = re.sub(r"<[^>]+>", " ", cleaned)
-    cleaned = html.unescape(cleaned)
-    cleaned = re.sub(r"[ \t]+", " ", cleaned)
-    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
-    return cleaned.strip()
+class _HtmlText(html.parser.HTMLParser):
+    """Visible text apart from what a reader of the page would not see; no script runs, no link is fetched."""
+
+    BLOCK = {"p", "div", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table", "section", "article", "header", "footer", "blockquote", "pre", "ul", "ol"}
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+    HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?![.\d])|opacity\s*:\s*0(?![.\d])|"
+                              r"(?<![-\w])color\s*:\s*transparent\b|(?:left|text-indent)\s*:\s*-\d{3,}", re.I)
+    WHITE_STYLE = re.compile(r"(?<![-\w])color\s*:\s*(?:#fff(?:fff)?\b|white\b|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))", re.I)
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.visible: list[str] = []
+        self.hidden: list[str] = []
+        self.scripts = 0
+        self._stack: list[tuple[str, bool]] = []
+        self._colored: list[bool] = []
+
+    def _concealed(self) -> bool:
+        return any(hidden for _, hidden in self._stack)
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {name: value or "" for name, value in attrs}
+        self.scripts += tag == "script"
+        hidden = ("hidden" in values or values.get("type", "").lower() == "hidden"
+                  or bool(self.HIDDEN_STYLE.search(values.get("style", ""))))
+        colored = "background" in values.get("style", "").lower() or bool(values.get("bgcolor")) or bool(values.get("class"))
+        self._colored.append(colored) if tag not in self.VOID else None
+        # White text is only invisible on a page that sets no background (coloured banners are common in e-mail).
+        hidden = hidden or bool(self.WHITE_STYLE.search(values.get("style", ""))) and not any(self._colored)
+        if tag in self.BLOCK or tag == "br":
+            (self.hidden if self._concealed() else self.visible).append("\n")
+        if tag in {"td", "th"}:
+            (self.hidden if self._concealed() else self.visible).append(" | ")
+        if tag == "input" and hidden and values.get("value"):
+            self.hidden.append(f"{values.get('name', 'campo')}={values['value']}\n")
+        if tag == "img" and values.get("alt"):
+            self.visible.append(f" [imagem: {values['alt']}] ")
+        if tag not in self.VOID:
+            self._stack.append((tag, hidden))
+
+    def handle_endtag(self, tag: str) -> None:
+        for index in range(len(self._stack) - 1, -1, -1):
+            if self._stack[index][0] == tag:
+                del self._stack[index:], self._colored[index:]
+                break
+        if tag in self.BLOCK:
+            (self.hidden if self._concealed() else self.visible).append("\n")
+
+    def handle_data(self, data: str) -> None:
+        if not any(tag in {"script", "style"} for tag, _ in self._stack):
+            (self.hidden if self._concealed() else self.visible).append(re.sub(r"\s+", " ", data))
+
+    def handle_comment(self, data: str) -> None:
+        if data.strip() and not data.strip().startswith("[if"):
+            self.hidden.append("comentário: " + data.strip() + "\n")
+
+
+def _tidy(parts: list[str]) -> str:
+    text = re.sub(r"[ \t]*\n[ \t]*", "\n", re.sub(r"[ \t]+", " ", "".join(parts)))
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def extract_html(raw_html: str) -> tuple[str, list[str]]:
+    """Page text with concealed content apart, as a finding: it is in the file but not on the page."""
+    parser = _HtmlText()
+    parser.feed(raw_html)
+    parser.close()
+    text, hidden, warnings = _tidy(parser.visible), _tidy(parser.hidden), []
+    if hidden:
+        text += "\n\n[Conteúdo oculto do HTML — não aparece na página]\n" + hidden
+        warnings.append("HTML com conteúdo oculto (estilo, campo ou comentário): separado no fim do texto; avaliar como achado, não como parte visível do documento.")
+    if parser.scripts:
+        warnings.append(f"HTML com {parser.scripts} script(s), não executado(s) nem incluído(s) no texto; o original está preservado.")
+    return text, warnings
 
 
 def extract_eml(path: Path) -> tuple[list[str], list[str]]:
@@ -780,7 +862,9 @@ def extract_eml(path: Path) -> tuple[list[str], list[str]]:
                 raw_html = payload.decode(charset, errors="replace")
             except LookupError:
                 raw_html = payload.decode("utf-8", errors="replace")
-            html_bodies.append(_strip_html_safely(raw_html))
+            html_text, html_warnings = extract_html(raw_html)
+            html_bodies.append(html_text)
+            warnings.extend(html_warnings)
         else:
             att_name = filename or f"anexo-{len(attachments) + 1}.bin"
             attachments.append({

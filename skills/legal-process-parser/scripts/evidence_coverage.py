@@ -15,9 +15,11 @@ from pathlib import Path
 from typing import Any
 
 try:
+    from .case_lock import locked
     from .case_memory import atomic_json, atomic_text, identity, page_revision
     from .case_packet import layer_text, reading_spans, spans_complete
 except ImportError:
+    from case_lock import locked
     from case_memory import atomic_json, atomic_text, identity, page_revision
     from case_packet import layer_text, reading_spans, spans_complete
 
@@ -83,6 +85,7 @@ def _ledger(output: Path) -> dict[str, Any]:
     return load_ledger(output)
 
 
+@locked("resolução de pendência")
 def resolve_item(output: Path, *, item_id: str, by: str, reason: str) -> dict[str, Any]:
     """Link a pending item (refused, embedded) to the ingested document that examined its content."""
     attempts = load_attempts(output)
@@ -100,6 +103,7 @@ def resolve_item(output: Path, *, item_id: str, by: str, reason: str) -> dict[st
     return record
 
 
+@locked("registro de tentativa")
 def record_attempt(output: Path, *, item_id: str, step: str, tool: str, result: str, observed: str,
                    affected_issue_ids: list[str] | None = None, decisive: bool = False,
                    authorization_ref: str | None = None) -> dict[str, Any]:
@@ -125,6 +129,7 @@ def record_attempt(output: Path, *, item_id: str, step: str, tool: str, result: 
     return record
 
 
+@locked("registro de prova não recebida")
 def register_missing(output: Path, *, label: str, cited_at: str, description: str,
                      affected_issue_ids: list[str] | None = None, decisive: bool = False) -> dict[str, Any]:
     """Register evidence cited in the records (e.g. 'áudio anexo') that was never received."""
@@ -148,6 +153,7 @@ def _kind(document: dict[str, Any]) -> str:
     return KIND_BY_SUFFIX.get(suffix, "texto")
 
 
+@locked("registro de leitura")
 def record_reading(output: Path, *, item_id: str, tool: str, observed: str, pages: list[int] | None = None) -> dict[str, Any]:
     """Reading done outside the local batches (native document viewer of the session), bound to the page content."""
     memory = _memory(output)
@@ -338,6 +344,15 @@ def build_matrix(memory: dict[str, Any], attempts: dict[str, Any], ledger: dict[
         from .intake_ledger import refused_items
     except ImportError:
         from intake_ledger import refused_items
+    listed = set(rows) | {row["item_id"] for row in embedded_rows}
+    for entry in (ledger or {}).get("entries", []):
+        # Accepted at intake and absent from the memory: lost by an interrupted or concurrent run, never "examined".
+        if entry.get("status") in {"aceito", "duplicado"} and entry.get("sha256") not in listed:
+            listed.add(entry["sha256"])
+            refused_rows.append({"item_id": entry["sha256"], "item": entry["label"], "kind": "recebido e ausente do caso",
+                                 "origin": "arquivo recebido", "units": f"{entry['size_bytes']} bytes", "required_layers": ["ingestão", "exame"],
+                                 "done_layers": [], "limitations": [], "status": None,
+                                 "pending_reasons": ["consta do recebimento e não está na memória do caso: ingerir de novo"]})
     for entry in refused_items(ledger or {}, set(rows)):
         refused_rows.append({"item_id": entry["sha256"], "item": entry["label"], "kind": "recusado na ingestão",
                              "origin": "arquivo recebido e recusado" + (f" ({entry['category']})" if entry.get("category") else ""),

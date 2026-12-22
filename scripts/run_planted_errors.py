@@ -12,11 +12,14 @@ import json
 import sys
 from datetime import date
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills" / "legal-process-parser"))
 from scripts.catalog_status import freshness  # noqa: E402
 from scripts.case_packet import layer_text  # noqa: E402
+from scripts.document_formats import extract_html  # noqa: E402
+from scripts.docx_exporter import _append_inline_runs  # noqa: E402
 from scripts.evidence_coverage import build_matrix  # noqa: E402
 from scripts.corpus_reports import report_omissions  # noqa: E402
 from scripts.intake_ledger import unaccounted  # noqa: E402
@@ -73,7 +76,7 @@ def detected(case: dict) -> bool:
         texts = {(f"{d['sha256']}:{p['pdf_page']}", layer): layer_text(p, layer) for d in case["documents"] for p in d["pages"]
                  for layer in ("text", "media")}
         spans = {} if case.get("unread") else {key: [[0, len(text)]] for key, text in texts.items()}
-        return build_matrix(memory, {"attempts": case.get("attempts", []), "missing": []}, spans=spans)["status"] == case["expect"]
+        return build_matrix(memory, {"attempts": case.get("attempts", []), "missing": []}, {"entries": case.get("ledger", [])}, spans=spans)["status"] == case["expect"]
     if control == "delivered_report":
         return any(case["expect"] in error for error in check_report(case["text"])["errors"])
     if control == "delivered_matrix":
@@ -85,6 +88,12 @@ def detected(case: dict) -> bool:
         if "expect_error" in case:
             return reply["isError"] and case["expect_error"] in payload["error"]
         return payload.get(case["field"]) == case["expect"] != case["planted"]
+    if control == "extracted_text":
+        return extract_html(case["text"])[0].split("[Conteúdo oculto")[0].strip() == case["expect"]
+    if control == "docx_text":
+        paragraph_element = ElementTree.Element("p")
+        _append_inline_runs(paragraph_element, case["text"])
+        return "".join(node.text or "" for node in paragraph_element.iter()) == case["expect"]
     if control == "timesheet_rule":
         return clt_rule()["weekly_phases"][0] == case["expect"]
     raise ValueError("controle desconhecido: " + control)

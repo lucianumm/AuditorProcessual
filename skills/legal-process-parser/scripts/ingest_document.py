@@ -110,6 +110,7 @@ except ImportError:
     from document_formats import media_kind
 
 try:
+    from .case_lock import case_lock, locked
     from .case_memory import ENGINE_VERSION, engine_fingerprint, identity, update_memory, query_memory, atomic_json
     from .resumable_pdf import extract as extract_resumable, render as render_resumable, dependency_versions
     from .corpus_analysis import passages
@@ -119,6 +120,7 @@ try:
     from .intake_ledger import categorize, labels_by_sha, load_ledger, preserve_refused, record as record_intake
     from .corpus_reports import write_corpus_reports
 except ImportError:
+    from case_lock import case_lock, locked
     from case_memory import ENGINE_VERSION, engine_fingerprint, identity, update_memory, query_memory, atomic_json
     from resumable_pdf import extract as extract_resumable, render as render_resumable, dependency_versions
     from corpus_analysis import passages
@@ -369,6 +371,13 @@ def run_ingest(source: Path, output: Path, *args: Any, source_label: str | None 
     output_path = Path(output).resolve()
     if not source_path.is_file():
         return _run_ingest(source, output, *args, **kwargs)
+    with case_lock(output_path, "ingestão"):
+        return _ingest_recorded(source_path, output_path, *args, source_label=source_label, parent_sha256=parent_sha256, **kwargs)
+
+
+def _ingest_recorded(source: Path, output: Path, *args: Any, source_label: str | None = None,
+                     parent_sha256: str | None = None, **kwargs: Any) -> dict[str, Any]:
+    source_path, output_path = source, output
     digest = sha256_file(source_path)
     label = source_label or source_path.name
     known = set()
@@ -913,6 +922,7 @@ def _refresh_corpus(output: Path, manifest: dict[str, Any], quality_gate: dict[s
     return memory
 
 
+@locked("reconstrução do caso")
 def finalize_corpus(output: Path, *, encoding: str = "utf-8", bundle: bool = True) -> dict[str, Any]:
     """Rebuild the case-wide state once after a deferred batch of ingestions."""
     output = output.resolve()

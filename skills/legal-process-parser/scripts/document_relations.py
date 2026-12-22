@@ -6,13 +6,16 @@ import json
 from pathlib import Path
 
 try:
+    from .case_lock import locked
     from .case_memory import atomic_json, identity, update_memory
 except ImportError:
+    from case_lock import locked
     from case_memory import atomic_json, identity, update_memory
 
 RELATIONS = {"complements", "corrects", "supersedes", "contradicts", "same_document_version", "related_process"}
 
 
+@locked("vínculo de versões")
 def record_relation(output: Path, *, older: str, newer: str, relation: str, reason: str, recorded_by: str) -> dict:
     memory = json.loads((output / "case_memory.json").read_text(encoding="utf-8-sig"))
     hashes = {d["sha256"] for d in memory["documents"]}

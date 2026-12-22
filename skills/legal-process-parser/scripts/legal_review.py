@@ -938,7 +938,7 @@ def finalize(output: Path, review_path: Path) -> dict:
             from .helpers import sha256_file, write_process_bundle
         except ImportError:
             from helpers import sha256_file, write_process_bundle
-        artifacts = [p for p in output.iterdir() if p.is_file() and p.suffix != ".zip" and p.name != "intake_manifest.json"]
+        artifacts = [p for p in output.iterdir() if p.is_file() and p.suffix != ".zip" and p.name not in {"intake_manifest.json", ".caso.lock"}]
         atomic_json(output / "intake_manifest.json", {
             "schema_version": "1.0", "source_type": "client_accounts_without_document_uploads",
             "corpus_revision": memory["corpus_revision"], "received_records": len(memory["client_records"]),
