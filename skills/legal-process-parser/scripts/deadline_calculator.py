@@ -236,6 +236,9 @@ def calculate_deadline(spec: dict) -> dict:
     if notes["tacit_in_recess"]:
         _alternative({"tacit_after_recess": True}, "Intimação tácita que cai no recesso considerada feita no primeiro dia útil após 20/01",
                      "Precedente do tribunal: o decêndio da Lei 11.419/2006, art. 5º, § 3º, prorrogado pelo CPC, art. 220")
+    if notes["public_tacit_on_closed_day"]:
+        _alternative({"public_tacit_next_business_day": True}, "Citação tácita que termina em dia sem expediente considerada feita no primeiro dia útil seguinte",
+                     "Precedente ou norma do tribunal: a Res. CNJ 185/2013, art. 21, II, prevê isso para o PJe; a Res. CNJ 455/2022, art. 20, § 3º-A, não repete a regra")
     if notes["fifth_day_counted"]:
         _alternative({"exclude_fifth_day": True}, "Quinto dia útil da citação eletrônica (CPC, art. 231, IX) como dia do começo, excluído pelo art. 224",
                      "Conferir o entendimento do juízo antes de usar o dia a mais")
@@ -411,6 +414,18 @@ def _compute_deadline(spec: dict, options: dict) -> dict:
     outage_applied = False
     tacit_in_recess = False
     fifth_day_counted = False
+    public_tacit_on_closed_day = False
+
+    def _start_after_confirmation(confirmed: date, start_rule: str) -> date:
+        # CPC, art. 231, IX; Res. CNJ 455/2022, art. 20, § 3º-B: quinto dia útil, para particulares e para a Fazenda.
+        if start_rule == "next_business_day":
+            return _next_business_day_after(confirmed, check_outage=False)
+        if start_rule != "fifth_business_day_art231_ix":
+            raise ValueError("djen_confirmed_start_rule deve ser 'fifth_business_day_art231_ix' ou 'next_business_day'")
+        current = confirmed
+        for _ in range(6 if options.get("exclude_fifth_day") else 5):
+            current = _next_business_day_after(current, check_outage=False)
+        return current
 
     if intimation_mode == "dje":
         # Lei 11.419/2006, art. 4º, §§ 3º e 4º: disponibilização -> publicação no 1º dia útil seguinte -> início no 1º dia útil seguinte.
@@ -452,15 +467,22 @@ def _compute_deadline(spec: dict, options: dict) -> dict:
         recipient_kind = str(spec.get("recipient_kind", "pj_privada")).lower().strip()
         confirm_raw = spec.get("confirmation_date") or spec.get("consultation_date")
         if recipient_kind in {"fazenda_publica", "direito_publico"}:
-            tacit_window_end = _same_or_next_business_day(base_date + timedelta(days=10), check_outage=False)
-            if confirm_raw:
-                conf_d = date.fromisoformat(str(confirm_raw))
-                if conf_d < base_date:
-                    raise ValueError("confirmation_date anterior à base_date")
-                publication_or_intimation = _same_or_next_business_day(conf_d, check_outage=False) if conf_d <= tacit_window_end else tacit_window_end
+            tacit_window_end = base_date + timedelta(days=10)
+            conf_d = date.fromisoformat(str(confirm_raw)) if confirm_raw else None
+            if conf_d is not None and conf_d < base_date:
+                raise ValueError("confirmation_date anterior à base_date")
+            if conf_d is not None and conf_d <= tacit_window_end:
+                publication_or_intimation = _same_or_next_business_day(conf_d, check_outage=False)
+                start_rule = spec.get("djen_confirmed_start_rule", "fifth_business_day_art231_ix")
+                raw_start = _start_after_confirmation(publication_or_intimation, start_rule)
+                fifth_day_counted = start_rule == "fifth_business_day_art231_ix"
             else:
+                # Res. CNJ 455/2022, art. 20, § 3º-A: citada "na data do término" dos 10 dias corridos.
                 publication_or_intimation = tacit_window_end
-            raw_start = _next_business_day_after(publication_or_intimation, check_outage=False)
+                public_tacit_on_closed_day = not _is_expediente_day(tacit_window_end)
+                if options.get("public_tacit_next_business_day"):
+                    publication_or_intimation = _same_or_next_business_day(tacit_window_end, check_outage=False)
+                raw_start = _next_business_day_after(publication_or_intimation, check_outage=False)
             dies_a_quo = _same_or_next_business_day(raw_start, check_outage=True)
             if dies_a_quo != raw_start:
                 outage_applied = True
@@ -476,16 +498,8 @@ def _compute_deadline(spec: dict, options: dict) -> dict:
                 if conf_d <= conf_limit:
                     publication_or_intimation = _same_or_next_business_day(conf_d, check_outage=False)
                     start_rule = spec.get("djen_confirmed_start_rule", "fifth_business_day_art231_ix")
-                    if start_rule == "fifth_business_day_art231_ix":
-                        cur_b = publication_or_intimation
-                        fifth_day_counted = True
-                        for _ in range(6 if options.get("exclude_fifth_day") else 5):
-                            cur_b = _next_business_day_after(cur_b, check_outage=False)
-                        raw_start = cur_b
-                    elif start_rule == "next_business_day":
-                        raw_start = _next_business_day_after(publication_or_intimation, check_outage=False)
-                    else:
-                        raise ValueError("djen_confirmed_start_rule deve ser 'fifth_business_day_art231_ix' ou 'next_business_day'")
+                    raw_start = _start_after_confirmation(publication_or_intimation, start_rule)
+                    fifth_day_counted = start_rule == "fifth_business_day_art231_ix"
                     dies_a_quo = _same_or_next_business_day(raw_start, check_outage=True)
                     if dies_a_quo != raw_start:
                         outage_applied = True
@@ -657,6 +671,7 @@ def _compute_deadline(spec: dict, options: dict) -> dict:
             "multiplier_alternative": multiplier_alternative,
             "tacit_in_recess": tacit_in_recess,
             "fifth_day_counted": fifth_day_counted,
+            "public_tacit_on_closed_day": public_tacit_on_closed_day,
             "electoral_default": electoral_default,
             "recess_optional": recess_optional and any(
                 _is_recesso_date(dies_a_quo + timedelta(days=offset)) for offset in range((dies_ad_quem - dies_a_quo).days + 1)),

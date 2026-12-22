@@ -44338,17 +44338,20 @@
       "id": "tema_stj_1368",
       "kind": "tema_stj",
       "label": "Tema Repetitivo 1368 do STJ",
-      "subject": "Selic como taxa de juros de mora do art. 406 do Código Civil antes da Lei 14.905/2024.",
+      "subject": "Selic como taxa de juros de mora do art. 406 do Código Civil nas dívidas civis antes da Lei 14.905/2024.",
       "official_url": "https://processo.stj.jus.br/repetitivos/temas_repetitivos/",
       "access_tier": "browser_only",
-      "status": "pendente_conferencia_oficial",
-      "status_note": "Localizado na busca de jurisprudência do STJ (REsp 2.199.164); ler a tese, os embargos e a modulação antes de citar.",
+      "status": "tese_firmada",
+      "status_note": "Página do tema lida no STJ em 22/12/2026: REsp 2.199.164/PR, Corte Especial, julgado em 15/10/2025, publicado em 20/10/2025, trânsito em julgado em 12/11/2025. A página não registra modulação.",
       "verified": {
-        "method": "curated_pending_official_check",
+        "method": "official_browser_observation",
         "on": "2026-12-22",
-        "confidence": "media",
-        "note": "Acórdão localizado na busca oficial do STJ em 22/12/2026; página do tema não lida."
-      }
+        "confidence": "alta",
+        "located": true,
+        "source_url": "https://processo.stj.jus.br/repetitivos/temas_repetitivos/pesquisa.jsp?novaConsulta=true&tipo_pesquisa=T&cod_tema_inicial=1368&cod_tema_final=1368",
+        "capture_text_hash": "937fac50517a49cb19463a0ccd8863aeab2b7d4c481dace17a4234de4185bf24"
+      },
+      "decided_on": "2025-10-15"
     }
   ],
   "temporal_markers": [

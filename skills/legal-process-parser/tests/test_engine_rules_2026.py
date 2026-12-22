@@ -23,6 +23,18 @@ class DeadlineRules(unittest.TestCase):
     def calc(self, **spec):
         return calculate_deadline(spec)
 
+    def test_public_entity_cited_by_domicilio_eletronico(self):
+        # Res. CNJ 455/2022, art. 20, §§ 3º-A e 3º-B (redação da Res. 569/2024).
+        spec = dict(days=15, rito="civel", intimation_mode="djen_citacao", recipient_kind="fazenda_publica", prerogative="fazenda_publica")
+        confirmed = self.calc(base_date="2025-05-05", confirmation_date="2025-05-07", **spec)
+        self.assertEqual(confirmed["dies_a_quo"], "2025-05-14")  # quinto dia útil
+        weekend = self.calc(base_date="2025-05-07", **spec)  # 10º dia: sábado 17/05
+        self.assertEqual(weekend["publication_or_effective_intimation_date"], "2025-05-17")
+        self.assertEqual(weekend["dies_a_quo"], "2025-05-19")
+        self.assertEqual([a["dies_a_quo"] for a in weekend["alternatives"] if "tácita" in a["reason"]], ["2025-05-20"])
+        late = self.calc(base_date="2025-05-05", confirmation_date="2025-05-20", **spec)
+        self.assertEqual(late["publication_or_effective_intimation_date"], "2025-05-15")
+
     def test_no_double_deadline_for_public_treasury_in_small_claims_courts(self):
         for rito, law in (("jef", "10.259"), ("jec", "12.153")):
             with self.subTest(rito=rito):

@@ -350,5 +350,7 @@ O vigia de normas (AG-12) achou, no primeiro registro, três leis que esta audit
 visto: LC 236/2026 (CTN), a vigência da Lei 15.040/2024 (seguros) e a Lei 15.579/2026
 (CC, art. 206, § 6º). Foram incorporadas ao motor de prescrição.
 
-Seguem sem leitura do inteiro teor: Tema 46 e OJ 310 do TST, Tema 1368 do STJ, Temas 1419 e
-1484 do STF e Res. CNJ 455 e 569. Constam do catálogo ou dos avisos como pendentes de conferência.
+Lidos depois na fonte oficial: acórdão do Tema 46 do TST, página do Tema 1368 do STJ e Res. CNJ
+185, 455 e 569. A leitura da Res. 455 corrigiu o termo inicial da citação eletrônica da Fazenda.
+Seguem pendentes: acórdãos dos Temas 1419 e 1484 do STF, situação atual da OJ 310 no TST e
+Enunciado 164 do FONAJE. Constam do catálogo ou dos avisos como pendentes de conferência.

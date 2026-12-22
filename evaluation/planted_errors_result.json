@@ -1,6 +1,6 @@
 {
-  "foreseen_total": 57,
-  "foreseen_detected": 57,
+  "foreseen_total": 58,
+  "foreseen_detected": 58,
   "foreseen_rate": 1.0,
   "unforeseen_total": 2,
   "unforeseen_detected": 0,
@@ -343,6 +343,12 @@
     },
     {
       "id": "E57",
+      "kind": "engine_input",
+      "control": "engine_input",
+      "detected": true
+    },
+    {
+      "id": "E58",
       "kind": "engine_input",
       "control": "engine_input",
       "detected": true
