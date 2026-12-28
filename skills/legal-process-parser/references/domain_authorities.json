@@ -7174,10 +7174,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/4204b2fd-368f-4b44-acec-6803e5b6659b/texto",
-        "capture_text_hash": "ce0ef000f674edb064c3aa6106e41febf808e810a22f8f064cc6aa1978c5336a",
+        "source_url": "https://normas.leg.br/api/public/binario/60dd603c-936e-4af4-afd9-52b1cfe1444e/texto",
+        "capture_text_hash": "dc745b8b9a7b8e8d114ccf15625d067b63613c7ce388e5f995ae5cf12e36fe7d",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -7243,10 +7243,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/4204b2fd-368f-4b44-acec-6803e5b6659b/texto",
-        "capture_text_hash": "ce0ef000f674edb064c3aa6106e41febf808e810a22f8f064cc6aa1978c5336a",
+        "source_url": "https://normas.leg.br/api/public/binario/60dd603c-936e-4af4-afd9-52b1cfe1444e/texto",
+        "capture_text_hash": "dc745b8b9a7b8e8d114ccf15625d067b63613c7ce388e5f995ae5cf12e36fe7d",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -7267,10 +7267,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/4204b2fd-368f-4b44-acec-6803e5b6659b/texto",
-        "capture_text_hash": "ce0ef000f674edb064c3aa6106e41febf808e810a22f8f064cc6aa1978c5336a",
+        "source_url": "https://normas.leg.br/api/public/binario/60dd603c-936e-4af4-afd9-52b1cfe1444e/texto",
+        "capture_text_hash": "dc745b8b9a7b8e8d114ccf15625d067b63613c7ce388e5f995ae5cf12e36fe7d",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -7379,7 +7379,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/bd0e7c8e-e910-44c0-ba04-562ff63a7ce6/texto",
         "capture_text_hash": "55a4a028bdc845a63b65e6b193c7adcdaca928ccd3906d8cefb7558770fe4995",
@@ -7406,7 +7406,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/e2394987-bdc1-4437-a978-439b662922b1/texto",
         "capture_text_hash": "3b6e7376e11609bafce40f7ca83d71a244a9ffedc59ace854672e1cdefb73afe",
@@ -7543,7 +7543,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7569,7 +7569,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7593,7 +7593,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7618,7 +7618,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7645,7 +7645,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7713,7 +7713,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7740,7 +7740,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7766,7 +7766,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7792,7 +7792,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7819,7 +7819,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7846,7 +7846,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7894,7 +7894,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7921,7 +7921,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7967,7 +7967,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/136c5dc1-cc37-449e-ad41-3ba4b3675031/texto",
         "capture_text_hash": "a24816c348a2a10d0cb8f84cffed9bcfbdab4545e679d6d64415ab668faac24f",
@@ -7991,7 +7991,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/a85de049-8851-41ba-b924-698c9bdb7f87/texto",
         "capture_text_hash": "f5f34cb664d8ff477b36847896a80ebc953a7288fe87e6eca149827f4d22c6a3",
@@ -8411,7 +8411,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/1cc33b77-e5a0-4723-b7fa-ec501fd65c46/texto",
         "capture_text_hash": "bca38f497c975df5c3b0244dc1731b8dcc492eeba87f2f30e27526708011e00b",
@@ -8611,7 +8611,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/1cc33b77-e5a0-4723-b7fa-ec501fd65c46/texto",
         "capture_text_hash": "bca38f497c975df5c3b0244dc1731b8dcc492eeba87f2f30e27526708011e00b",
@@ -8745,7 +8745,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/1cc33b77-e5a0-4723-b7fa-ec501fd65c46/texto",
         "capture_text_hash": "bca38f497c975df5c3b0244dc1731b8dcc492eeba87f2f30e27526708011e00b",
@@ -8903,7 +8903,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/bd45f715-707c-4c21-b529-1f5865906479/texto",
         "capture_text_hash": "676eaf3021a392702df075369ad56a833e8f62b8f293fe05b359187c5088a0df",
@@ -9060,10 +9060,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/abfcbfa4-0121-4e0f-8dab-8aee99021ef5/texto",
-        "capture_text_hash": "ab4e4b7d2d73066ee0fcc1a89c663c60f8e8591f663e1b1a4a921c76b33815b9",
+        "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+        "capture_text_hash": "a47a179b128c471480a8d8d64e5954bdffe15ff799d4cb453d659fd4f1c93d94",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -9085,10 +9085,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/abfcbfa4-0121-4e0f-8dab-8aee99021ef5/texto",
-        "capture_text_hash": "ab4e4b7d2d73066ee0fcc1a89c663c60f8e8591f663e1b1a4a921c76b33815b9",
+        "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+        "capture_text_hash": "a47a179b128c471480a8d8d64e5954bdffe15ff799d4cb453d659fd4f1c93d94",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -9198,7 +9198,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/658e0c90-1c7f-4211-8b6f-5cdc45d2779c/texto",
         "capture_text_hash": "0eb3ebab259b0b5193bc160fd597da67890808b0318dacb863dd533d6600cb1d",
@@ -9291,7 +9291,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/bfcd73fe-4a72-4ff6-b92e-181ae3d4f39c/texto",
         "capture_text_hash": "1f22d2bdbc6add4bdea075f15ccb3c73612a130e266ac58a6e0d50d3b4ef013c",
@@ -9316,7 +9316,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/e4f103f5-3c91-4027-9e8e-a2ae294d8a39/texto",
         "capture_text_hash": "c67462c9f1571a79c9fe7b8b048f72f685833ea48824452cf8da02e09039564a",
@@ -9670,10 +9670,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/abfcbfa4-0121-4e0f-8dab-8aee99021ef5/texto",
-        "capture_text_hash": "ab4e4b7d2d73066ee0fcc1a89c663c60f8e8591f663e1b1a4a921c76b33815b9",
+        "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+        "capture_text_hash": "a47a179b128c471480a8d8d64e5954bdffe15ff799d4cb453d659fd4f1c93d94",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -9826,10 +9826,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/abfcbfa4-0121-4e0f-8dab-8aee99021ef5/texto",
-        "capture_text_hash": "ab4e4b7d2d73066ee0fcc1a89c663c60f8e8591f663e1b1a4a921c76b33815b9",
+        "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+        "capture_text_hash": "a47a179b128c471480a8d8d64e5954bdffe15ff799d4cb453d659fd4f1c93d94",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -10732,7 +10732,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
         "capture_text_hash": "2c0f25b60f64700ce614aaff1932d66d37182b441a1e49b5dbcb8cc7c2af4560",
@@ -10756,7 +10756,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
         "capture_text_hash": "2c0f25b60f64700ce614aaff1932d66d37182b441a1e49b5dbcb8cc7c2af4560",
@@ -11554,10 +11554,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -11578,10 +11578,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -11624,10 +11624,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -11694,10 +11694,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -11740,10 +11740,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -11787,7 +11787,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/db41e2a6-6d6b-4603-ae6e-94ba302240ba/texto",
         "capture_text_hash": "f7889acabec901330b18e7a68b33708bdc22119281f161870bbb4ac818bea999",
@@ -12012,7 +12012,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/3d2df598-4157-469b-919f-e8fb135b7032/texto",
         "capture_text_hash": "627f1b29a71dec4e7cc7db82d1777e0248d00aa0a1eb8032059cbda59831f327",
@@ -12036,7 +12036,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/3d2df598-4157-469b-919f-e8fb135b7032/texto",
         "capture_text_hash": "627f1b29a71dec4e7cc7db82d1777e0248d00aa0a1eb8032059cbda59831f327",
@@ -12063,7 +12063,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/3d2df598-4157-469b-919f-e8fb135b7032/texto",
         "capture_text_hash": "627f1b29a71dec4e7cc7db82d1777e0248d00aa0a1eb8032059cbda59831f327",
@@ -12329,7 +12329,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
@@ -12463,7 +12463,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
@@ -12487,7 +12487,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
@@ -12622,7 +12622,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
@@ -12668,7 +12668,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
@@ -12693,7 +12693,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
@@ -12742,7 +12742,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
@@ -12769,7 +12769,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
@@ -12796,7 +12796,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
@@ -12823,7 +12823,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
@@ -12936,7 +12936,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/f673d457-87d9-45cb-b467-a3d59aaaad4e/texto",
         "capture_text_hash": "f4e14e05f52c17edd52ccb26224e01352219472465608fb917ca189963fc2561",
@@ -13071,7 +13071,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/f673d457-87d9-45cb-b467-a3d59aaaad4e/texto",
         "capture_text_hash": "f4e14e05f52c17edd52ccb26224e01352219472465608fb917ca189963fc2561",
@@ -13293,7 +13293,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/f673d457-87d9-45cb-b467-a3d59aaaad4e/texto",
         "capture_text_hash": "f4e14e05f52c17edd52ccb26224e01352219472465608fb917ca189963fc2561",
@@ -13406,7 +13406,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/d15ab0ef-ba09-432d-813e-02292fc3925a/texto",
         "capture_text_hash": "4284d48d7409cc73dec35449df10758077d4b582d3f5aea1b311538c849a34ea",
@@ -13433,7 +13433,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/d15ab0ef-ba09-432d-813e-02292fc3925a/texto",
         "capture_text_hash": "4284d48d7409cc73dec35449df10758077d4b582d3f5aea1b311538c849a34ea",
@@ -13457,7 +13457,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/d15ab0ef-ba09-432d-813e-02292fc3925a/texto",
         "capture_text_hash": "4284d48d7409cc73dec35449df10758077d4b582d3f5aea1b311538c849a34ea",
@@ -13549,7 +13549,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/d15ab0ef-ba09-432d-813e-02292fc3925a/texto",
         "capture_text_hash": "4284d48d7409cc73dec35449df10758077d4b582d3f5aea1b311538c849a34ea",
@@ -13573,7 +13573,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/d15ab0ef-ba09-432d-813e-02292fc3925a/texto",
         "capture_text_hash": "4284d48d7409cc73dec35449df10758077d4b582d3f5aea1b311538c849a34ea",
@@ -13732,7 +13732,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/06ffb217-b394-46ca-8de9-c22220b56ce1/texto",
         "capture_text_hash": "9c33fd4d8d2f4ed19683fcc37ca375f4427702e16f9dc1db38057cbc716075fc",
@@ -13756,7 +13756,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/06ffb217-b394-46ca-8de9-c22220b56ce1/texto",
         "capture_text_hash": "9c33fd4d8d2f4ed19683fcc37ca375f4427702e16f9dc1db38057cbc716075fc",
@@ -13825,7 +13825,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/4ddbab73-9185-478c-b4b5-8155d76bac88/texto",
         "capture_text_hash": "648260e4dd55ed54881094b77f6ad461bad0a50aa73dd253d473017685ce3d0b",
@@ -13873,7 +13873,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/ad828d64-1329-4656-a422-35964cd2fe8a/texto",
         "capture_text_hash": "b288f5addf523245d500ef781382a73e9d805b7f3ab14bbda54948467b7ff2b8",
@@ -13899,7 +13899,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/ad828d64-1329-4656-a422-35964cd2fe8a/texto",
         "capture_text_hash": "b288f5addf523245d500ef781382a73e9d805b7f3ab14bbda54948467b7ff2b8",
@@ -13923,7 +13923,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/ad828d64-1329-4656-a422-35964cd2fe8a/texto",
         "capture_text_hash": "b288f5addf523245d500ef781382a73e9d805b7f3ab14bbda54948467b7ff2b8",
@@ -14037,7 +14037,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/71140885-a7de-443b-bb5c-e79d23a5855a/texto",
         "capture_text_hash": "0acc324d72663347a1de2aae9eff735b5226b03265a4aa38adc1127d693eb5eb",
@@ -14062,7 +14062,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/1bc08fd5-cf68-4863-a4f6-dfd07874aad1/texto",
         "capture_text_hash": "fc1242e2296ac9695839989fedd3300d53710cfa8191b27e8714ccba46438eef",
@@ -14086,7 +14086,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/1bc08fd5-cf68-4863-a4f6-dfd07874aad1/texto",
         "capture_text_hash": "fc1242e2296ac9695839989fedd3300d53710cfa8191b27e8714ccba46438eef",
@@ -14176,7 +14176,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/3d2df598-4157-469b-919f-e8fb135b7032/texto",
         "capture_text_hash": "627f1b29a71dec4e7cc7db82d1777e0248d00aa0a1eb8032059cbda59831f327",
@@ -14268,7 +14268,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/9641a2c8-f74f-40a4-a41a-eb6f7c1e7fd4/texto",
         "capture_text_hash": "c1d4dd4c605c4a1aff99f62012bc2a548d39183987ca37a5d7959a1f42c436f7",
@@ -14293,7 +14293,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/9641a2c8-f74f-40a4-a41a-eb6f7c1e7fd4/texto",
         "capture_text_hash": "c1d4dd4c605c4a1aff99f62012bc2a548d39183987ca37a5d7959a1f42c436f7",
@@ -14339,7 +14339,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/9641a2c8-f74f-40a4-a41a-eb6f7c1e7fd4/texto",
         "capture_text_hash": "c1d4dd4c605c4a1aff99f62012bc2a548d39183987ca37a5d7959a1f42c436f7",
@@ -14476,7 +14476,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/1c11795a-c441-4884-aacf-8cc130a74d7e/texto",
         "capture_text_hash": "60d533dc383e268360c88cdd8d0d922cd660282299a26cda5dff1ba646bbc3c5",
@@ -14503,7 +14503,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/1c11795a-c441-4884-aacf-8cc130a74d7e/texto",
         "capture_text_hash": "60d533dc383e268360c88cdd8d0d922cd660282299a26cda5dff1ba646bbc3c5",
@@ -14572,7 +14572,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/13eb5bf2-4e39-4a06-b76b-2dbe4307118e/texto",
         "capture_text_hash": "91365cb95d0ffb944c3a4b780a3e86cfe3521bfcafe07adaaba0937315fa8337",
@@ -14599,7 +14599,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/13eb5bf2-4e39-4a06-b76b-2dbe4307118e/texto",
         "capture_text_hash": "91365cb95d0ffb944c3a4b780a3e86cfe3521bfcafe07adaaba0937315fa8337",
@@ -14778,7 +14778,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/b7e92b09-b162-4f8d-b394-82b547b39ada/texto",
         "capture_text_hash": "d3711986e174cd85f250b8a4e098bed6d824b67650e1d3a70a08c8f77e730241",
@@ -14805,7 +14805,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/b7e92b09-b162-4f8d-b394-82b547b39ada/texto",
         "capture_text_hash": "d3711986e174cd85f250b8a4e098bed6d824b67650e1d3a70a08c8f77e730241",
@@ -14832,7 +14832,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/b7e92b09-b162-4f8d-b394-82b547b39ada/texto",
         "capture_text_hash": "d3711986e174cd85f250b8a4e098bed6d824b67650e1d3a70a08c8f77e730241",
@@ -14856,7 +14856,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/b7e92b09-b162-4f8d-b394-82b547b39ada/texto",
         "capture_text_hash": "d3711986e174cd85f250b8a4e098bed6d824b67650e1d3a70a08c8f77e730241",
@@ -14880,7 +14880,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/b7e92b09-b162-4f8d-b394-82b547b39ada/texto",
         "capture_text_hash": "d3711986e174cd85f250b8a4e098bed6d824b67650e1d3a70a08c8f77e730241",
@@ -14905,7 +14905,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/b7e92b09-b162-4f8d-b394-82b547b39ada/texto",
         "capture_text_hash": "d3711986e174cd85f250b8a4e098bed6d824b67650e1d3a70a08c8f77e730241",
@@ -14951,7 +14951,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/b7e92b09-b162-4f8d-b394-82b547b39ada/texto",
         "capture_text_hash": "d3711986e174cd85f250b8a4e098bed6d824b67650e1d3a70a08c8f77e730241",
@@ -15066,7 +15066,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/aa733a9e-0968-4d54-b097-bc642027650d/texto",
         "capture_text_hash": "da2d137fe4f214e6484bc7dbd1abde2403a3da13eadf2b88c2cc6f8cb839c252",
@@ -15112,7 +15112,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/3e1f160a-c687-4edd-84c0-49275168833d/texto",
         "capture_text_hash": "773bc282b23c96685fd65a65ae56b976fab228543cff1803148adb7e809bba00",
@@ -15202,10 +15202,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8524fdb6-b103-4866-927a-9856c584e734/texto",
-        "capture_text_hash": "1362445fb20ab9ca6ec449d6625e4b0c715007a0861c02d46fa0c6f30393699d",
+        "capture_text_hash": "2372afac28e414b28ac16e868b5f8571b766a0bdd17c7e1aa21641864a91e167",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -16150,7 +16150,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/1a38e957-7442-47a3-a5b8-e513f687632f/texto",
         "capture_text_hash": "d9bc6af2038da10adf9ea63654fcaa7fb7e8588849a7099e0ca3f20af555bbca",
@@ -16241,7 +16241,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/f09de811-3f5c-4dcb-8f21-a0ad8a37d568/texto",
         "capture_text_hash": "0cb9b6000743beb6be24cb4d0183665af8f3d2121782de3f6f58a09c9baa7594",
@@ -16268,7 +16268,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/f09de811-3f5c-4dcb-8f21-a0ad8a37d568/texto",
         "capture_text_hash": "0cb9b6000743beb6be24cb4d0183665af8f3d2121782de3f6f58a09c9baa7594",
@@ -16295,7 +16295,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/f09de811-3f5c-4dcb-8f21-a0ad8a37d568/texto",
         "capture_text_hash": "0cb9b6000743beb6be24cb4d0183665af8f3d2121782de3f6f58a09c9baa7594",
@@ -16319,7 +16319,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/f09de811-3f5c-4dcb-8f21-a0ad8a37d568/texto",
         "capture_text_hash": "0cb9b6000743beb6be24cb4d0183665af8f3d2121782de3f6f58a09c9baa7594",
@@ -16344,7 +16344,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/f09de811-3f5c-4dcb-8f21-a0ad8a37d568/texto",
         "capture_text_hash": "0cb9b6000743beb6be24cb4d0183665af8f3d2121782de3f6f58a09c9baa7594",
@@ -16369,7 +16369,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/f09de811-3f5c-4dcb-8f21-a0ad8a37d568/texto",
         "capture_text_hash": "0cb9b6000743beb6be24cb4d0183665af8f3d2121782de3f6f58a09c9baa7594",
@@ -16745,7 +16745,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/6de88f02-14fc-4d54-b8fe-9f2116f52261/texto",
         "capture_text_hash": "5710899bfd73ead9b3a9f47b4d46653f036a20ee5116decf5f153af8f312ebba",
@@ -16769,7 +16769,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/6de88f02-14fc-4d54-b8fe-9f2116f52261/texto",
         "capture_text_hash": "5710899bfd73ead9b3a9f47b4d46653f036a20ee5116decf5f153af8f312ebba",
@@ -17696,7 +17696,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/ef1d040f-caf4-4afc-b17d-f0348291549e/texto",
         "capture_text_hash": "17c87d051ac265ee72c9fe2d53cca68788d74c33bfd628fd071777374b5b2895",
@@ -17764,7 +17764,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/ef1d040f-caf4-4afc-b17d-f0348291549e/texto",
         "capture_text_hash": "17c87d051ac265ee72c9fe2d53cca68788d74c33bfd628fd071777374b5b2895",
@@ -17832,7 +17832,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/ef1d040f-caf4-4afc-b17d-f0348291549e/texto",
         "capture_text_hash": "17c87d051ac265ee72c9fe2d53cca68788d74c33bfd628fd071777374b5b2895",
@@ -17856,7 +17856,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/ef1d040f-caf4-4afc-b17d-f0348291549e/texto",
         "capture_text_hash": "17c87d051ac265ee72c9fe2d53cca68788d74c33bfd628fd071777374b5b2895",
@@ -18146,7 +18146,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/ef1d040f-caf4-4afc-b17d-f0348291549e/texto",
         "capture_text_hash": "17c87d051ac265ee72c9fe2d53cca68788d74c33bfd628fd071777374b5b2895",
@@ -18258,7 +18258,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5cf000a3-345d-4504-a38b-c9b6926035af/texto",
         "capture_text_hash": "b763621c14bfc2f32f85ab8ea2fe44e5b6bfbf8987c2503f1a4a0a3631044318",
@@ -18349,7 +18349,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/cd222c99-f63a-47ec-880a-f3a3cee5fd24/texto",
         "capture_text_hash": "03e25e60bef05d39837fbba758ecbc727d44a9404987ba9f918e79cef147be3f",
@@ -18397,7 +18397,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/cd222c99-f63a-47ec-880a-f3a3cee5fd24/texto",
         "capture_text_hash": "03e25e60bef05d39837fbba758ecbc727d44a9404987ba9f918e79cef147be3f",
@@ -18489,7 +18489,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/b96a856e-b73c-4b08-a3f1-f8c25dface23/texto",
         "capture_text_hash": "0d7e8f6d5a505d38ba8a5555131d4a89d3ac83a81f06e57dbc8c47fa07b63eb2",
@@ -18560,7 +18560,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/3a9d968c-f486-45f3-b140-f034782d2b91/texto",
         "capture_text_hash": "6e8689c3eacc42ee6f0886c61675992c71864a315a867adb80c50ad57cd7521b",
@@ -18607,7 +18607,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/0678c532-f80c-4d94-93db-30ef1549adcd/texto",
         "capture_text_hash": "fb9a7557889126b14d510087cfdc7b41a2566b9d4ab34f5d1048c95dfa9523a1",
@@ -18633,7 +18633,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/532dcd13-3838-4989-99a1-36aae23f7717/texto",
         "capture_text_hash": "652b65ffef445e21d06dd51e0949e38997dc0b8ea5130585ce1804721124d93a",
@@ -18660,7 +18660,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/532dcd13-3838-4989-99a1-36aae23f7717/texto",
         "capture_text_hash": "652b65ffef445e21d06dd51e0949e38997dc0b8ea5130585ce1804721124d93a",
@@ -19445,7 +19445,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5cb5baf9-bbf1-41c9-aad2-b0ec919aba9f/texto",
         "capture_text_hash": "fc8a959d3f5eaac15e5b01be7efff26905e95452c2140ffd7a4e95f524d0cc8b",
@@ -19470,7 +19470,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5cb5baf9-bbf1-41c9-aad2-b0ec919aba9f/texto",
         "capture_text_hash": "fc8a959d3f5eaac15e5b01be7efff26905e95452c2140ffd7a4e95f524d0cc8b",
@@ -19518,7 +19518,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5cb5baf9-bbf1-41c9-aad2-b0ec919aba9f/texto",
         "capture_text_hash": "fc8a959d3f5eaac15e5b01be7efff26905e95452c2140ffd7a4e95f524d0cc8b",
@@ -19542,7 +19542,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5cb5baf9-bbf1-41c9-aad2-b0ec919aba9f/texto",
         "capture_text_hash": "fc8a959d3f5eaac15e5b01be7efff26905e95452c2140ffd7a4e95f524d0cc8b",
@@ -19566,7 +19566,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5cb5baf9-bbf1-41c9-aad2-b0ec919aba9f/texto",
         "capture_text_hash": "fc8a959d3f5eaac15e5b01be7efff26905e95452c2140ffd7a4e95f524d0cc8b",
@@ -19591,7 +19591,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5cb5baf9-bbf1-41c9-aad2-b0ec919aba9f/texto",
         "capture_text_hash": "fc8a959d3f5eaac15e5b01be7efff26905e95452c2140ffd7a4e95f524d0cc8b",
@@ -19618,7 +19618,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5cb5baf9-bbf1-41c9-aad2-b0ec919aba9f/texto",
         "capture_text_hash": "fc8a959d3f5eaac15e5b01be7efff26905e95452c2140ffd7a4e95f524d0cc8b",
@@ -19645,7 +19645,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5cb5baf9-bbf1-41c9-aad2-b0ec919aba9f/texto",
         "capture_text_hash": "fc8a959d3f5eaac15e5b01be7efff26905e95452c2140ffd7a4e95f524d0cc8b",
@@ -19672,7 +19672,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5cb5baf9-bbf1-41c9-aad2-b0ec919aba9f/texto",
         "capture_text_hash": "fc8a959d3f5eaac15e5b01be7efff26905e95452c2140ffd7a4e95f524d0cc8b",
@@ -19718,7 +19718,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5cb5baf9-bbf1-41c9-aad2-b0ec919aba9f/texto",
         "capture_text_hash": "fc8a959d3f5eaac15e5b01be7efff26905e95452c2140ffd7a4e95f524d0cc8b",
@@ -19919,7 +19919,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/e57d11a0-8f2f-47f2-b2e0-dab9739cf692/texto",
         "capture_text_hash": "5f2486d8dedec8de08184105dfc47716d66a6ac432563a3567f3c72f0894ce7e",
@@ -20318,10 +20318,10 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/9b6cb175-fd6f-453a-8c79-216bb8bee983/texto",
-        "capture_text_hash": "7d80b82fbd19487d0d707af9d045b9535010662c77264fd4d8b6cea08b60171e",
+        "source_url": "https://normas.leg.br/api/public/binario/0fcec97d-9b61-4897-a72f-b2a3b47d091c/texto",
+        "capture_text_hash": "b501030472db26c5085e20c76d52d4079d3e520cda1a92fd4ba68f11a231d9f1",
         "legal_force": null,
         "text_version": "Current"
       }
@@ -20454,7 +20454,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/f95743c8-cec6-4bea-8fc6-e193d8e195e3/texto",
         "capture_text_hash": "db750131d9e80fa5f3ee8cd2ae1995e09b8aca96aea98ef70dbdc07d44436b37",
@@ -20481,7 +20481,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/f95743c8-cec6-4bea-8fc6-e193d8e195e3/texto",
         "capture_text_hash": "db750131d9e80fa5f3ee8cd2ae1995e09b8aca96aea98ef70dbdc07d44436b37",
@@ -20681,7 +20681,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/27bd3a78-8255-4c32-93cf-2b04ddf0023b/texto",
         "capture_text_hash": "573115fe719f0b5ec65e929f3b264f017c7afe545256ce089f65c4dd2621374e",
@@ -21673,7 +21673,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8ea729ac-a1ea-43ca-af58-5422a6b0d459/texto",
         "capture_text_hash": "841818fa522745673b511129ef0c520174adbe28c4f1751c22efbdf73e63aa5a",
@@ -21697,7 +21697,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8ea729ac-a1ea-43ca-af58-5422a6b0d459/texto",
         "capture_text_hash": "841818fa522745673b511129ef0c520174adbe28c4f1751c22efbdf73e63aa5a",
@@ -21721,7 +21721,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8ea729ac-a1ea-43ca-af58-5422a6b0d459/texto",
         "capture_text_hash": "841818fa522745673b511129ef0c520174adbe28c4f1751c22efbdf73e63aa5a",
@@ -21877,7 +21877,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8ea729ac-a1ea-43ca-af58-5422a6b0d459/texto",
         "capture_text_hash": "841818fa522745673b511129ef0c520174adbe28c4f1751c22efbdf73e63aa5a",
@@ -21923,7 +21923,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8ea729ac-a1ea-43ca-af58-5422a6b0d459/texto",
         "capture_text_hash": "841818fa522745673b511129ef0c520174adbe28c4f1751c22efbdf73e63aa5a",
@@ -22146,7 +22146,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8ea729ac-a1ea-43ca-af58-5422a6b0d459/texto",
         "capture_text_hash": "841818fa522745673b511129ef0c520174adbe28c4f1751c22efbdf73e63aa5a",
@@ -22281,7 +22281,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/41edda3b-b0fe-45fe-8cb2-1e7eebd6294e/texto",
         "capture_text_hash": "fd7e6a32b2c2c488786d8daf3ad0c0bbebee5f075bd6d93ad0b0346f9a5d521e",
@@ -22305,7 +22305,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/41edda3b-b0fe-45fe-8cb2-1e7eebd6294e/texto",
         "capture_text_hash": "fd7e6a32b2c2c488786d8daf3ad0c0bbebee5f075bd6d93ad0b0346f9a5d521e",
@@ -22776,7 +22776,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/6c431b1c-8e7a-45ea-98bc-16265dfb1f9c/texto",
         "capture_text_hash": "8267ebf49b47013fb94880a449bd3d82be7c3f40c9aa830b3fe3feab267c4ed1",
@@ -22800,7 +22800,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/6c431b1c-8e7a-45ea-98bc-16265dfb1f9c/texto",
         "capture_text_hash": "8267ebf49b47013fb94880a449bd3d82be7c3f40c9aa830b3fe3feab267c4ed1",
@@ -22826,7 +22826,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/6c431b1c-8e7a-45ea-98bc-16265dfb1f9c/texto",
         "capture_text_hash": "8267ebf49b47013fb94880a449bd3d82be7c3f40c9aa830b3fe3feab267c4ed1",
@@ -22850,7 +22850,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/6c431b1c-8e7a-45ea-98bc-16265dfb1f9c/texto",
         "capture_text_hash": "8267ebf49b47013fb94880a449bd3d82be7c3f40c9aa830b3fe3feab267c4ed1",
@@ -22874,7 +22874,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/6c431b1c-8e7a-45ea-98bc-16265dfb1f9c/texto",
         "capture_text_hash": "8267ebf49b47013fb94880a449bd3d82be7c3f40c9aa830b3fe3feab267c4ed1",
@@ -22901,7 +22901,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/1bc81825-6ab8-409a-86ca-5f3348a1c30a/texto",
         "capture_text_hash": "4fe28eb1fa22a5dbdd4ef4309cf9f41be025541ab523e4134feba89fe68ae745",
@@ -22969,7 +22969,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/1bc81825-6ab8-409a-86ca-5f3348a1c30a/texto",
         "capture_text_hash": "4fe28eb1fa22a5dbdd4ef4309cf9f41be025541ab523e4134feba89fe68ae745",
@@ -23017,7 +23017,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/a72cf097-65c6-4eaf-ad7e-0a074ecc7001/texto",
         "capture_text_hash": "02ddf90c543d23578d71d476c29ad6d2edf4088110168f11d49371336fbc9232",
@@ -23043,7 +23043,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/a72cf097-65c6-4eaf-ad7e-0a074ecc7001/texto",
         "capture_text_hash": "02ddf90c543d23578d71d476c29ad6d2edf4088110168f11d49371336fbc9232",
@@ -23068,7 +23068,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/a72cf097-65c6-4eaf-ad7e-0a074ecc7001/texto",
         "capture_text_hash": "02ddf90c543d23578d71d476c29ad6d2edf4088110168f11d49371336fbc9232",
@@ -23092,7 +23092,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/a72cf097-65c6-4eaf-ad7e-0a074ecc7001/texto",
         "capture_text_hash": "02ddf90c543d23578d71d476c29ad6d2edf4088110168f11d49371336fbc9232",
@@ -23427,7 +23427,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/d59d07fc-4e2f-44bc-96c3-aa01f3931450/texto",
         "capture_text_hash": "25f32aee6894db8d108021ff252f3da87c4c17377d45fa3cf77029c9eb12de0e",
@@ -23453,7 +23453,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/d59d07fc-4e2f-44bc-96c3-aa01f3931450/texto",
         "capture_text_hash": "25f32aee6894db8d108021ff252f3da87c4c17377d45fa3cf77029c9eb12de0e",
@@ -23500,7 +23500,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/d59d07fc-4e2f-44bc-96c3-aa01f3931450/texto",
         "capture_text_hash": "25f32aee6894db8d108021ff252f3da87c4c17377d45fa3cf77029c9eb12de0e",
@@ -23590,7 +23590,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5dacb34c-8c53-44e5-b7d0-fe70b3ff5619/texto",
         "capture_text_hash": "e20324d81100de57bdc281fa617c4aca5c4de770b32f7b29f101b832cf24451d",
@@ -24167,7 +24167,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8a93e302-5000-45ee-ac56-483b46544880/texto",
         "capture_text_hash": "92077d36fde46524eae0ea7b348e8bbc46132da14cb602f2223370737c52b256",
@@ -24191,7 +24191,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8a93e302-5000-45ee-ac56-483b46544880/texto",
         "capture_text_hash": "92077d36fde46524eae0ea7b348e8bbc46132da14cb602f2223370737c52b256",
@@ -24216,7 +24216,7 @@
       ],
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-10",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/e9b527eb-55a5-45fa-9238-9908423ffbbe/texto",
         "capture_text_hash": "b1118f14dc86dbe73c17e896fd2a1266e0ff85b8e1ff6c7e7951bf9693ce6512",
@@ -27723,19 +27723,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/abfcbfa4-0121-4e0f-8dab-8aee99021ef5/texto",
-        "capture_text_hash": "ab4e4b7d2d73066ee0fcc1a89c663c60f8e8591f663e1b1a4a921c76b33815b9",
+        "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+        "capture_text_hash": "a47a179b128c471480a8d8d64e5954bdffe15ff799d4cb453d659fd4f1c93d94",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "prescri",
-          "intercorre",
-          "mesmo",
-          "prazo",
-          "preten"
-        ]
+        "text_version": "Current"
       },
       "law": "Código Civil",
       "provision": "art. 206-A",
@@ -27937,17 +27930,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/abfcbfa4-0121-4e0f-8dab-8aee99021ef5/texto",
-        "capture_text_hash": "ab4e4b7d2d73066ee0fcc1a89c663c60f8e8591f663e1b1a4a921c76b33815b9",
+        "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+        "capture_text_hash": "a47a179b128c471480a8d8d64e5954bdffe15ff799d4cb453d659fd4f1c93d94",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "regim",
-          "multipropried",
-          "tempo"
-        ]
+        "text_version": "Current"
       },
       "law": "Código Civil",
       "provision": "art. 1.358-C",
@@ -27996,23 +27984,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
         "capture_text_hash": "2c0f25b60f64700ce614aaff1932d66d37182b441a1e49b5dbcb8cc7c2af4560",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "eleic",
-          "vincul",
-          "domici",
-          "parte",
-          "local",
-          "obriga",
-          "declina",
-          "ofici",
-          "aleato"
-        ]
+        "text_version": "Current"
       },
       "law": "Código de Processo Civil",
       "provision": "art. 63",
@@ -28062,25 +28039,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/1cc33b77-e5a0-4723-b7fa-ec501fd65c46/texto",
         "capture_text_hash": "bca38f497c975df5c3b0244dc1731b8dcc492eeba87f2f30e27526708011e00b",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "dever",
-          "informa",
-          "previ",
-          "adequ",
-          "custo",
-          "efeti",
-          "total",
-          "mensa",
-          "encar",
-          "ofert",
-          "credi"
-        ]
+        "text_version": "Current"
       },
       "law": "Código de Defesa do Consumidor",
       "provision": "art. 54-B",
@@ -28099,19 +28063,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/ef1d040f-caf4-4afc-b17d-f0348291549e/texto",
         "capture_text_hash": "17c87d051ac265ee72c9fe2d53cca68788d74c33bfd628fd071777374b5b2895",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "calcu",
-          "valor",
-          "venal",
-          "direi",
-          "transmiti"
-        ]
+        "text_version": "Current"
       },
       "law": "Código Tributário Nacional",
       "provision": "art. 38",
@@ -28193,21 +28150,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "perda",
-          "corresponden",
-          "difere",
-          "patrimo",
-          "conden",
-          "compati",
-          "licit"
-        ]
+        "text_version": "Current"
       },
       "law": "Código Penal",
       "provision": "art. 91-A",
@@ -29699,22 +29647,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/abfcbfa4-0121-4e0f-8dab-8aee99021ef5/texto",
-        "capture_text_hash": "ab4e4b7d2d73066ee0fcc1a89c663c60f8e8591f663e1b1a4a921c76b33815b9",
+        "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+        "capture_text_hash": "a47a179b128c471480a8d8d64e5954bdffe15ff799d4cb453d659fd4f1c93d94",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "interpreta",
-          "negoc",
-          "juridi",
-          "confo",
-          "lugar",
-          "comportame",
-          "poster",
-          "parte"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Parágrafo acrescido pela Lei nº 13.874, de 20/9/2019"
@@ -29766,18 +29704,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/abfcbfa4-0121-4e0f-8dab-8aee99021ef5/texto",
-        "capture_text_hash": "ab4e4b7d2d73066ee0fcc1a89c663c60f8e8591f663e1b1a4a921c76b33815b9",
+        "source_url": "https://normas.leg.br/api/public/binario/e7f4970a-8071-4099-96e9-71f9b4497d90/texto",
+        "capture_text_hash": "a47a179b128c471480a8d8d64e5954bdffe15ff799d4cb453d659fd4f1c93d94",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "hipot",
-          "navio",
-          "aerona",
-          "incis"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Inciso acrescido pela Lei nº 14.620, de 13/7/2023"
@@ -30694,20 +30626,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/412689ff-f565-494a-9adb-8301e314f40d/texto",
         "capture_text_hash": "a6661cfa63d2bd9e05e0c1e1e98c101cb6d81e5db9dc3736340d36f3737b6491",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "crime",
-          "intimida",
-          "sistemat",
-          "bully",
-          "virtu",
-          "cyberbully"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(“Caput” do artigo acrescido pela Lei nº 14.811, de 12/1/2024",
@@ -30728,20 +30652,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/8da1a79d-4bec-481e-abe1-575aca2125e6/texto",
         "capture_text_hash": "2c0f25b60f64700ce614aaff1932d66d37182b441a1e49b5dbcb8cc7c2af4560",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "prazo",
-          "quinz",
-          "recur",
-          "comprova",
-          "feria",
-          "local"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Parágrafo com redação dada pela Lei nº 14.939, de 30/7/2024"
@@ -33273,16 +33189,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/934d613f-527f-4c53-a041-adb69bf578b2/texto",
         "capture_text_hash": "0593a56f023dc8446795a888c8641903e6dbcd594834077130c8702bbeb50416",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "aplica",
-          "redac"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(“Caput” do artigo com redação dada pela Lei nº 14.651, de 23/8/2023",
@@ -33367,19 +33279,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/059d8b90-c624-4f6f-897a-ccb2a2339b77/texto",
         "capture_text_hash": "b90ce21d056a0a5d56be4e64388456f80f1c6391dcc7cbbdd42b2bda4afff650",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "declara",
-          "caducid",
-          "conces",
-          "lavra",
-          "miner"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Parágrafo acrescido pela Lei nº 14.066, de 30/9/2020"
@@ -33592,17 +33497,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/5fb57c56-ef3e-45b0-b2ee-cdda2343055c/texto",
         "capture_text_hash": "aa8b7a6488b9d09df206a037c6676ac9eb6c6897033ecd319095581381efb417",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "segur",
-          "obrigator",
-          "nacio"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Revogada pela Lei nº 13.986, de 7/4/2020"
@@ -33639,23 +33539,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "medid",
-          "prote",
-          "acolhime",
-          "institucio",
-          "famil",
-          "elabora",
-          "plano",
-          "individ",
-          "atendime"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Inciso com redação dada pela Lei nº 15.280, de 5/12/2025",
@@ -33825,23 +33714,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "afastame",
-          "caute",
-          "agres",
-          "morad",
-          "comum",
-          "trato",
-          "opres",
-          "abuso",
-          "sexua"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(“Caput” do artigo com redação dada pela Lei nº 15.240, de 28/10/2025"
@@ -33927,25 +33805,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "suspen",
-          "limin",
-          "inciden",
-          "poder",
-          "famil",
-          "haven",
-          "motiv",
-          "grave",
-          "ouvid",
-          "equip",
-          "interprofissio"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Parágrafo acrescido pela Lei nº 13.509, de 22/11/2017",
@@ -33965,22 +33830,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "prazo",
-          "respo",
-          "escri",
-          "todos",
-          "meios",
-          "citac",
-          "pesso",
-          "requeri"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Parágrafo acrescido pela Lei nº 13.509, de 22/11/2017"
@@ -33999,26 +33854,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "realiza",
-          "obrigato",
-          "estud",
-          "socia",
-          "peric",
-          "equip",
-          "interprofissio",
-          "oitiv",
-          "testemun",
-          "destitui",
-          "poder",
-          "famil"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(“Caput” do artigo com redação dada pela Lei nº 13.509, de 22/11/2017",
@@ -34075,22 +33916,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "sigil",
-          "entre",
-          "filho",
-          "adoca",
-          "peran",
-          "justi",
-          "infan",
-          "juvent"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(“Caput” do artigo acrescido pela Lei nº 13.509, de 22/11/2017",
@@ -34110,27 +33941,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "falta",
-          "caren",
-          "recur",
-          "materi",
-          "consti",
-          "motiv",
-          "suficie",
-          "perda",
-          "suspen",
-          "poder",
-          "famil",
-          "inclu",
-          "progra"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Parágrafo acrescido pela Lei nº 12.962, de 8/4/2014, com redação dada pela Lei nº 13.715, de 24/9/2018"
@@ -34278,21 +34094,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "estag",
-          "conviven",
-          "adoca",
-          "nacio",
-          "acompanh",
-          "equip",
-          "interprofissio"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(“Caput” do artigo com redação dada pela Lei nº 13.509, de 22/11/2017",
@@ -34313,16 +34120,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "adoca",
-          "internacio"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(“Caput” do artigo com redação dada pela Lei nº 13.509, de 22/11/2017",
@@ -34410,26 +34213,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "dever",
-          "articula",
-          "uniao",
-          "estad",
-          "municip",
-          "preven",
-          "enfrentame",
-          "forma",
-          "violen",
-          "contr",
-          "crian",
-          "adolescen"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Inciso acrescido pela Lei nº 13.010, de 26/6/2014, e com redação dada pela Lei nº 15.280, de 5/12/2025",
@@ -34450,22 +34239,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
-        "source_url": "https://normas.leg.br/api/public/binario/6d17624b-879d-4a36-ba9e-d4b5bc847ca3/texto",
-        "capture_text_hash": "8766fac059ce1a93fda1a94940c481b542abd7cd9a68d0277540e53d99c1f27f",
+        "source_url": "https://normas.leg.br/api/public/binario/2ab45589-298a-42a9-884f-3ae06ead73b8/texto",
+        "capture_text_hash": "1a28c8a674110c82bbf0597ee9c830bac9bea7976a9a56737a41950ca75106fb",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "crian",
-          "adolesce",
-          "menor",
-          "dezess",
-          "desacompanh",
-          "responsav",
-          "autoriza",
-          "judic"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(“Caput” do artigo com redação dada pela Lei nº 13.812, de 16/3/2019",
@@ -34615,18 +34394,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/45f895e7-41b1-4ad8-ba0e-b8d8e6bbfe27/texto",
         "capture_text_hash": "fe19971282a42b6ce6b7bd610c4410b0aaaf3ef03aa4febdd72026e5d4a9979c",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "conte",
-          "econom",
-          "tabel",
-          "emolumen"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Parágrafo acrescido pela Lei nº 13.986, de 7/4/2020"
@@ -34645,20 +34418,12 @@
       "status_note": null,
       "verified": {
         "method": "normas_leg_br_http_capture",
-        "on": "2026-11-27",
+        "on": "2026-12-28",
         "located": true,
         "source_url": "https://normas.leg.br/api/public/binario/45f895e7-41b1-4ad8-ba0e-b8d8e6bbfe27/texto",
         "capture_text_hash": "fe19971282a42b6ce6b7bd610c4410b0aaaf3ef03aa4febdd72026e5d4a9979c",
         "legal_force": null,
-        "text_version": "Current",
-        "subject_terms_matched": [
-          "cobra",
-          "emolumen",
-          "quant",
-          "expressame",
-          "previs",
-          "tabel"
-        ]
+        "text_version": "Current"
       },
       "recent_wording_markers": [
         "(Inciso acrescido pela Lei nº 13.986, de 7/4/2020"
