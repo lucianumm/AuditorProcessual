@@ -112,7 +112,7 @@ except ImportError:
 try:
     from .case_lock import case_lock, locked
     from .case_memory import ENGINE_VERSION, engine_fingerprint, identity, update_memory, query_memory, atomic_json
-    from .resumable_pdf import extract as extract_resumable, render as render_resumable, dependency_versions
+    from .resumable_pdf import extract as extract_resumable, render as render_resumable, dependency_versions, extraction_fingerprint
     from .corpus_analysis import passages
     from .legal_review import finalize
     from .recovery import build_recovery_report
@@ -122,7 +122,7 @@ try:
 except ImportError:
     from case_lock import case_lock, locked
     from case_memory import ENGINE_VERSION, engine_fingerprint, identity, update_memory, query_memory, atomic_json
-    from resumable_pdf import extract as extract_resumable, render as render_resumable, dependency_versions
+    from resumable_pdf import extract as extract_resumable, render as render_resumable, dependency_versions, extraction_fingerprint
     from corpus_analysis import passages
     from legal_review import finalize
     from recovery import build_recovery_report
@@ -478,7 +478,8 @@ def _run_ingest(
     config = identity(fingerprint, dependency_versions(), use_ocr, ocr_language, ocr_dpi, vision_mode,
                       vision_policy, active_vision_provider, render_dpi, image_descriptions_digest,
                       sha256_file(legal_review) if legal_review else None, media_transcripts_digest)
-    cache = output / ".cache" / digest / fingerprint
+    # The cache outlives updates of catalogs, rules and other scripts; `config` still forces a new analysis.
+    cache = output / ".cache" / digest / extraction_fingerprint()
     existing = _load_json(output / "manifest.json")
     previous_validation = _load_json(output / "legal_review_validation.json")
     required = list(TASK_ARTIFACTS[task])
@@ -568,6 +569,7 @@ def _run_ingest(
             use_ocr=use_ocr,
             ocr_language=ocr_language,
             descriptions=description_overrides,
+            cache=cache,
         )
     else:
         for page_number, page_text in enumerate(texts, start=1):

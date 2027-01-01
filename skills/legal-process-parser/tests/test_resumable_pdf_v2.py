@@ -120,14 +120,15 @@ class ResumablePdfTests(unittest.TestCase):
                 records, warnings = resumable_pdf.render(source, output, cache, 100)
                 self.assertFalse(warnings)
                 self.assertEqual(set(records), {1, 2})
-                self.assertEqual(calls, [1, 2, 2])
+                # Pages start in any order when rendered in parallel; only page 2 is rendered again.
+                self.assertEqual((sorted(calls[:2]), calls[2:]), ([1, 2], [2]))
 
                 cached_first = next(p for p in cache.glob("*.png") if p.read_bytes() == (output / "page-000001.png").read_bytes())
                 cached_first.write_bytes(b"invalid-image")
                 records, warnings = resumable_pdf.render(source, output, cache, 100)
                 self.assertFalse(warnings)
                 self.assertEqual(set(records), {1, 2})
-                self.assertEqual(calls, [1, 2, 2, 1])
+                self.assertEqual(calls[2:], [2, 1])
                 self.assertFalse(list(output.glob(".page-*")))
                 self.assertFalse(list(cache.glob(".render-*")))
 

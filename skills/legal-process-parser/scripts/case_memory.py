@@ -11,10 +11,48 @@ from typing import Any, Callable
 ENGINE_VERSION = "1.4.0"
 
 
+LOCAL_PATH_KEYS = ("image_path", "zoom_path")
+
+
+def _without_folders(visuals: Any) -> Any:
+    """Visual records with only the file name of local paths (content is bound by their SHA-256)."""
+    if not isinstance(visuals, list):
+        return visuals
+    return [{key: value.replace("\\", "/").rsplit("/", 1)[-1] if key in LOCAL_PATH_KEYS and isinstance(value, str) else value
+             for key, value in item.items()} if isinstance(item, dict) else item for item in visuals]
+
+
 def page_revision(page: dict) -> str:
-    """Content identity, independent of output paths and processing timestamps."""
+    """Content identity, independent of output paths and processing timestamps.
+
+    Cases created before this rule carry revisions that included the folder of the images.
+    Receipts and reviews are bound to those values, so a stored revision stays valid while
+    the content it identifies is the same (see `keep_known_revision`).
+    """
+    current = content_identity(page)
+    stored = page.get("content_revision")
+    if stored and stored != current and (page.get("content_identity") == current or stored == _revision(page, page.get("visuals"))):
+        return stored
+    return current
+
+
+def content_identity(page: dict) -> str:
+    return _revision(page, _without_folders(page.get("visuals")))
+
+
+def keep_known_revision(page: dict, known: dict | None) -> None:
+    """Set the page revision, keeping the one already known in the case when the content did not change."""
+    current = content_identity(page)
+    page["content_revision"] = current
+    if known is not None and content_identity(known) == current:
+        revision = page_revision(known)
+        if revision != current:
+            page["content_revision"], page["content_identity"] = revision, current
+
+
+def _revision(page: dict, visuals: Any) -> str:
     values = [page.get("text", ""), page.get("vision"), page.get("ocr"),
-              page.get("visuals"), (page.get("render") or {}).get("sha256")]
+              visuals, (page.get("render") or {}).get("sha256")]
     if page.get("media"):
         # Only media segments carry this layer; other pages keep their identity.
         values.append((page["media"] or {}).get("layer_text", ""))
@@ -110,14 +148,15 @@ def update_memory(output: Path) -> dict:
         received = labels_by_sha(load_ledger(output))
     except (OSError, ValueError):
         received = {}
+    old_path = output / "case_memory.json"
+    old = json.loads(old_path.read_text(encoding="utf-8-sig")) if old_path.exists() else {}
+    known_pages = {(d["sha256"], p["pdf_page"]): p for d in old.get("documents", []) for p in d.get("pages", [])}
     for document in documents.values():
         aliases = received.get(document["sha256"], [])
         document["aliases"] = [label for label in aliases if label != document["label"]]
         for page in document["pages"]:
-            page["content_revision"] = page_revision(page)
+            keep_known_revision(page, known_pages.get((document["sha256"], page["pdf_page"])))
     revision = identity([(sha, [(p["pdf_page"], p["content_revision"]) for p in documents[sha]["pages"]]) for sha in sorted(documents)])
-    old_path = output / "case_memory.json"
-    old = json.loads(old_path.read_text(encoding="utf-8-sig")) if old_path.exists() else {}
     relation_path = output / "document_relations.json"
     relations = json.loads(relation_path.read_text(encoding="utf-8")) if relation_path.is_file() else []
     if relations:
