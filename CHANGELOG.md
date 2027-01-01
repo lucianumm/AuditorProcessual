@@ -1,5 +1,20 @@
 # Changelog
 
+## Não lançado
+
+- **Ingestão mais rápida, com a mesma saída.**
+  - **Classificação da área:** um índice de palavras substitui a varredura do corpus inteiro para cada um dos 827 termos; as ocorrências e as páginas de evidência são as mesmas.
+  - **Renderização e OCR em paralelo:** várias páginas ao mesmo tempo, montadas na ordem do PDF. O padrão é o número de núcleos, até 8; `AUDITOR_PROCESSUAL_WORKERS=1` volta ao modo sequencial em máquina com pouca memória.
+- **Trabalho já feito não se repete.**
+  - **OCR das imagens embutidas** passa pelo cache, uma vez por imagem distinta: trocar a tarefa do mesmo arquivo não o refaz. Falha não vai para o cache.
+  - **Cache de OCR e renderização** depende só do módulo de extração e das versões das ferramentas e idiomas instalados. Editar catálogo, regra ou outro script refaz a análise, não o OCR. O cache das versões anteriores é refeito uma vez.
+  - **Revisão da página** não inclui mais a pasta das imagens: reprocessar o mesmo arquivo em outro lugar não invalida a leitura registrada. Caso existente conserva as revisões, os recibos e a análise enquanto o conteúdo for o mesmo.
+- **Menos idas e voltas na análise, sem reduzir o que é entregue.**
+  - **Leitura pelo MCP** em lotes de 24.000 caracteres por padrão (antes 12.000), com o mesmo texto e recibo. A linha de comando continua em 12.000. Cada lote leva no máximo 40 trechos, para que páginas curtas ou vazias não passem do que o cliente mostra. `reading_progress` soma lotes de tamanhos diferentes.
+  - **Consulta oficial de várias normas numa chamada** (`consultations` no MCP, `consult --input` na linha de comando): até 12, com registro próprio por norma. Portais diferentes são consultados ao mesmo tempo, e o mesmo portal, um pedido por vez; a fonte que serve a várias normas é baixada uma vez.
+  - **Inspeção visual:** até 6 páginas por rodada, cada uma em imagem própria e resolução integral, sem montagem.
+- **Testes:** `tests/test_fewer_round_trips.py` e `tests/test_ingest_speed.py` (equivalência com o modo sequencial, páginas danificadas, interrupção, cache, migração de caso antigo e mudança de pasta).
+
 ## 1.2.0 — 2026-12-22
 
 - **Gate de cobertura probatória estrita.** Resposta a uma falha em uso real: auditoria de acidente de trabalho encerrada sem transcrever os áudios nem inspecionar visualmente todos os documentos. `references/evidence_coverage_rules.md` (obrigatória em `audit` e `evidence`, condicional em análise e peça, resumida no núcleo e em todos os adaptadores) separa processar de examinar, exige inventário de todos os itens, escada finita de tentativas (sessão, ferramenta local, usuário; via externa só com autorização expressa) e matriz de cobertura; omissão não é estado de entrega e "integral" só no estado COMPLETA. `evidence_coverage.py` gera `matriz_cobertura_probatoria.json/.md` a cada ingestão, ciclo e validação; `legal_review.py` recusa a entrega com omissão e transforma impossibilidade documentada em pendência que condiciona só as questões afetadas; `request_cycle.py` não fecha com omissão e escreve a linha `Cobertura:` no bloco de reconferência.

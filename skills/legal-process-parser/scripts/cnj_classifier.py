@@ -6,7 +6,7 @@ import re
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Iterator, Sequence
 
 
 LEGAL_PROFILE_PATH = Path(__file__).resolve().parent.parent / "references" / "legal_domain_profiles.json"
@@ -169,10 +169,36 @@ def parse_nup_numbers(text: str) -> list[dict[str, Any]]:
 
 
 @lru_cache(maxsize=4096)
+@lru_cache(maxsize=2048)
 def _term_pattern(term: str) -> re.Pattern[str]:
     """Termo dobrado com limite de palavra: 'adi' não casa com 'adicional', nem 'reu' com 'reunião'."""
     body = r"\s+".join(re.escape(part) for part in _fold_legal_text(term).split())
     return re.compile(r"(?<![a-z0-9])" + body + r"(?![a-z0-9])")
+
+
+def _word_index(folded: str) -> dict[str, list[int]]:
+    """Start of every [a-z0-9]+ run, so each term only visits the places where its first word occurs."""
+    index: dict[str, list[int]] = {}
+    for found in re.finditer(r"[a-z0-9]+", folded):
+        index.setdefault(found.group(), []).append(found.start())
+    return index
+
+
+def _term_matches(term: str, folded: str, index: dict[str, list[int]]) -> Iterator[re.Match[str]]:
+    """Same matches as `_term_pattern(term).finditer(folded)`, without scanning the whole text per term."""
+    regex = _term_pattern(term)
+    first = re.match(r"[a-z0-9]+", _fold_legal_text(term).strip())
+    if first is None:  # the term starts with a symbol: no word to look up
+        yield from regex.finditer(folded)
+        return
+    end = 0
+    for position in index.get(first.group(), ()):
+        if position < end:
+            continue
+        found = regex.match(folded, position)
+        if found:
+            end = found.end()
+            yield found
 
 
 def _strip_noise(folded: str, profiles: dict[str, Any]) -> str:
@@ -189,7 +215,11 @@ def classify_legal_domain(pages: Sequence[Any]) -> dict[str, Any]:
     profiles = load_legal_domain_profiles()
     source_text = _domain_source_text(pages)
     folded = _strip_noise(_fold_legal_text(source_text), profiles)
-    page_folded = [(page, _strip_noise(_fold_legal_text(page.text), profiles)) for page in pages]
+    index = _word_index(folded)
+    page_folded = []
+    for page in pages:
+        text = _strip_noise(_fold_legal_text(page.text), profiles)
+        page_folded.append((page, text, _word_index(text)))
     cnj_numbers = parse_cnj_numbers(source_text)
     nup_numbers = parse_nup_numbers(source_text)
     segment_rules = profiles.get("justice_segments", {})
@@ -203,13 +233,13 @@ def classify_legal_domain(pages: Sequence[Any]) -> dict[str, Any]:
         for pattern in profile.get("patterns", []):
             weight = int(pattern.get("weight", 1))
             for term in pattern.get("terms", []):
-                regex = _term_pattern(str(term))
-                occurrences = len(regex.findall(folded)) if str(term).strip() else 0
+                term_text = str(term)
+                occurrences = sum(1 for _ in _term_matches(term_text, folded, index)) if term_text.strip() else 0
                 if not occurrences:
                     continue
                 score += weight * min(occurrences, 3)
-                for page, folded_page in page_folded:
-                    if not regex.search(folded_page):
+                for page, folded_page, page_index in page_folded:
+                    if next(_term_matches(term_text, folded_page, page_index), None) is None:
                         continue
                     snippet = _normalise_spaces(page.text).replace("|", "\\|")[:260]
                     evidence.append({

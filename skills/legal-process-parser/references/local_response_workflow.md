@@ -30,6 +30,9 @@ Escolher a norma/decisão específica do caso; o exemplo de CLT não basta para
 toda pretensão. Repetir consult por fundamento e questão pertinentes. Alternativas
 oficiais podem ser fornecidas por --alternative, até quatro URLs distintas por
 operação; registrar falhas em vez de repetir a mesma tentativa sem informação nova.
+Várias normas numa chamada só: `consult --id ID --input consultas.json` (ou `consultations`
+no MCP), lista de até 12 itens com issue_id, norm_id, url, purpose e alternatives
+opcional. Cada item tem registro próprio; conferir `unavailable` no retorno.
 O comando executa HTTP, preserva os bytes e não envia autos ao portal consultado.
 
 Se a plataforma precisa de navegador, primeiro chamar sua ferramenta real e

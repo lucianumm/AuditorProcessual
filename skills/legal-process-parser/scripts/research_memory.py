@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import threading
 from pathlib import Path
 
 try:
@@ -23,7 +24,15 @@ def research_revision(output: Path) -> str:
     return identity(sorted((key, item["text_hash"]) for key, item in registry["sources"].items()))
 
 
+_registering = threading.RLock()  # the registry is read, changed and written back; captures may run side by side
+
+
 def register_source_record(output: Path, record: dict) -> dict:
+    with _registering:
+        return _register_source_record(output, record)
+
+
+def _register_source_record(output: Path, record: dict) -> dict:
     if record.get("method") not in {"official_http_capture", "browser_observation"}:
         return {"changed":False}
     registry = load_registry(output)

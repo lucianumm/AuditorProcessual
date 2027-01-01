@@ -594,18 +594,6 @@ def _image_dimensions(data: bytes) -> tuple[int | None, int | None]:
     return parse_image_dimensions(data)
 
 
-def _ocr_image_bytes(data: bytes, language: str = "por+eng") -> str:
-    try:
-        from io import BytesIO
-        from PIL import Image  # type: ignore
-        import pytesseract  # type: ignore
-
-        with Image.open(BytesIO(data)) as image:
-            return (pytesseract.image_to_string(image, lang=language) or "").strip()
-    except Exception:
-        return ""
-
-
 def _visual_fallback_description(record: dict[str, Any]) -> str:
     if record.get("semantic_description"):
         return str(record["semantic_description"])
@@ -2129,6 +2117,7 @@ def extract_pdf_visuals(
     use_ocr: bool = False,
     ocr_language: str = "por+eng",
     descriptions: dict[str, dict[str, Any]] | None = None,
+    cache: Path | None = None,
 ) -> dict[int, list[dict[str, Any]]]:
     """Extract embedded PDF images into derived files and create a consolidated per-page inventory."""
     try:
@@ -2170,12 +2159,8 @@ def extract_pdf_visuals(
                 "sha256": hashlib.sha256(data).hexdigest(),
                 "location": f"imagem incorporada na página PDF {page_number}; coordenadas não expostas pelo extrator",
                 "description_source": "technical_inventory",
-                "ocr_text": _ocr_image_bytes(data, ocr_language) if use_ocr else "",
+                "ocr_text": "",
             }
-            if descriptions and image_id in descriptions:
-                record.update(descriptions[image_id])
-                record["description_source"] = descriptions[image_id].get("description_source", "external_review")
-            record["semantic_description"] = _visual_fallback_description(record)
             records.append(record)
         if not records:
             page_text = page.extract_text() or ""
@@ -2196,6 +2181,21 @@ def extract_pdf_visuals(
                 records.append(record)
         if records:
             by_page[page_number] = records
+    embedded = [record for records in by_page.values() for record in records if record["kind"] == "embedded_image"]
+    if use_ocr:
+        try:
+            from .resumable_pdf import ocr_images
+        except ImportError:
+            from resumable_pdf import ocr_images  # type: ignore
+        recognised = ocr_images([Path(record["image_path"]) for record in embedded], cache, ocr_language)
+        for record in embedded:
+            record["ocr_text"] = recognised[Path(record["image_path"])]
+    for record in embedded:
+        review = (descriptions or {}).get(record["image_id"])
+        if review is not None:
+            record.update(review)
+            record["description_source"] = review.get("description_source", "external_review")
+        record["semantic_description"] = _visual_fallback_description(record)
     return consolidate_visual_inventory(by_page, output_dir)
 
 
