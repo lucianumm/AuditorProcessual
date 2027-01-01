@@ -9,7 +9,11 @@
   - **OCR das imagens embutidas** passa pelo cache, uma vez por imagem distinta: trocar a tarefa do mesmo arquivo não o refaz. Falha não vai para o cache.
   - **Cache de OCR e renderização** depende só do módulo de extração e das versões das ferramentas e idiomas instalados. Editar catálogo, regra ou outro script refaz a análise, não o OCR. O cache das versões anteriores é refeito uma vez.
   - **Revisão da página** não inclui mais a pasta das imagens: reprocessar o mesmo arquivo em outro lugar não invalida a leitura registrada. Caso existente conserva as revisões, os recibos e a análise enquanto o conteúdo for o mesmo.
-- **Testes:** `tests/test_ingest_speed.py` (equivalência com o modo sequencial, páginas danificadas, interrupção, cache, migração de caso antigo e mudança de pasta).
+- **Menos idas e voltas na análise, sem reduzir o que é entregue.**
+  - **Leitura pelo MCP** em lotes de 24.000 caracteres por padrão (antes 12.000), com o mesmo texto e recibo. A linha de comando continua em 12.000. Cada lote leva no máximo 40 trechos, para que páginas curtas ou vazias não passem do que o cliente mostra. `reading_progress` soma lotes de tamanhos diferentes.
+  - **Consulta oficial de várias normas numa chamada** (`consultations` no MCP, `consult --input` na linha de comando): até 12, com registro próprio por norma. Portais diferentes são consultados ao mesmo tempo, e o mesmo portal, um pedido por vez; a fonte que serve a várias normas é baixada uma vez.
+  - **Inspeção visual:** até 6 páginas por rodada, cada uma em imagem própria e resolução integral, sem montagem.
+- **Testes:** `tests/test_fewer_round_trips.py` e `tests/test_ingest_speed.py` (equivalência com o modo sequencial, páginas danificadas, interrupção, cache, migração de caso antigo e mudança de pasta).
 
 ## 1.2.0 — 2026-12-22
 

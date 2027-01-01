@@ -4,7 +4,11 @@
 
 1. Analise a página renderizada inteira, incluindo layout, cabeçalho, rodapé, carimbos, assinaturas, tabelas e elementos fora da camada textual.
 2. Só então analise imagens relevantes; gere crop ampliado para imagem pequena quando isso aumentar a legibilidade.
-3. Registre a revisão em `vision_review.json` e mantenha a mesma estrutura para ChatGPT, Claude, Gemini, Manus ou Grok.
+3. Abra várias páginas na mesma rodada (chamadas paralelas, até 6), cada página em
+   sua própria imagem e resolução integral; nunca montagem, mosaico ou miniatura.
+   Registre o que viu em cada uma antes da rodada seguinte; detalhe duvidoso volta
+   ampliado e sozinho.
+4. Registre a revisão em `vision_review.json` e mantenha a mesma estrutura para ChatGPT, Claude, Gemini, Manus ou Grok.
 
 `best_effort` (padrão) preserva a extração e marca pendências. `required` exige provider e sidecar antes de iniciar PDF; `off` desativa renderização/visão semântica. `agent_review` é um modo explícito para o agente preencher o sidecar; não cria blocos pendentes indefinidamente.
 

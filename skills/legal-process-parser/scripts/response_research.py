@@ -9,9 +9,11 @@ import argparse
 import json
 import re
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPException
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 try:
     from .case_memory import atomic_json, atomic_text, identity
@@ -29,6 +31,10 @@ except ImportError:
     from source_records import official_url, inspect_source_record, record_browser_observation, record_unavailable_source, same_source_url
     from artifact_tracking import track_artifacts
     from citation_check import check_record, contains, quote_words, PRECEDENT_STATUS
+
+
+MAX_CONSULTATIONS = 12  # per call
+MAX_PORTALS = 4  # consulted at the same time
 
 
 def utc_now() -> str:
@@ -92,32 +98,83 @@ def begin_response(output: Path, issue_ids: list[str], request_reference: str, *
     return value
 
 
-def consult_http(output: Path, response_id: str, issue_id: str, norm_id: str,
-                 url: str, *, alternatives: list[str] | None = None, purpose: str) -> dict:
-    state = load_session(output, response_id)
+def _consultation_targets(state: dict, issue_id: str, norm_id: str, url: str, alternatives: list[str] | None, purpose: str) -> list[str]:
     if state["bound_artifact_hash"] or issue_id not in state["issue_ids"] or not norm_id or not purpose.strip():
         raise ValueError("Consulta precisa de resposta aberta, questão pertinente e finalidade")
     targets = list(dict.fromkeys([url] + (alternatives or [])))
     if len(targets) > 4 or any(not official_url(t) for t in targets):
         raise ValueError("Selecionar até quatro fontes oficiais pertinentes, sem tentativas idênticas")
-    result = None
-    for target in targets:
-        row = {"issue_id": issue_id, "norm_id": norm_id, "purpose": purpose, "requested_url": target,
-               "attempted_at": utc_now(), "method": "official_http_capture"}
+    return targets
+
+
+def _attempt(output: Path, response_id: str, target: str) -> dict:
+    row = {"requested_url": target, "attempted_at": utc_now(), "method": "official_http_capture"}
+    try:
+        record = capture(target, output, response_id=response_id)
+        row.update(status="consulted", source_record_id=record["capture_id"], url=record["url"],
+                   observed_at=record["captured_at"])
+    except (OSError, ValueError, ImportError, LookupError, HTTPException, UnicodeError) as error:
+        row.update(status="unavailable", reason=str(error) or type(error).__name__,
+                   reason_code="blocked_by_portal" if type(error).__name__ == "SourceBlocked" else "unavailable")
+    return row
+
+
+def consult_many(output: Path, response_id: str, consultations: list[dict]) -> dict:
+    """Consult several norms in one call, each with its own record in the session.
+
+    Different portals are consulted side by side; the same portal, one request at a time. A source that
+    serves more than one norm of this call is fetched once. Every item is checked before any request.
+    """
+    state = load_session(output, response_id)
+    if not isinstance(consultations, list) or not 1 <= len(consultations) <= MAX_CONSULTATIONS:
+        raise ValueError(f"Indicar de 1 a {MAX_CONSULTATIONS} consultas por chamada")
+    required, allowed = {"issue_id", "norm_id", "url", "purpose"}, {"issue_id", "norm_id", "url", "purpose", "alternatives"}
+    plan, portals = [], {}
+    for index, item in enumerate(consultations):
+        if not isinstance(item, dict) or not required <= set(item) <= allowed or any(not isinstance(item[k], str) for k in required):
+            raise ValueError(f"Consulta {index + 1}: informar issue_id, norm_id, url e purpose (alternatives é opcional)")
         try:
-            record = capture(target, output, response_id=response_id)
-            row.update(status="consulted", source_record_id=record["capture_id"], url=record["url"],
-                       observed_at=record["captured_at"])
-        except (OSError, ValueError, ImportError, LookupError, HTTPException, UnicodeError) as error:
-            row.update(status="unavailable", reason=str(error) or type(error).__name__,
-                       reason_code="blocked_by_portal" if type(error).__name__ == "SourceBlocked" else "unavailable")
-        state["consultations"].append(row)
-        result = row
-        if row["status"] == "consulted":
-            break
-    state["status"] = "consultations_recorded"
-    store_session(output, state)
-    return result
+            targets = _consultation_targets(state, item["issue_id"], item["norm_id"], item["url"], item.get("alternatives"), item["purpose"])
+        except ValueError as error:
+            raise ValueError(f"Consulta {index + 1}: {error}") from error
+        plan.append(targets)
+        portals.setdefault(urlsplit(targets[0]).hostname, []).append(index)
+    rows: dict[int, list[dict]] = {}
+
+    def consult_portal(indexes: list[int]) -> None:
+        fetched: dict[str, dict] = {}
+        for index in indexes:
+            item = consultations[index]
+            found = rows.setdefault(index, [])
+            for target in plan[index]:
+                if target not in fetched:
+                    fetched[target] = _attempt(output, response_id, target)
+                found.append({"issue_id": item["issue_id"], "norm_id": item["norm_id"], "purpose": item["purpose"], **fetched[target]})
+                if found[-1]["status"] == "consulted":
+                    break
+
+    try:
+        with ThreadPoolExecutor(max_workers=min(MAX_PORTALS, len(portals))) as pool:
+            for job in [pool.submit(consult_portal, indexes) for indexes in portals.values()]:
+                job.result()
+    finally:
+        # What was consulted stays recorded, in the order requested, even if another item failed.
+        recorded = [row for index in sorted(rows) for row in rows[index]]
+        if recorded:
+            state["consultations"] += recorded
+            state["status"] = "consultations_recorded"
+            store_session(output, state)
+    results = [rows[index][-1] for index in range(len(plan))]
+    consulted = sum(row["status"] == "consulted" for row in results)
+    return {"results": results, "consulted": consulted, "unavailable": len(results) - consulted}
+
+
+def consult_http(output: Path, response_id: str, issue_id: str, norm_id: str,
+                 url: str, *, alternatives: list[str] | None = None, purpose: str) -> dict:
+    state = load_session(output, response_id)
+    _consultation_targets(state, issue_id, norm_id, url, alternatives, purpose)
+    return consult_many(output, response_id, [{"issue_id": issue_id, "norm_id": norm_id, "url": url,
+                                               "alternatives": alternatives or [], "purpose": purpose}])["results"][0]
 
 
 def consult_browser(output: Path, response_id: str, issue_id: str, norm_id: str, *, purpose: str, **observation) -> dict:
@@ -449,7 +506,7 @@ def main() -> int:
     parser.add_argument("--url", default="")
     parser.add_argument("--alternative", action="append", default=[])
     parser.add_argument("--purpose", default="")
-    parser.add_argument("--input", type=Path)
+    parser.add_argument("--input", type=Path, help="JSON do comando; em consult, lista de consultas (issue_id, norm_id, url, purpose, alternatives)")
     parser.add_argument("--review", type=Path)
     parser.add_argument("--artifact", type=Path)
     parser.add_argument("--reason", default="")
@@ -460,6 +517,8 @@ def main() -> int:
     try:
         if args.command == "begin":
             result = begin_response(output, args.issue, args.request_reference, response_id=args.id)
+        elif args.command == "consult" and args.input is not None:
+            result = consult_many(output, args.id, read(args.input))
         elif args.command == "consult":
             if len(args.issue) != 1:
                 raise ValueError("Indicar uma questão para a consulta")

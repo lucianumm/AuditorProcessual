@@ -17,6 +17,9 @@ except ImportError:
 
 
 LAYERS = ("text", "vision", "media")
+# Short or empty pages add identifiers, not characters: without this bound one batch could outgrow what the
+# client shows, with a receipt for pages that were cut from the answer.
+MAX_BATCH_SEGMENTS = 40
 
 
 def layer_text(page: dict, layer: str) -> str:
@@ -76,7 +79,7 @@ def reading_packet(output: Path, *, offset: int = 0, max_chars: int = 12000) -> 
         if index < offset:
             continue
         cost = max(1, len(segment["text"]))
-        if selected and consumed + cost > max_chars:
+        if selected and (consumed + cost > max_chars or len(selected) >= MAX_BATCH_SEGMENTS):
             next_offset = index
             break
         selected.append(segment)
@@ -208,13 +211,18 @@ def reading_spans(output: Path, memory: dict) -> dict[tuple[str, str], list[list
     return covered
 
 
+def spans_cover(spans: list[list[int]], start: int, end: int) -> bool:
+    """Whether the intervals, together, leave no gap between start and end (batches of any size add up)."""
+    position = start
+    for first, last in sorted(spans):
+        if first > position:
+            break
+        position = max(position, last)
+    return bool(spans) and position >= end
+
+
 def spans_complete(spans: list[list[int]], length: int) -> bool:
-    position = 0
-    for start, end in sorted(spans):
-        if start > position:
-            return False
-        position = max(position, end)
-    return bool(spans) and position >= length
+    return spans_cover(spans, 0, length)
 
 
 def reading_progress(output: Path, *, max_chars: int = 12000) -> dict:
@@ -230,7 +238,7 @@ def reading_progress(output: Path, *, max_chars: int = 12000) -> dict:
     for index, segment in enumerate(segments(memory, max_chars // 2)):
         key = (segment["page_id"], segment["layer"])
         spans = covered.get(key, [])
-        if next_offset is None and segment["length"] and not any(start <= segment["start"] and segment["end"] <= end for start, end in spans):
+        if next_offset is None and segment["length"] and not spans_cover(spans, segment["start"], segment["end"]):
             next_offset = index
     for doc in memory.get("documents", []):
         unread = []

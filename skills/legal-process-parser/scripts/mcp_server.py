@@ -34,6 +34,7 @@ from spec_fields import reject_unknown  # noqa: E402  (scripts/ is on sys.path, 
 
 SUPPORTED_PROTOCOL_VERSIONS = ("2025-03-26", "2024-11-05")
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
+READING_BATCH_CHARS = 24000  # the command line keeps 12000: terminals cut long output
 MAX_MESSAGE_BYTES = 32 * 1024 * 1024
 
 
@@ -135,7 +136,7 @@ def _tool_ingest_batch(args: dict[str, Any]) -> dict[str, Any]:
 def _tool_reading_progress(args: dict[str, Any]) -> dict[str, Any]:
     mod = _load_script_module("case_packet")
     output = _safe_path(args.get("output_dir"), must_exist=True, expect_dir=True)
-    return mod.reading_progress(output, max_chars=int(args.get("max_chars", 12000)))
+    return mod.reading_progress(output, max_chars=int(args.get("max_chars", READING_BATCH_CHARS)))
 
 
 def _tool_media_tools(args: dict[str, Any]) -> dict[str, Any]:
@@ -232,7 +233,7 @@ def _tool_read_case_batch(args: dict[str, Any]) -> dict[str, Any]:
     mod = _load_script_module("case_packet")
     output = _safe_path(args.get("output_dir"), must_exist=True, expect_dir=True)
     offset = int(args.get("offset", 0))
-    max_chars = int(args.get("max_chars", 12000))
+    max_chars = int(args.get("max_chars", READING_BATCH_CHARS))
     return mod.reading_packet(output, offset=offset, max_chars=max_chars)
 
 
@@ -441,7 +442,7 @@ def _tool_get_cycle_scope(args: dict[str, Any]) -> dict[str, Any]:
 def _tool_read_cycle_batch(args: dict[str, Any]) -> dict[str, Any]:
     mod = _load_script_module("request_cycle")
     return mod.reread_batch(_case_dir(args), str(args.get("cycle_id")), offset=int(args.get("offset", 0)),
-                            max_chars=int(args.get("max_chars", 12000)))
+                            max_chars=int(args.get("max_chars", READING_BATCH_CHARS)))
 
 
 def _tool_run_counter_evidence_sweep(args: dict[str, Any]) -> dict[str, Any]:
@@ -526,6 +527,10 @@ def _tool_response_research(args: dict[str, Any]) -> Any:
     issue_ids = list(args.get("issue_ids") or [])
     if action == "begin":
         return mod.begin_response(output, issue_ids, str(args.get("request_reference", "")), response_id=args.get("response_id"))
+    if action == "consult" and args.get("consultations") is not None:
+        if any(args.get(key) for key in ("issue_ids", "norm_id", "url", "alternatives", "purpose")):
+            raise ValueError("Usar consultations ou os campos de uma consulta só, não os dois")
+        return mod.consult_many(output, str(args.get("response_id")), args["consultations"])
     if action in {"consult", "browser", "unavailable"} and len(issue_ids) != 1:
         raise ValueError("Indicar exatamente uma questão em issue_ids para a consulta")
     if action == "consult":
@@ -643,7 +648,7 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
         "name": "reading_progress",
         "description": "Páginas e camadas de cada documento ainda sem recibo de leitura na revisão atual do corpus, e o next_offset para continuar read_case_batch com o mesmo max_chars. Recibo prova exportação, não compreensão.",
         "inputSchema": {"type": "object", "properties": {
-            "output_dir": {"type": "string"}, "max_chars": {"type": "integer", "default": 12000, "minimum": 512, "maximum": 64000}},
+            "output_dir": {"type": "string"}, "max_chars": {"type": "integer", "default": READING_BATCH_CHARS, "minimum": 512, "maximum": 64000}},
             "required": ["output_dir"]},
         "handler": _tool_reading_progress,
     },
@@ -655,7 +660,7 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
             "properties": {
                 "output_dir": {"type": "string", "description": "Diretório do caso contendo case_memory.json"},
                 "offset": {"type": "integer", "default": 0, "minimum": 0},
-                "max_chars": {"type": "integer", "default": 12000, "minimum": 512, "maximum": 64000},
+                "max_chars": {"type": "integer", "default": READING_BATCH_CHARS, "minimum": 512, "maximum": 64000},
             },
             "required": ["output_dir"],
         },
@@ -887,7 +892,7 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
         "name": "read_cycle_batch",
         "description": "P1: entrega por inteiro as páginas do perímetro em lotes com recibo; avançar next_offset até null. Recibo não prova compreensão.",
         "inputSchema": {"type": "object", "properties": {"output_dir": {"type": "string", "description": "Diretório do caso"}, "cycle_id": {"type": "string"},
-            "offset": {"type": "integer", "default": 0, "minimum": 0}, "max_chars": {"type": "integer", "default": 12000, "minimum": 512, "maximum": 64000}},
+            "offset": {"type": "integer", "default": 0, "minimum": 0}, "max_chars": {"type": "integer", "default": READING_BATCH_CHARS, "minimum": 512, "maximum": 64000}},
             "required": ["output_dir", "cycle_id"]},
         "handler": _tool_read_cycle_batch,
     },
@@ -954,11 +959,15 @@ TOOL_SPECS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "response_research",
-        "description": "Pesquisa oficial nova por resposta: begin, consult (captura HTTP), browser (observação não atestada), unavailable, verify, bind, validate.",
+        "description": "Pesquisa oficial nova por resposta: begin, consult (captura HTTP; várias normas numa chamada em consultations, cada uma com registro próprio), browser (observação não atestada), unavailable, verify, bind, validate.",
         "inputSchema": {"type": "object", "properties": {"output_dir": {"type": "string", "description": "Diretório do caso"},
             "action": {"type": "string", "enum": ["begin", "consult", "browser", "unavailable", "verify", "bind", "validate"]},
             "response_id": {"type": "string"}, "issue_ids": {"type": "array", "items": {"type": "string"}}, "request_reference": {"type": "string"},
             "norm_id": {"type": "string"}, "url": {"type": "string"}, "alternatives": {"type": "array", "items": {"type": "string"}},
+            "consultations": {"type": "array", "minItems": 1, "maxItems": 12, "description": "Para consult com várias normas; substitui issue_ids, norm_id, url, alternatives e purpose",
+                "items": {"type": "object", "additionalProperties": False, "required": ["issue_id", "norm_id", "url", "purpose"], "properties": {
+                    "issue_id": {"type": "string"}, "norm_id": {"type": "string"}, "url": {"type": "string"}, "purpose": {"type": "string"},
+                    "alternatives": {"type": "array", "items": {"type": "string"}, "maxItems": 3}}}},
             "purpose": {"type": "string"}, "observation": {"type": "object"}, "reason": {"type": "string"}, "attempt_reference": {"type": "string"},
             "review": {"type": "object"}, "review_path": {"type": "string"}, "payload": {"type": "object"}, "payload_path": {"type": "string"},
             "artifact": {"type": "object"}, "artifact_path": {"type": "string"}},

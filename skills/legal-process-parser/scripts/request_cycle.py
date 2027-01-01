@@ -19,7 +19,7 @@ from pathlib import Path
 
 try:
     from .case_memory import atomic_json, atomic_text, identity
-    from .case_packet import layer_text
+    from .case_packet import MAX_BATCH_SEGMENTS, layer_text
     from .global_consistency import check_consistency
     from .labor_case_state import impact
     from .numeric_criteria import fold
@@ -27,7 +27,7 @@ try:
     from .artifact_tracking import track_artifacts
 except ImportError:
     from case_memory import atomic_json, atomic_text, identity
-    from case_packet import layer_text
+    from case_packet import MAX_BATCH_SEGMENTS, layer_text
     from global_consistency import check_consistency
     from labor_case_state import impact
     from numeric_criteria import fold
@@ -327,7 +327,7 @@ def reread_batch(output: Path, cycle_id: str, *, offset: int = 0, max_chars: int
     selected, consumed = [], 0
     for segment in segments[offset:]:
         cost = max(1, len(segment["text"]))
-        if selected and consumed + cost > max_chars:
+        if selected and (consumed + cost > max_chars or len(selected) >= MAX_BATCH_SEGMENTS):
             break
         selected.append(segment)
         consumed += cost
