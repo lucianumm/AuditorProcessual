@@ -16,4 +16,5 @@ item está na seção "Situação da implementação" do próprio plano.
 
 - **Entregue (v1.1.0):** CRIP P0–P7, coerência entre capítulos, prosa conferida, consolidação estruturada, validade do catálogo, MCP.
 - **Entregue (v1.2.0):** auditoria geral de 22/12/2026 (AG-01 a AG-14, AG-17, AG-20, AG-29, AG-30), gate de cobertura probatória, mídia, envio volumoso, correções da revisão de 06/12/2026, comando `auditor-processual`, melhorias dos testes reais ([TESTES_REAIS.md](TESTES_REAIS.md)).
+- **Entregue (v1.2.1):** ingestão mais rápida com a mesma saída, cache sem retrabalho e menos idas e voltas na análise.
 - **Em aberto:** piloto com casos reais e revisores (AP-08); namespace do pacote Python (AP-11); envelope completo dos JSON e divisão do `helpers.py` (AP-12); lotes 7 e 8 da auditoria geral (AG-15, AG-16, AG-18, AG-19, AG-21 a AG-28); comparação com PJe-Calc real.

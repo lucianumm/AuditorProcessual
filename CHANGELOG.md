@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado
+## 1.2.1 — 2027-01-01
 
 - **Ingestão mais rápida, com a mesma saída.**
   - **Classificação da área:** um índice de palavras substitui a varredura do corpus inteiro para cada um dos 827 termos; as ocorrências e as páginas de evidência são as mesmas.

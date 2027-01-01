@@ -27,7 +27,9 @@ Reclamações, ideias, falhas encontradas ou sugestões: [contato@lumenaxis.dev.
 
 Skill para ler processos e anexos, organizar fatos e provas, pesquisar fundamentos e desenvolver análises e peças jurídicas rastreáveis.
 
-**Versão 1.2.0 — cobertura probatória estrita.** Todo item recebido entra na matriz de cobertura e só conta como examinado depois da leitura registrada; áudio, vídeo e imagem precisam de transcrição ou exame visual. A entrega é conferida antes de sair, cada caso aceita um escritor por vez, e os motores de cálculo dizem até que data a lei aplicada foi conferida (`norma_conferida_em`).
+**Versão 1.2.1 — ingestão mais rápida e menos idas e voltas.** Páginas renderizadas e reconhecidas (OCR) em paralelo, cache que não refaz OCR nem leitura já feitos, lotes de leitura maiores pelo MCP e consulta oficial de até 12 normas numa chamada, com o mesmo conteúdo entregue. Veja o [CHANGELOG](CHANGELOG.md).
+
+**Desde a 1.2.0 — cobertura probatória estrita.** Todo item recebido entra na matriz de cobertura e só conta como examinado depois da leitura registrada; áudio, vídeo e imagem precisam de transcrição ou exame visual. A entrega é conferida antes de sair, cada caso aceita um escritor por vez, e os motores de cálculo dizem até que data a lei aplicada foi conferida (`norma_conferida_em`).
 
 **Desde a 1.1.0 — reanálise integral a cada pedido.** Cada solicitação substantiva passa pelo ciclo P0–P7: releitura das páginas dos fatos atingidos, varredura de prova contrária, reconferência dos fatos e de todas as citações do perímetro na fonte oficial, passe adversarial e coerência com todos os capítulos já escritos (salário, jornada, datas, partes, números de processo, pedidos e *bis in idem*). A consolidação gera "Dos pedidos", valor da causa `[CONFIRMAR]`, provas, rol de documentos e matriz de rastreabilidade, e é bloqueada quando há conflito entre capítulos. Toda resposta termina com o bloco "Reconferência deste pedido". Veja o [guia do advogado](docs/GUIA_USUARIO.md).
 
@@ -187,7 +189,7 @@ Pacotes publicados ficam em [Releases](https://github.com/lucianumm/AuditorProce
 | Gemini | `auditor-processual-gemini-cli.zip` ou instruções do Gem; [adaptador Gemini](adapters/gemini/README.md) |
 | Grok | `auditor-processual-grok.zip` e [adaptador Grok](adapters/grok/README.md) |
 | Codex | Diretório `skills/legal-process-parser` ou `legal-process-parser.zip` |
-| Python | wheel `legal_process_parser-1.2.0-py3-none-any.whl` (38 comandos CLI instalados, entre eles `auditor-processual` com diagnóstico, recebimento, progresso, pendências, reconferência, exportação e demonstração) |
+| Python | wheel `legal_process_parser-1.2.1-py3-none-any.whl` (38 comandos CLI instalados, entre eles `auditor-processual` com diagnóstico, recebimento, progresso, pendências, reconferência, exportação e demonstração) |
 
 Um pacote não concede navegação, visão, execução de Python ou memória permanente. A disponibilidade de instalação e ferramentas depende da plataforma. Instruções/Knowledge de um assistente personalizado não equivalem automaticamente à execução local.
 
